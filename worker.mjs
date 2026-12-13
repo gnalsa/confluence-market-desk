@@ -1,5 +1,5 @@
 const allowed={
- page:['Marketplace','Equity','Screener','Research','Record','Method','DEX'],
+ page:['Marketplace','Equity','Screener','Research','Record','Method','DEX','Subnets'],
  provider:['Robinhood','Coinbase','Base','TradingView','GeckoTerminal'],
  pool:['DEX']
 }

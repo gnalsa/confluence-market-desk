@@ -17,3 +17,8 @@ After checks, run python3 archive.py to refresh the allowlisted source download.
 The public directory is the client. The hosted Worker requires a D1 binding named DB, the SQL migration in drizzle and the ADMIN_EMAIL runtime secret. The host must strip client identity headers and supply verified ChatGPT identity. Never use this authentication model behind an untrusted forwarding proxy. Never include any actual owner identity in the source archive. Counts only include approved labels and are approximate. Verify anonymous denial after deployment. GeckoTerminal queries go directly from a visitor browser to the provider, outside the analytics pipeline.
 
 For new editions run node check.mjs, python3 archive.py, node build.mjs, node verify.mjs in that order. Package the Worker output, not a static deployment. Use Node 24 for the SQLite checks.
+
+## Bittensor review
+Open /#subnets. The browser reads paginated TAO.com market data and requests daily and weekly candles on demand. See https://docs.tao.com/data/ for API details. Returns use TAO as numeraire. The technical study excludes unfinished bars and checks the prior 20-bar range, using an SMA seed for EMA20. History can span a change of operator. Check registration history before using a chart.
+
+During each rolling review, check the active names and registrations against public/subnets.js, verify product links and business assumptions, and extend coverage using primary sources. Record changes and failures in REVIEW.md. Distinguish customer payments, costs, retention and token utility from emissions and speculative flows. Never infer earnings from emissions. Verify both intervals on SN64 and a newly registered subnet before publishing. Keep uncertain figures unscored.

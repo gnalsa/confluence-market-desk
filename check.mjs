@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const prev=fs.readFileSync('public/ideas.json','utf8')
 const {replay,signal}=await import('./engine.mjs')
 assert.equal(fs.readFileSync('public/ideas.json','utf8'),prev,'Run node engine.mjs before packaging')
-for(let f of ['app','market'])execFileSync('node',['--check','public/'+f+'.js'])
+for(let f of ['app','market','subnets','dex'])execFileSync('node',['--check','public/'+f+'.js'])
 const d=JSON.parse(prev),p={side:1,entry:10,trigger:11,target:14,stop:8}
 const c=['1',10,13,9,12],e=['2',11,12,9,11]
 for(const [r,out] of [[[c],'Confirmed'],[[c,e],'Open'],[[c,e,['3',11,15,7,14]],'Ambiguous'],[[c,e,['3',11,15,9,14]],'Target'],[[c,e,['3',11,12,7,8]],'Stopped'],[[['1',9,13,7,12]],'Invalidated'],[[c,['2',13,15,11,14]],'Missed']])assert.equal(replay(p,r).status,out)
@@ -21,3 +21,12 @@ for(const [date,channel,id] of d.sources.items){assert(d.sources.channels.includ
 for(const j of d.journal){if(j.entered)assert(j.entered>j.confirmed);if(j.confirmed)assert(j.confirmed>j.date)}
 assert(!/[<>]/.test(prev.replaceAll(' & ',' '))||!prev.includes('<'))
 console.log('Passed state transitions and edition checks')
+const study=Function(fs.readFileSync('public/subnets.js','utf8')+'\nreturn subnetStudy')()
+const bars=Array.from({length:21},(_,i)=>({time:new Date(i*1000).toISOString(),open_tao:5,high_tao:6,low_tao:4,close_tao:5}))
+assert.equal(study(bars,1000,21000).ema,5)
+bars[20].low_tao=3
+assert.equal(study(bars,1000,21000).signal,'Possible spring')
+assert.equal(study(bars,1000,20000),null)
+assert.equal(study(bars,1000,22000),null)
+bars[20].close_tao=7
+assert.equal(study(bars,1000,21000),null)
