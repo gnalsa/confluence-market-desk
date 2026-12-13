@@ -1,38 +1,56 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.426
-Can a two to one setup lose money? Absolutely. Let’s use a
+00:00:00.000 --> 00:00:02.687
+You can win twice as much as you risk, and
 
-00:00:04.426 --> 00:00:07.250
-hypothetical trade on Nasdaq futures.
+00:00:02.687 --> 00:00:05.374
+still lose money. Here’s how that works on
 
-00:00:07.250 --> 00:00:11.711
-Imagine an entry at twenty six thousand three hundred. A stop a
+00:00:05.374 --> 00:00:06.333
+Nasdaq futures.
 
-00:00:11.711 --> 00:00:16.242
-hundred points lower makes one hundred points your planned risk.
+00:00:06.333 --> 00:00:08.924
+Imagine getting in at twenty-six thousand
 
-00:00:16.242 --> 00:00:17.375
-Call that one R.
+00:00:08.924 --> 00:00:11.705
+three hundred. Put the stop a hundred points
 
-00:00:17.375 --> 00:00:21.601
-Put the target two hundred points above entry. That is two R of
+00:00:11.705 --> 00:00:14.360
+lower. That distance, a hundred points, is
 
-00:00:21.601 --> 00:00:25.625
-potential reward. The chart tells us nothing about the odds.
+00:00:14.360 --> 00:00:15.750
+what we’ll call one R.
 
-00:00:25.625 --> 00:00:30.275
-One full win adds two R. Two full losses erase it. Across those
+00:00:15.750 --> 00:00:18.761
+Now go two hundred points above entry. That’s
 
-00:00:30.275 --> 00:00:33.375
-three trades, you break even before costs.
+00:00:18.761 --> 00:00:21.504
+our target. Twice the distance, twice the
 
-00:00:33.375 --> 00:00:37.460
-Add commissions and slippage, and that same sequence loses
+00:00:21.504 --> 00:00:24.246
+potential payoff. So far, we know nothing
 
-00:00:37.460 --> 00:00:41.967
-money. Always ask how often the target comes first, and what the
+00:00:24.246 --> 00:00:25.250
+about the odds.
 
-00:00:41.967 --> 00:00:43.375
-fills actually cost.
+00:00:25.250 --> 00:00:27.898
+Let’s say we hit that target once, and get
+
+00:00:27.898 --> 00:00:30.546
+stopped out twice. We made two R, gave one
+
+00:00:30.546 --> 00:00:32.500
+back, then gave back the other.
+
+00:00:32.500 --> 00:00:35.168
+We’re flat. Now pay commissions, or take a
+
+00:00:35.168 --> 00:00:38.026
+worse fill, and we’re in the red. The missing
+
+00:00:38.026 --> 00:00:40.821
+piece is how often you actually collect that
+
+00:00:40.821 --> 00:00:41.583
+full reward.
 

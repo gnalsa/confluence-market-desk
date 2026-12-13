@@ -53,3 +53,30 @@ for(const e of episodes){
  assert(e.chapters.every((c,i)=>c.t<e.seconds&&(!i||c.t>e.chapters[i-1].t)&&c.text))
  assert(fs.readFileSync('public/'+e.id+'.vtt','utf8').startsWith('WEBVTT'))
 }
+execFileSync('node',['--check','public/intervals.js'])
+const {tokenPlan,weeklyView,timeLabel}=Function(fs.readFileSync('public/intervals.js','utf8')+'\nreturn {tokenPlan,weeklyView,timeLabel}')()
+assert.deepEqual(weeklyView([['2026-12-07',5,6,3,4],['2026-12-08',4,7,2,6],['2026-12-14',6,8,4,7]]).map(x=>x.slice(0,5)),[['2026-12-07',5,7,2,6],['2026-12-14',6,8,4,7]])
+for(const a of d.cards){
+ const rows=a.bars.slice(-26)
+ assert(timeLabel(rows,'1D').includes('Daily'))
+ assert(timeLabel(rows,'1W').includes('Weekly'))
+ assert(weeklyView(rows).at(-1)[4]===rows.at(-1)[4])
+}
+const sample=Array.from({length:26},(_,i)=>[i*3600000,4,5,3,4.4])
+assert(timeLabel(sample,'1H',true).includes('UTC'))
+assert(Math.abs(tokenPlan(sample).target-8.1)<1e-8)
+assert.equal(tokenPlan(sample.slice(-5)),null)
+assert.equal(tokenPlan([...sample,[1e9,4,4.1,3,3.2]]).side,-1)
+assert.equal(tokenPlan([...sample,[1e9,4,5,3,3.2]]),null,'Suppress impossible negative targets')
+for(const e of episodes){
+ const captions=fs.readFileSync('public/'+e.id+'.vtt','utf8')
+ const lastEnd=[...captions.matchAll(/--> (\d+):(\d+):([\d.]+)/g)].at(-1)
+ assert(Math.abs(Number(lastEnd[1])*3600+Number(lastEnd[2])*60+Number(lastEnd[3])-e.seconds)<0.002)
+ const movie='public/'+e.id+'.mp4'
+ if(fs.existsSync(movie)){
+ const header=fs.readFileSync(movie).subarray(0,65536)
+ const p=header.indexOf('mvhd')
+ assert(p>0,'Missing fast-start media header')
+ assert(Math.abs(header.readUInt32BE(p+20)/header.readUInt32BE(p+16)-e.seconds)<0.25,'Episode duration mismatch')
+ }
+}

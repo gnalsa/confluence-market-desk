@@ -31,4 +31,23 @@ Prioritize broken access or incorrect data, then stale feeds, evidence gaps and 
 Publish only tested in-scope changes to this same Site. Recheck affected paths and compare the indicator after deployment and at the next run. Revert only the offending change on a confirmed regression, preserving concurrent work. Mirror the allowlisted source archive plus .gitignore to the existing GitHub archive after checking the branch head and scanning for secrets. Never force push. Report unresolved failures and the next measurable improvement. Exclude private counts, raw logs and identities from public files.
 
 ## Social Feed
-Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Before building from those archives run python3 studio/render.py from the root with Pillow, FFmpeg (libflite rms, libx264, AAC) and Inter or DejaVu Sans installed. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
+Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Rebuild the media with the neural voice workflow below. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
+
+## Chart intervals and replay media
+Every marketplace card identifies the candle interval and the first and last displayed source dates. Weekly context aggregates available daily candles into Monday weeks. Edge weeks may be incomplete. Daily plans do not change with the viewing interval. Subnet projections use the selected native interval in TAO. DEX projections use hourly USD bars. Token scenarios take ten previous bars and the latest closed candle, following the same range logic as the market board without exchange-specific tick rounding. A later close must confirm the break before a retest. They do not imply borrowing access, execution or audited outcomes.
+
+To regenerate from a clean source archive, use a fresh temporary VOICE_DIR per script revision. Install Python dependencies (kokoro-onnx 0.6.1, numpy, soundfile and Pillow), FFmpeg with libx264 and AAC, and Space Grotesk or DejaVu Sans. The renderer uses US English Kokoro-82M v1.0 quantized ONNX with a blend of af_heart and af_bella. Only rendered media ships to visitors. The model and voice weights are not embedded in this repository.
+
+```sh
+export VOICE_DIR=$(mktemp -d)
+(
+ cd "$VOICE_DIR"
+ npm pack --ignore-scripts kokoro-q8-shards@1.0.0
+ npm pack --ignore-scripts kokoro-js@1.2.1
+ tar xzf kokoro-q8-shards-1.0.0.tgz
+ tar xzf kokoro-js-1.2.1.tgz
+ cat package/kokoro-q8.part*.bin > kokoro.onnx
+)
+python3 studio/voice.py
+python3 studio/render.py
+```

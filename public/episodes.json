@@ -2,38 +2,38 @@
   {
     "id": "reclaim",
     "name": "When a breakdown fails",
-    "desc": "One candle, two different stories. Watch price lose Thursday\u2019s low and recover by the close.",
+    "desc": "Watch NVIDIA lose Thursday\u2019s low, then follow the recovery dollar by dollar.",
     "wide": false,
-    "seconds": 39.0,
+    "seconds": 37.083333333333336,
     "chapters": [
       {
         "t": 0.0,
-        "title": "A lower low",
-        "text": "Friday traded below Thursday\u2019s low. That sounds bearish. But pause here. Where did the candle actually finish?",
+        "title": "A lower low. A higher close.",
+        "text": "Take a look at this candle. Nvidia made a lower low on Friday. So why did the stock finish higher?",
         "symbol": "NVDA"
       },
       {
-        "t": 7.625,
-        "title": "$125.08",
-        "text": "On Thursday, Nvidia fell to one hundred twenty five dollars and eight cents. Mark that low before looking at Friday.",
+        "t": 6.5,
+        "title": "Mark Thursday\u2019s low",
+        "text": "Let\u2019s back up a day. The bottom of Thursday\u2019s wick is a hundred and twenty-five dollars and eight cents. That\u2019s our line.",
         "symbol": "NVDA"
       },
       {
-        "t": 16.75,
-        "title": "$123.88",
-        "text": "Friday swept a dollar twenty below the line. If you only watched the low, you missed the next part.",
+        "t": 13.75,
+        "title": "Below the line",
+        "text": "On Friday, the stock slipped a dollar twenty below it. If you stopped watching there, you\u2019d call that a breakdown.",
         "symbol": "NVDA"
       },
       {
-        "t": 23.375,
-        "title": "$127.53",
-        "text": "By the close, price was back above the line. That recovery is what traders mean by a reclaim.",
+        "t": 20.416666666666668,
+        "title": "Back above it",
+        "text": "But see where the green body ends? At the closing bell, Nvidia was two dollars and forty-five cents above the very same line.",
         "symbol": "NVDA"
       },
       {
-        "t": 30.0,
-        "title": "One test left",
-        "text": "A close back below Thursday\u2019s low would weaken the recovery. A reclaim gives you a question to test, not a promise about tomorrow.",
+        "t": 28.5,
+        "title": "What would change your mind?",
+        "text": "That\u2019s a reclaim. The next question I\u2019d ask is, can buyers defend that level on a retest? A close back underneath it would weaken the case.",
         "symbol": "NVDA"
       }
     ],
@@ -44,38 +44,38 @@
   {
     "id": "risk",
     "name": "What does 2R really mean?",
-    "desc": "Measure a hypothetical futures setup in points, then test its break-even math.",
+    "desc": "A hundred points of risk, two hundred of potential reward. Where does the edge come from?",
     "wide": false,
-    "seconds": 43.375,
+    "seconds": 41.583333333333336,
     "chapters": [
       {
         "t": 0.0,
-        "title": "Two to one",
-        "text": "Can a two to one setup lose money? Absolutely. Let\u2019s use a hypothetical trade on Nasdaq futures.",
+        "title": "Two to one. Still a loss?",
+        "text": "You can win twice as much as you risk, and still lose money. Here\u2019s how that works on Nasdaq futures.",
         "symbol": "NQ"
       },
       {
-        "t": 7.25,
-        "title": "100 points",
-        "text": "Imagine an entry at twenty six thousand three hundred. A stop a hundred points lower makes one hundred points your planned risk. Call that one R.",
+        "t": 6.333333333333333,
+        "title": "Define the risk",
+        "text": "Imagine getting in at twenty-six thousand three hundred. Put the stop a hundred points lower. That distance, a hundred points, is what we\u2019ll call one R.",
         "symbol": "NQ"
       },
       {
-        "t": 17.375,
-        "title": "200 points",
-        "text": "Put the target two hundred points above entry. That is two R of potential reward. The chart tells us nothing about the odds.",
+        "t": 15.75,
+        "title": "Measure the upside",
+        "text": "Now go two hundred points above entry. That\u2019s our target. Twice the distance, twice the potential payoff. So far, we know nothing about the odds.",
         "symbol": "NQ"
       },
       {
-        "t": 25.625,
-        "title": "Break-even",
-        "text": "One full win adds two R. Two full losses erase it. Across those three trades, you break even before costs.",
+        "t": 25.25,
+        "title": "Three trades later",
+        "text": "Let\u2019s say we hit that target once, and get stopped out twice. We made two R, gave one back, then gave back the other.",
         "symbol": "NQ"
       },
       {
-        "t": 33.375,
-        "title": "Costs count",
-        "text": "Add commissions and slippage, and that same sequence loses money. Always ask how often the target comes first, and what the fills actually cost.",
+        "t": 32.5,
+        "title": "Break-even, before costs",
+        "text": "We\u2019re flat. Now pay commissions, or take a worse fill, and we\u2019re in the red. The missing piece is how often you actually collect that full reward.",
         "symbol": "NQ"
       }
     ],
@@ -86,128 +86,140 @@
   {
     "id": "lab",
     "name": "The anatomy of a failed breakdown",
-    "desc": "Replay two markets, compare the evidence and build a test that can prove your read wrong.",
+    "desc": "Two charts, two ways to lose support. Replay the week one session at a time, then test a hypothetical trade.",
     "wide": true,
-    "seconds": 307.875,
+    "seconds": 293.1666666666667,
     "chapters": [
       {
         "t": 0.0,
-        "title": "Start with a level",
-        "text": "Imagine it is Monday afternoon. You have a chart, a pencil, and no idea what happens on Friday. Where would you draw the first line? Today we will replay one week in Nvidia and compare it with Nasdaq futures.",
+        "title": "A break or a trap?",
+        "text": "On Thursday, Nvidia closed below support. On Friday, it made an even lower low. And by the closing bell, the breakdown had failed. I want to show you exactly where that read changed.",
         "symbol": "NVDA"
       },
       {
-        "t": 14.375,
-        "title": "Read the candle",
-        "text": "First, get oriented. Each candle covers one trading day. The thin vertical line shows the highest and lowest prices. The thick body joins the opening price and the closing price. Green means the close was higher than the open.",
+        "t": 12.333333333333334,
+        "title": "Rewind to Monday",
+        "text": "Let\u2019s take Friday off the screen. Actually, let\u2019s hide everything after Monday. If you want to know whether you could have spotted this in real time, this is where you need to start.",
         "symbol": "NVDA"
       },
       {
-        "t": 29.75,
-        "title": "Monday\u2019s low",
-        "text": "The bottom of that first wick sits at one hundred twenty six dollars and fifty four cents. Write that number down. We are picking it now, while the rest of the week is hidden. That timing matters.",
+        "t": 22.916666666666668,
+        "title": "Reading the wick",
+        "text": "See that thin line below the green body? That\u2019s the lower wick. The very bottom marks the lowest price anyone paid that day. The top of the green body marks the close. On a red candle, the close is at the bottom of the body.",
         "symbol": "NVDA"
       },
       {
-        "t": 42.125,
+        "t": 37.166666666666664,
+        "title": "Pick a reference",
+        "text": "Monday\u2019s low was a hundred and twenty-six dollars and fifty-four cents. I\u2019m going to extend that price across the rest of the week. Think of it as a reference. We haven\u2019t seen anyone defend it yet.",
+        "symbol": "NVDA"
+      },
+      {
+        "t": 49.333333333333336,
         "title": "Two higher lows",
-        "text": "Here come Tuesday and Wednesday. Look at the bottoms of those two candles. Neither one reaches Monday\u2019s low. That gives us a reference for a possible support area. It does not tell us who is buying, or why.",
+        "text": "Here\u2019s Tuesday. And here\u2019s Wednesday. Both days bottomed out above our line. On Wednesday, the stock even pushed above Monday\u2019s high. If you\u2019re leaning bullish here, take a moment to decide what would change your mind.",
         "symbol": "NVDA"
       },
       {
-        "t": 55.5,
-        "title": "Thursday breaks",
-        "text": "Now look at Thursday. Price trades through Monday\u2019s low and closes below it, at one hundred twenty five dollars and fifty seven cents. That is stronger evidence of a break than a wick by itself. But how long will it last?",
+        "t": 62.5,
+        "title": "A close below support",
+        "text": "Thursday changes the picture. Look at the bottom of that red body. We finished ninety-seven cents below Monday\u2019s low. That\u2019s different from briefly dipping through the line and bouncing straight back.",
         "symbol": "NVDA"
       },
       {
-        "t": 70.125,
-        "title": "Make a prediction",
-        "text": "Before I show you Friday, choose a test. Suppose the bearish case requires another daily close below Monday\u2019s low. What would cause you to change your mind? Say the level out loud. This is how we keep hindsight out of the rule.",
+        "t": 74.25,
+        "title": "Write the test first",
+        "text": "Here\u2019s a test we can actually grade. If sellers are still in control, I\u2019d expect Friday to close below Monday\u2019s low too. Before we reveal Friday, ask yourself something. Would a lower low alone be enough to pass that test?",
         "symbol": "NVDA"
       },
       {
-        "t": 85.125,
-        "title": "Friday reverses",
-        "text": "Friday makes another lower low, down to one hundred twenty three dollars and eighty eight cents. Then it reverses. At the closing bell, Nvidia finishes at one hundred twenty seven dollars and fifty three cents. Find the top of the green body.",
+        "t": 88.5,
+        "title": "Friday puts in a new low",
+        "text": "Friday trades all the way down to a hundred and twenty-three dollars and eighty-eight cents. That\u2019s a dollar twenty below Thursday\u2019s low. So sellers got the extension. What they didn\u2019t get was the close.",
         "symbol": "NVDA"
       },
       {
-        "t": 101.625,
-        "title": "Back above support",
-        "text": "Subtract Monday\u2019s low from Friday\u2019s close. The difference is ninety nine cents. Our test for continued weakness failed. A trader might call this a failed breakdown. We can describe the price action without guessing whether short sellers got trapped.",
+        "t": 100.83333333333333,
+        "title": "The close changes the read",
+        "text": "Follow the green body back up. Friday finished at a hundred and twenty-seven dollars and fifty-three cents. That\u2019s ninety-nine cents above Monday\u2019s low. Our test for continued weakness just failed. That\u2019s the part I care about.",
         "symbol": "NVDA"
       },
       {
-        "t": 117.875,
-        "title": "Two reference levels",
-        "text": "There is a subtle distinction here. Thursday\u2019s low and Monday\u2019s low are different levels. Friday recovered both. Had it closed at one hundred twenty six dollars, it would have recovered Thursday\u2019s low but stayed below Monday\u2019s. Always name your reference.",
+        "t": 115.0,
+        "title": "Which low did it reclaim?",
+        "text": "Now there are two lines on the chart. Monday\u2019s low is the higher one. Thursday\u2019s low is the lower one. Imagine Friday had closed at exactly a hundred and twenty-six dollars. Which line would it have recovered?",
         "symbol": "NVDA"
       },
       {
-        "t": 133.875,
-        "title": "What could fail?",
-        "text": "What happens next is still unknown in this replay. A later daily close under Monday\u2019s low would weaken the reclaim. A move below Friday\u2019s low would also make a new low. Those are different conditions, with different distances from the close.",
+        "t": 128.41666666666666,
+        "title": "Between the levels",
+        "text": "Only Thursday\u2019s. At that hypothetical close, we\u2019d still be fifty-four cents below Monday\u2019s low. The real close cleared both. That\u2019s why, when somebody tells you a stock reclaimed support, it\u2019s worth asking which support they mean.",
         "symbol": "NVDA"
       },
       {
-        "t": 149.125,
-        "title": "Change markets",
-        "text": "Now switch to December Nasdaq futures. We are looking at the same week, but the units are index points. This time, use Thursday\u2019s low as the reference. The dashed line sits at twenty five thousand eight hundred eighty one and a half.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 165.125,
-        "title": "A similar shape",
-        "text": "On Friday, price slips under that line, then closes back above it. Notice what is different. Nvidia closed below our original level for a full session. In futures, the break and recovery of Thursday\u2019s low happen within a single daily candle.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 182.75,
-        "title": "What bars hide",
-        "text": "A daily bar cannot show us every turn inside that session. We know the open and close. We know the range. We cannot tell from these four prices whether the high came before the low. That is important when testing trades.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 197.375,
-        "title": "Define one R",
-        "text": "Let\u2019s put numbers on that problem. Imagine a future entry at twenty six thousand three hundred points. Put a hypothetical stop at twenty six thousand two hundred. The distance between them is one hundred points. We call that planned risk one R.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 214.125,
-        "title": "Potential reward",
-        "text": "A target at twenty six thousand five hundred would be two hundred points above entry. Divide two hundred by one hundred. The result is two units of potential reward per unit of risk. This is an illustration, not a forecast or a recorded fill.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 230.25,
-        "title": "An ambiguous bar",
-        "text": "Look back at Friday\u2019s full range. It contains all three hypothetical prices. If you saw those levels after the close and counted a win, you would be assuming a sequence the candle cannot prove. And a plan written after Friday cannot earn a Friday return.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 246.75,
-        "title": "Three trades",
-        "text": "Here is a second trap. Say we repeat this payoff three times. One winner earns two R. Two losses each cost one R. Add them together and we are back at zero, even before trading costs. A large target alone creates no edge.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 261.875,
-        "title": "Test the assumptions",
-        "text": "That arithmetic assumes every winner reaches the full target and every loss stops exactly where planned. Real fills can differ. Taking partial profits changes the average win too. Use the actual average gain and loss when you review your own results.",
-        "symbol": "NQ"
-      },
-      {
-        "t": 278.0,
-        "title": "Replay it yourself",
-        "text": "Here is your exercise. Pick a different week. Hide the right side of the chart. Mark one low in advance. Write down whether a touch, a close, or a second close will invalidate your idea. Then reveal one candle at a time.",
+        "t": 143.08333333333334,
+        "title": "A bounce inside a decline",
+        "text": "Now zoom out. Friday looks pretty good up close. But compare that little green body to the decline that came before it. A failed breakdown on a daily chart is perfectly compatible with a much larger downtrend.",
         "symbol": "NVDA"
       },
       {
-        "t": 292.75,
-        "title": "Keep a record",
-        "text": "Keep every example, including the ones that fail. Separate the patterns you used to write the rule from the ones you use to test it. The useful question is simple. What did you know at the time, and what would have changed your mind?",
+        "t": 156.5,
+        "title": "Now look at Nasdaq futures",
+        "text": "Let\u2019s pull up December Nasdaq futures for the same week. We\u2019re looking at index points now. I\u2019ve marked Thursday\u2019s low, just under twenty-five thousand nine hundred. Keep your eye on that level as we bring in Friday.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 169.75,
+        "title": "A different kind of recovery",
+        "text": "There\u2019s the sweep below Thursday\u2019s low, and the close back above it. In this example, the whole move happened inside a single session. With Nvidia, we had an entire daily close below our original reference before the recovery.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 183.91666666666666,
+        "title": "What the candle leaves out",
+        "text": "Here\u2019s where a replay can fool you. We know where Friday opened and closed. We also know the highest and lowest prices. But which came first, the high or the low? Both of the paths you see here would produce exactly the same candle.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 198.66666666666666,
+        "title": "One unit of risk",
+        "text": "Why does that matter? Let\u2019s put a hypothetical trade inside Friday\u2019s range. Imagine a long entry at twenty-six thousand three hundred, with a stop a hundred points below. We\u2019ll call that hundred points of planned risk one R.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 212.91666666666666,
+        "title": "Two units of reward",
+        "text": "Put a target two hundred points above the entry. Now compare the green area to the red one. It\u2019s twice as tall. That\u2019s a two to one reward to risk ratio. But it\u2019s still just a drawing.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 224.75,
+        "title": "Which order filled first?",
+        "text": "Look at Friday\u2019s high. It was above our target. And the low? Below our stop. Depending on the path, price could have hit either one first after entry. Without finer data, I\u2019d mark this example ambiguous. I wouldn\u2019t count it as a win.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 239.5,
+        "title": "The break-even math",
+        "text": "Let\u2019s leave the chart for a second. Say you take three trades with that exact payoff. Your first trade wins two R. Your second loses one. Your third loses one more. Where does that leave you? Right back where you started, before costs.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 254.0,
+        "title": "What partial exits change",
+        "text": "Here\u2019s a twist. What if you sell half at one R, and the other half at two? Your full winner now pays one and a half R. With the same two losses, the three trades together lose half an R, before costs.",
+        "symbol": "NQ"
+      },
+      {
+        "t": 266.25,
+        "title": "Try it on a fresh chart",
+        "text": "Here\u2019s how I\u2019d practice. Pick another week. Cover the right side of the chart. Mark a low, and write down exactly what would invalidate your idea. Will you use a touch, a close, or two closes in a row?",
+        "symbol": "NVDA"
+      },
+      {
+        "t": 278.8333333333333,
+        "title": "Keep the misses",
+        "text": "Then reveal one day at a time. Keep the examples that fail, too. If you change your rule after seeing the answer, try the new version on a different week. Otherwise, all you\u2019ve really learned is how to explain a chart you\u2019ve already seen.",
         "symbol": "NVDA"
       }
     ],

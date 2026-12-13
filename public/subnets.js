@@ -39,22 +39,56 @@ if(typeof window!=='undefined')(()=>{
  const note=r=>profiles[r.netuid]?.[0].toLowerCase()===r.name?.toLowerCase()?profiles[r.netuid]:null
  const value=(n,d=2)=>asNum(n)==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:d})
  const px=n=>value(n,8),date=t=>new Date(t).toISOString().slice(0,10)
+ const cache=new Map()
+ async function historyFor(n,key,step,end){
+ const id=[n,key,end].join('/')
+ if(!cache.has(id)){
+ const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-80*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
+ const study=d.currency==='tao'&&subnetStudy(d._embedded.prices,step,end)
+ if(!study)throw Error()
+ return study
+ }).catch(e=>{cache.delete(id);throw e})
+ cache.set(id,req)
+ }
+ return cache.get(id)
+ }
+ function fillCards(){
+ const key=$('snint').value,step=key==='1w'?day*7:day,mid=Math.floor(Date.now()/day)*day
+ const end=step===day?mid:mid-((new Date(mid).getUTCDay()+6)%7)*day
+ const nodes=Array.from($('snlist').querySelectorAll('[data-study]'))
+ async function next(){
+ while(nodes.length){
+ const node=nodes.shift()
+ if(!node.isConnected)return
+ const n=Number(node.dataset.study)
+ try{
+ const study=await historyFor(n,key,step,end)
+ node.innerHTML=tokenView(study.bars,key.toUpperCase(),'SN'+n,'TAO')
+ }catch{node.innerHTML='<p class=dim>'+key.toUpperCase()+' chart unavailable. Requires 21 recent closed candles.</p>'}
+ }
+ }
+ for(let i=0;i<3;i++)next()
+ }
  let all=[],seq=0
  window.subnets=async()=>{
- const id=++seq
+ const id=++seq;cache.clear()
  $('app').innerHTML=`<section class=sn><div class="bar hero"><div><h1>Bittensor subnets</h1><p>One alpha priced in TAO · Returns relative to holding TAO</p></div><button class=btn onclick="subnets()">Refresh</button></div>
- <div class="controls snhead"><input type=search placeholder="Name, SN or sector" aria-label="Search subnets" id=snq><select id=sns aria-label="Order subnets"><option value=profile>Business profiles first</option><option value=market_cap_tao>Market cap</option><option value=net_tao_flow_7d_tao>7D net inflow</option><option value=price_change_7d_percent>7D return</option><option value=volume_24h_tao>24h volume</option></select><button class=btn id=snf>Profiles only</button></div>
- <p class=tiny id=snstatus>Loading TAO.com market data…</p><div class=market id=snlist></div><p class=foot>Protocol emissions and trading flows are separate from sales. Alpha carries no assumed claim on earnings. Review slippage, registration changes and TAO exposure. Research only. <a href="https://docs.tao.com/data/">Data by TAO.com</a></p></section>`
- let only=false,status='Connecting to TAO.com'
+ <div class="controls snhead"><input type=search placeholder="Name, SN or sector" aria-label="Search subnets" id=snq><select id=sns aria-label="Order subnets"><option value=profile>Business profiles first</option><option value=market_cap_tao>Market cap</option><option value=net_tao_flow_7d_tao>7D net inflow</option><option value=price_change_7d_percent>7D return</option><option value=volume_24h_tao>24h volume</option></select><select id=snint aria-label="Subnet candle interval"><option value=1d>1D · Daily</option><option value=1w>1W · Weekly</option><option value=list>Metrics only</option></select><button class=btn id=snf>Profiles only</button></div>
+ <p class=tiny id=snstatus>Loading TAO.com market data…</p><p class=tiny>Hypothetical 2R plans use the prior ten bars and the most recent closed candle. UTC dates show candle opens. Prices in TAO per alpha. Short scenarios illustrate downside risk. Availability and fills are unverified.</p><div class=market id=snlist></div><button class="btn space" id=moreSN>Show more subnets</button><p class=foot>Protocol emissions and trading flows are separate from sales. Alpha carries no assumed claim on earnings. Review slippage, registration changes and TAO exposure. Research only. <a href="https://docs.tao.com/data/">Data by TAO.com</a></p></section>`
+ let shown=6,only=false,status='Connecting to TAO.com'
  all=[]
  function draw(){
  const query=$('snq').value.toLowerCase().trim(),k=$('sns').value
  const rows=all.filter(r=>(!only||note(r))&&('sn'+r.netuid+' '+r.name+' '+(note(r)?.[1]||'')).toLowerCase().includes(query))
  .sort((a,b)=>k==='profile'?Number(!!note(b))-Number(!!note(a))||a.netuid-b.netuid:(asNum(b[k])??-Infinity)-(asNum(a[k])??-Infinity))
- $('snstatus').textContent=rows.length+' of '+all.length+' subnets · '+status
- $('snlist').innerHTML=rows.map(r=>`<button class="panel idea" onclick="snOpen(${r.netuid})"><div class=bar><span class=flex><span class=coin>SN${r.netuid}</span><strong>${esc(r.name)}</strong></span><span class=tiny>${note(r)?.[1]||'Market data'}</span></div><div class=book><div><small>TAO / α</small><b>${px(r.price_tao)}</b></div>${['24h','7d','30d'].map(t=>'<div><small>'+t+'</small>'+chg(asNum(r['price_change_'+t+'_percent']))+'</div>').join('')}</div><div class=tags><span>7d flow τ ${value(r.net_tao_flow_7d_tao,1)}</span><span>24h vol τ ${value(r.volume_24h_tao,1)}</span><span>${note(r)?'Thesis + chart':'Chart'} ↗</span></div></button>`).join('')||(all.length?'<p>No matching subnets.</p>':'')
+ const charts=$('snint').value!=='list',visible=charts?rows.slice(0,shown):rows
+ $('moreSN').hidden=visible.length>=rows.length
+ $('snstatus').textContent=visible.length+' shown · '+rows.length+' of '+all.length+' subnets · '+status
+ $('snlist').innerHTML=visible.map(r=>`<button class="panel idea" onclick="snOpen(${r.netuid})"><div class=bar><span class=flex><span class=coin>SN${r.netuid}</span><strong>${esc(r.name)}</strong></span><span class=tiny>${note(r)?.[1]||'Market data'}</span></div>${charts&&r.updated_at?'<div data-study="'+r.netuid+'"><p>Loading closed candles…</p></div>':''}<div class=book><div><small>TAO / α</small><b>${px(r.price_tao)}</b></div>${['24h','7d','30d'].map(t=>'<div><small>'+t+'</small>'+chg(asNum(r['price_change_'+t+'_percent']))+'</div>').join('')}</div><div class=tags><span>7d flow τ ${value(r.net_tao_flow_7d_tao,1)}</span><span>24h vol τ ${value(r.volume_24h_tao,1)}</span><span>${note(r)?'Thesis + chart':'Chart'} ↗</span></div></button>`).join('')||(all.length?'<p>No matching subnets.</p>':'')
+ if(charts)fillCards()
  }
- $('snq').oninput=$('sns').onchange=draw
+ $('moreSN').onclick=()=>{shown+=6;draw()}
+ $('snq').oninput=$('sns').onchange=$('snint').onchange=()=>{shown=6;draw()}
  $('snf').onclick=()=>{only=!only;$('snf').textContent=only?'Show all':'Profiles only';draw()}
  draw()
  try{
@@ -86,12 +120,10 @@ if(typeof window!=='undefined')(()=>{
  ;(async()=>{
  try{
  if(!r.updated_at)throw Error()
- const d=await get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-80*step).toISOString()+'&end='+new Date(end).toISOString())
- const a=d.currency==='tao'&&subnetStudy(d._embedded.prices,step,end)
- if(!a)throw Error()
+ const a=await historyFor(n,key,step,end)
  studies[label]=a
  el.innerHTML=`<h2>${label} · ${a.signal}</h2>${chart(a)}<small>${date(a.bars[0][0])} – ${date(a.time)} · UTC bar opens · Closed candles only</small>${facts([['Close',px(a.c)],['EMA 20',px(a.ema)],['Prior 20 low',px(a.low)],['Prior 20 high',px(a.high)]])}
- <p>${a.c>a.high?'Watch for a retest of '+px(a.high)+'. A close back below it invalidates the breakout.':a.c<a.low?'Support broke. Wait for a close back above '+px(a.low)+' before considering a recovery.':'Watch for a sweep and reclaim of '+px(a.low)+'. A subsequent close below that level invalidates the recovery. Resistance sits at '+px(a.high)+'.'}</p>`
+ <p>${a.c>a.high?'Watch for a retest of '+px(a.high)+'. A close back below it invalidates the breakout.':a.c<a.low?'Support broke. Wait for a close back above '+px(a.low)+' before considering a recovery.':'Watch for a sweep and reclaim of '+px(a.low)+'. A subsequent close below that level invalidates the recovery. Resistance sits at '+px(a.high)+'.'}</p><h3>Conditional 2R scenario · TAO</h3>${tokenView(a.bars,key.toUpperCase(),'SN'+n,'TAO')}`
  }catch{el.textContent=label+' chart unavailable · Requires 21 consecutive recent closed candles.'}
  finally{
  if(!studies[label])read.textContent='Two-timeframe comparison unavailable.'

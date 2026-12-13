@@ -10,3 +10,6 @@ Matched eight product profiles to TAO.com names. External revenue and operating 
 
 ### 2026-12-13 · Social Feed
 Two vertical lessons and a longer chart replay use frozen Dec 7–11 data from Stock Analysis and Finabase. Risk examples are hypothetical. Check episode links, first and last byte ranges, captions and media starts on future releases.
+
+### 2026-12-13 · Narration and candle intervals
+Replaced Flite with offline Kokoro neural speech and redrew all episodes with annotated charts and dedicated teaching diagrams. Added explicit interval and date labels, weekly context for daily plans, native daily and weekly subnet projections, and hourly pool examples. Suppress impossible negative targets, incomplete feeds and malformed candles. Verify readability and playback on future editions. Monitor external feed gaps separately from archived market data.
