@@ -1,3 +1,31 @@
+# Run the content studio
+
+Use Python 3.11 or 3.12, FFmpeg and ffprobe. From the unzipped source root on macOS or Linux, the runner sets up an isolated Python environment on its first run. No Docker, hosted LLM or HeyGen token is required.
+
+    sh studio/run test
+    sh studio/run draft nq-week-01 --symbol NQ
+    sh studio/run status nq-week-01
+
+For local AI, open Ollama and use an installed local model. Choose a fresh run name.
+
+    ollama pull qwen3:4b
+    sh studio/run draft nq-week-01-ai --symbol NQ --model qwen3:4b
+
+LangGraph freezes the dated daily bars, computes returns and prior boundaries, proposes a question, writes the script, checks it, and revises up to three drafts. Ollama runs the producer, writer and critic separately against the same local model. Those passes can share biases. The offline path uses templates and deterministic checks only. Neither path does independent external research. Verify the source and date before signing off. No trace service or external language model is required. Use a local-only Ollama configuration.
+
+Each run has its own checkpoint in .studio-runs/JOB. The default input is the dated public/ideas.json, not a current quote. For a fresh desk, supply --input filename.json with symbol, interval "1D", asOf (YYYY-MM-DD), url (HTTPS evidence) and bars (at least six chronological [date,open,high,low,close] rows). Confirm session completeness independently. A changed input needs a new name. Retry an interrupted job with sh studio/run resume JOB. Repeating the same draft command shows its saved state.
+
+Review evidence.json, each draft and storyboard.json. Approval is tied to the exact source and scene list. It does not authorize generation, spending or publication.
+
+    sh studio/run approve JOB --hash HASH_PRINTED_BY_DRAFT
+
+Record the six approved scenes once. In .studio-runs/JOB store 0.wav through 5.wav as mono 24 kHz signed 16-bit PCM. Supply optional starts.json keyed by scene index string, with one start time in seconds per whitespace-separated word. Without these timestamps captions are approximate for editorial review. Listen and check text alignment before binding the takes.
+
+    sh studio/run manifest JOB
+    sh studio/run import JOB
+
+Review wide.mp4, vertical.mp4, VTTs, posters, chapters and qa.json. The general daily briefing is a six-scene draft with a shorter vertical edit. The feature-length Nvidia episode has its own motion graphics and renderer below. Run sh studio/run replay nvda-01 in the hosting checkout with published media present to verify and copy the exact release. The public archive omits binary media. No job writes into the live feed. Publication is a separate editorial decision.
+
 # The Desk | Production and review
 
 ## Assignment

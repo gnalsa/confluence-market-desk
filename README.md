@@ -31,6 +31,8 @@ Prioritize broken access or incorrect data, then stale feeds, evidence gaps and 
 Publish only tested in-scope changes to this same Site. Recheck affected paths and compare the indicator after deployment and at the next run. Revert only the offending change on a confirmed regression, preserving concurrent work. Mirror the allowlisted source archive plus .gitignore to the existing GitHub archive after checking the branch head and scanning for secrets. Never force push. Report unresolved failures and the next measurable improvement. Exclude private counts, raw logs and identities from public files.
 
 ## Social Feed
+Run `sh studio/run draft my-first-episode --symbol NQ` from the source directory. See [the LangGraph production guide](studio/NEWSROOM.md) for local AI, review gates and rendering.
+
 Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Rebuild the media with the production procedure in studio/NEWSROOM.md. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
 
 ## Chart intervals and replay media
