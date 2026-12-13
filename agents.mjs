@@ -42,12 +42,12 @@ async function research(name,args){
  }
  if(name==='subnet'){
   const day=86400000,mid=Math.floor(Date.now()/day)*day,w=interval==='1W',step=w?day*7:interval==='1H'?3600000:day,end=interval==='1H'?Math.floor(Date.now()/step)*step:w?mid-(new Date(mid).getUTCDay()+6)%7*day:mid
-  const source='https://api.tao.com/data/v1/bittensor/subnets/'+netuid+'/prices?interval='+interval.toLowerCase()+'&start='+new Date(end-200*step).toISOString()+'&end='+new Date(end).toISOString()
+  const source='https://api.tao.com/data/v1/bittensor/subnets/'+netuid+'/prices?interval='+interval.toLowerCase()+'&start='+new Date(end-(interval==="1D"?200:80)*step).toISOString()+'&end='+new Date(end).toISOString()
   const r=await fetch(source,{signal:AbortSignal.timeout(10000),redirect:'error'})
-  if(!r.ok)throw Error()
+  if(!r.ok)return {unavailable:true,netuid,interval,source,reason:'TAO.com HTTP '+r.status}
   const body=await r.json()
   const a=body.currency==='tao'&&subnetStudy(body._embedded.prices,step,end)
-  if(!a)throw Error()
+  if(!a)return {unavailable:true,netuid,interval,source,reason:'Need consecutive closed TAO candles through '+new Date(end).toISOString(),received:body._embedded?.prices?.length||0}
   const {bars,time,...study}=a,plan=tokenPlan(bars)
   if(plan)delete plan.bars
   let context
@@ -77,7 +77,7 @@ async function mcp(req){
  try{args=validate(m.params.name,m.params.arguments)}catch{return error(-32602,'Invalid tool or arguments')}
  try{
  const out=await research(m.params.name,args)
- if(!out)return reply({isError:true,content:[{type:'text',text:'No matching data'}]})
+ if(!out||out.unavailable)return reply({isError:true,content:[{type:'text',text:'No matching data'}]})
  return reply({content:[{type:'text',text:JSON.stringify(out)}]})
  }catch{return reply({isError:true,content:[{type:'text',text:'Provider unavailable or insufficient history'}]})}
 }
@@ -93,7 +93,7 @@ async function agents(req,u,env){
  try{args=validate(name,Object.fromEntries(u.searchParams),true)}catch(e){return apiJSON({error:e.message},400)}
  try{
  const result=await research(name,args)
- return result?apiJSON(result):apiJSON({error:'No matching data'},404)
+ return result?.unavailable?apiJSON(result,503):result?apiJSON(result):apiJSON({error:'No matching data'},404)
  }catch{return apiJSON({error:'Provider unavailable or insufficient closed candles'},503)}
 }
 // Test network only. No chain, facilitator, asset, amount or recipient supplied by callers.

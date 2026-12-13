@@ -43,7 +43,7 @@ if(typeof window!=='undefined')(()=>{
  async function historyFor(n,key,step,end){
  const id=[n,key,end].join('/')
  if(!cache.has(id)){
- const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-(key==="1d"?200:160)*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
+ const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-(key==="1d"?200:80)*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
  const study=d.currency==='tao'&&subnetStudy(d._embedded.prices,step,end)
  if(!study)throw Error()
  return study

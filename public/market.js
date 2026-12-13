@@ -41,7 +41,7 @@ function panel(title,html){sheet.innerHTML=`<div class="top bar"><h2>${title}</h
 function live(sym='NQ'){track('chart',sym);
 let a=feed.cards.find(d=>d.symbol===sym)
 panel('TradingView',`<div class="bar"><select aria-label="Choose symbol" onchange="live(this.value)">${feed.cards.map(v=>'<option '+(v===a?'selected':'')+' value="'+v.symbol+'">'+v.symbol+' · '+v.name+'</option>').join('')}</select>${link(tvLink(a),'Open in TradingView')}</div><div class="watch space" id=provider></div><small>Quotes may be delayed. Continuous futures and exchange pairs may differ from the plan. Use the position drawing tool to compare levels.</small><div class=space>${book(a)}</div><button class="btn space" onclick="openIdea('${sym}')">Review idea</button>`)
-let holder=$('provider');holder.innerHTML='<div class="tradingview-widget-container" style="height:94%"><div class="tradingview-widget-container__widget" style="height:100%"></div></div><a class=tiny target=_blank href="'+tvLink(a)+'">'+a.symbol+' by TradingView</a>';let script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.textContent=JSON.stringify({symbol:a.tv,theme:'dark',interval:'D',autosize:true,allow_symbol_change:false,hide_side_toolbar:false,locale:'en',timezone:'America/New_York'});holder.firstChild.appendChild(script)
+$('provider').className='space';tvStudy($('provider'),[sym],viewInterval)
 }
 function openIdea(sym){
 track('idea',sym);let a=current=feed.cards.find(d=>d.symbol===sym),equity=a.group==='Stocks',crypto=a.group==='Crypto',spot=crypto||equity,broker=equity?['https://robinhood.com/us/en/stocks/'+sym+'/','Review on Robinhood']:crypto?['https://www.coinbase.com/price/'+a.name.toLowerCase(),'Review on Coinbase']:['https://robinhood.com/us/en/about/futures/','Robinhood futures guide']
@@ -73,7 +73,7 @@ document.addEventListener('click',e=>{
 })
 
 function tvStudy(root,symbols,initial='1D'){
- const options=feed.cards.filter(a=>symbols.includes(a.symbol)&&a.tv)
+ const options=feed.cards.filter(a=>symbols.includes(a.symbol)&&a.tv).sort((a,b)=>Number(a.tv.endsWith("!"))-Number(b.tv.endsWith("!")))
  if(!options.length)return
  root.innerHTML='<div class="bar space"><b>TradingView</b><div class="flex wrap"><select aria-label="Chart instrument"></select><div class=tabs></div></div></div><div style="height:clamp(360px,54vh,640px);margin:12px 0"></div><div class=tvcredit></div><p class=dim>Provider data may be delayed. New York time. The dated study stays fixed when you switch intervals. Continuous contracts can differ from the historical contract.</p>'
  const sel=root.querySelector('select'),tabs=root.querySelector('.tabs'),slot=root.children[1]
@@ -83,6 +83,12 @@ function tvStudy(root,symbols,initial='1D'){
  const a=options[sel.selectedIndex]
  for(const b of tabs.children){b.classList.toggle('active',b.textContent===label);b.setAttribute('aria-pressed',b.textContent===label)}
  root.querySelector('.tvcredit').innerHTML=link(tvLink(a)+'&interval='+times[label],a.tv+' on TradingView ↗')
+ slot.hidden=a.symbol==='NQ'
+ if(slot.hidden){
+ slot.replaceChildren()
+ root.querySelector('.tvcredit').insertAdjacentHTML('afterbegin','<p>NQ futures require TradingView’s own site. Choose an interval above to open that exact contract series in a new tab.</p>')
+ return
+ }
  slot.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>'
  const js=document.createElement('script')
  js.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'
