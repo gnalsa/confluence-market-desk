@@ -1,0 +1,1 @@
+{"name":"boiler-room-mac","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"start":"node app.mjs","test":"node test.mjs","recover":"node recover.mjs","mcp":"node app.mjs --mcp"}}

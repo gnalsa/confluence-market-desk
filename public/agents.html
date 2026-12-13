@@ -1,0 +1,20 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Agent access · Boiler Room Market</title><link rel=stylesheet href="/index.css">
+<style>main{max-width:1050px;padding-bottom:60px}pre{overflow:auto;background:#0b1015;border-radius:10px;padding:15px;font-size:14px}p{color:#b8c7cf}section{margin-top:20px}code{overflow-wrap:anywhere;color:#bcf99c}a{color:var(--lime)}.bar{gap:12px}summary{cursor:pointer;padding:14px 0}details{border-bottom:1px solid var(--line)}#wallet{overflow-wrap:anywhere}</style>
+<header><div class=bar><a href="/">Boiler Room Market</a><a href="/api/v1/manifest">JSON manifest</a></div></header>
+<main><div class="bar hero"><div><h1>Agent access</h1><p>Read-only market research · REST and MCP</p></div><a class="btn cta" href="/brm-mac.zip" download>Download Mac client</a></div>
+<section class="panel pad"><h2>Run a query</h2><p>Use the data in your own agent. Historical studies retain their original dates.</p>
+<div class=bar><select id=sample aria-label="Example request"><option>idea?symbol=NVDA</option><option>markets?group=Crypto</option><option>candles?symbol=NQ&amp;interval=1W</option><option>graham?within=10</option><option>subnet?netuid=64&amp;interval=1H</option><option>journal?symbol=NVDA</option><option>lessons</option><option>health</option><option>brief</option></select><button class=btn id=run>Run request</button></div><pre id=cmd></pre><pre id=output style="max-height:350px" aria-live=polite>Choose Run request to inspect the response.</pre></section>
+<section class="panel pad"><h2>On your Mac</h2><p>Extract the download. Install <a href="https://nodejs.org/">Node 22+</a> and <a href="https://ollama.com/download/mac">Ollama</a>. Open Ollama, then run these commands from the local-client folder.</p><pre>ollama pull qwen3:4b
+node app.mjs</pre><p>The dashboard opens on 127.0.0.1:4317. Use a local model for private answers. Only tool arguments go to this site. For a local MCP host run <code>node app.mjs --mcp</code> over stdio. The hosted ChatGPT integration uses authenticated MCP.</p></section>
+<section class="panel pad"><h2>Available tools</h2><div id=tools></div></section>
+<section class="panel pad"><h2>x402 sandbox</h2><p>The optional brief bundles research already available free. Its test price is 0.01 Base Sepolia test USDC. No real funds. The client stops at the challenge. A separate compatible test client is needed to authorize a test payment.</p><p id=wallet></p><a href="/api/v1/manifest">Inspect the free API manifest</a></section></main>
+<script>
+const el=k=>document.getElementById(k),url=()=>location.origin+'/api/v1/'+el('sample').value
+el('sample').onchange=()=>{el('cmd').textContent="curl -i '"+url()+"'";el('output').textContent='Choose Run request to inspect the response.'}
+el('sample').onchange()
+el('run').onclick=async()=>{el('output').textContent='Fetching…';try{const r=await fetch(url());el('output').textContent='HTTP '+r.status+'\n'+JSON.stringify(await r.json(),null,2)}catch{el('output').textContent='Response unavailable.'}}
+fetch('/api/v1/manifest').then(r=>r.json()).then(m=>{
+ el('wallet').textContent=m.x402.enabled?'Test receiver · '+m.x402.payTo:'Test route disabled'
+ for(const t of m.tools){const row=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('pre');title.textContent='GET /api/v1/'+t.name+' · '+t.description;body.textContent=JSON.stringify(t.inputSchema,null,2);row.append(title,body);el('tools').append(row)}
+})
+</script></html>

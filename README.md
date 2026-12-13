@@ -51,3 +51,13 @@ export VOICE_DIR=$(mktemp -d)
 python3 studio/voice.py
 python3 studio/render.py
 ```
+
+## Agent access and chart studies
+
+Open /agents for examples and /api/v1/manifest for schemas. The nine read-only resources are also offered via the authenticated site MCP endpoint. Extract /brm-mac.zip for the independent Node client. Run node --test local-client/test.mjs with Node 22+.
+
+The free API requires no wallet. The separate optional /api/v1/brief test challenges for 0.01 Base Sepolia test USDC. Configure SEPOLIA_RECIPIENT using the hosting secret manager. Never commit wallet material. Only use optional SEPOLIA_UNLOCK with a separately held encrypted test keystore and ADMIN_EMAIL. The owner recovery route requires authenticated matching owner and a one-time public wrapping key. The server never needs the signing key. Test payments are experimental. Validate settlement on testnet before relying on them.
+
+Pool context and subnet interval=1H compare closed UTC bars across 1H, 4H, 1D and Monday weeks. A frame votes with a hypothetical long if its latest three bars have a higher high and higher low versus the preceding three. Reverse for shorts. Mixed or missing frames cannot add votes. Prior 3 and 20 bar levels exclude the last closed candle. The count is descriptive. Do not infer a win rate. Archived stock and futures plans remain daily. TradingView embeds are separate provider views.
+
+Voice approval is pending. See studio/audition.md for the new read and edit plan. Do not rerender or release speech without an approved sample. The interactive NVDA feature is a dated article separate from the old recordings.

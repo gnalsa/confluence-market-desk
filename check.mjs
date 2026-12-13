@@ -80,3 +80,12 @@ for(const e of episodes){
  assert(Math.abs(header.readUInt32BE(p+20)/header.readUInt32BE(p+16)-e.seconds)<0.25,'Episode duration mismatch')
  }
 }
+execFileSync('node',['--test','local-client/test.mjs'])
+const context=Function(fs.readFileSync('public/intervals.js','utf8')+'\n'+fs.readFileSync('public/structure.js','utf8')+'\nreturn contextFor')()
+const end=Date.parse('2026-12-14'),day=86400000
+const seq=(step,n)=>Array.from({length:n},(_,i)=>[end-step*(n-i),i+10,i+12,i+9,i+11])
+const hs=seq(day/24,160),ds=seq(day,200),ctx=context(hs,ds,end)
+assert.equal(ctx.agree,3)
+assert.equal(ctx.frames['1W'].long.high,204)
+assert.equal(context(hs,[],end).available,1)
+assert.throws(()=>context(hs.slice(0,-1),ds,end))

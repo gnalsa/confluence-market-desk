@@ -34,3 +34,33 @@ for(const {id} of await (await go('/episodes.json')).json()){
  assert.equal((await go('/'+id+'.mp4',{Range:'bytes=999999999-'})).status,416)
 }
 console.log('Social Feed media and seeking passed')
+const api=(url,init={},over={})=>worker.fetch(new Request('https://desk.test'+url,init),{...env,...over})
+const call=async(method,params)=> (await api('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})})).json()
+assert.equal((await call('tools/list')).result.tools.length,9)
+assert.equal((await call('tools/call',{name:'idea',arguments:{symbol:'nq'}})).result.content[0].type,'text')
+assert.equal((await call('tools/call',{name:'admin'})).error.code,-32602)
+assert.equal((await go('/api/v1/idea?symbol=missing')).status,404)
+assert.equal((await go('/api/v1/markets?limit=-1')).status,400)
+assert.equal((await go('/api/v1/brief')).status,503)
+assert.equal((await go('/api/owner/wrap')).status,403)
+const testEnv={SEPOLIA_RECIPIENT:'0x'+'1'.repeat(40),SEPOLIA_UNLOCK:'test-only-password'}
+const key=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,hash:'SHA-256',publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt'])
+const spki=Buffer.from(await crypto.subtle.exportKey('spki',key.publicKey)).toString('base64')
+const wrapped=await api('/api/owner/wrap',{method:'POST',headers:{...auth,...h},body:JSON.stringify({spki})},testEnv)
+assert.equal(Buffer.from(await crypto.subtle.decrypt({name:'RSA-OAEP'},key.privateKey,Buffer.from(await wrapped.text(),'base64'))).toString(),testEnv.SEPOLIA_UNLOCK)
+const challenge=await api('/api/v1/brief',{},testEnv)
+assert.equal(challenge.status,402)
+const {resource,accepts:[accepted]}=JSON.parse(atob(challenge.headers.get('payment-required')))
+assert.equal(accepted.network,'eip155:84532')
+const payer='0x'+'2'.repeat(40)
+const stub={x402Version:2,resource,accepted,payload:{signature:'fixture',authorization:{from:payer,to:accepted.payTo,value:accepted.amount,nonce:'0x'+'3'.repeat(64),validBefore:String(Math.floor(Date.now()/1000)+45)}}}
+const orig=globalThis.fetch
+try{
+ let events=[]
+ globalThis.fetch=async url=>{events.push(url.split('/').at(-1));return Response.json({isValid:true,success:true,network:accepted.network,transaction:'0x'+'4'.repeat(64)})}
+ const paid=await api('/api/v1/brief',{headers:{'payment-signature':btoa(JSON.stringify(stub))}},testEnv)
+ assert.equal(paid.status,200);assert(paid.headers.has('payment-response'));assert.deepEqual(events,['verify','settle'])
+ globalThis.fetch=async()=>Response.json({isValid:false})
+ assert.equal((await api('/api/v1/brief',{headers:{'payment-signature':btoa(JSON.stringify(stub))}},testEnv)).status,402)
+}finally{globalThis.fetch=orig}
+console.log('REST, MCP, owner wrapping and simulated x402 checks passed')

@@ -7,3 +7,14 @@ html{color-scheme:dark}header>div{gap:3.5vw}nav{gap:23px;white-space:nowrap;over
 .interval{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;font-size:13px;margin:15px 0 5px;color:#b0bfcb}.interval b{padding:3px 8px;border-radius:5px;color:#bfdefa;background:#1d3041;white-space:nowrap;font-size:14px}.interval+.rangechart{margin-top:7px}.trigger{font-size:13px;margin-top:10px;line-height:1.45}.controls>.flex{flex-wrap:wrap}.controls>.filters{max-width:100%}.sn .book b{font-size:14px}.sn .book{gap:4px}.sn .idea{align-self:start}.sn [data-study]{display:block;min-height:200px}.sn [data-study] .tags{margin-top:10px}.sn [data-study] .tags span:last-child{margin-left:auto}.sn .idea .interval{justify-content:space-between}.sn .idea .interval span{font-size:12px}
 #moreSN[hidden]{display:none}.sn .idea .book{flex-wrap:wrap}.sn .idea .book div{min-width:0}.sn .idea .coin{flex-shrink:0}.sn .idea .flex{flex-wrap:wrap}
 #poolcards{margin-bottom:16px}#poolcards .idea{height:100%}.sn .idea .book>div b{overflow-wrap:anywhere}.hero>.flex{max-width:100%}.snhead select{max-width:100%}
+.confluence{margin:16px 0 4px;border-top:1px solid var(--line);padding-top:14px;font-size:14px}.frames{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}.frames div{background:#20282e;border-radius:6px;text-align:center;padding:8px 1px}.frames small,.frames b{display:block}.frames b{text-transform:capitalize;font-size:13px}.frames .up{color:#52e3bf}.frames .down{color:#ff8e8e}
+.pilot{margin:0 0 24px;background:linear-gradient(120deg,#18242b,#101519);padding:clamp(16px,3vw,36px)}
+.pilot>small:first-child{color:#bbf58c;letter-spacing:.1em}
+.pilot h2{font-size:clamp(27px,4vw,52px);letter-spacing:-.04em;margin:15px 0 0}
+.pilot p{line-height:1.57;color:#d8e1e5;max-width:90ch}
+.pilot summary{cursor:pointer;color:#bcf99c}
+.splitstudy{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.experiment{background:#090f14;border-radius:12px;padding:20px}
+.experiment output{float:right;font-weight:bold}
+#episodeTV,.studio>*{min-width:0}
+@media(max-width:820px){.splitstudy{grid-template-columns:1fr}}

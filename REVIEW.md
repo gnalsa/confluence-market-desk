@@ -13,3 +13,7 @@ Two vertical lessons and a longer chart replay use frozen Dec 7–11 data from S
 
 ### 2026-12-13 · Narration and candle intervals
 Replaced Flite with offline Kokoro neural speech and redrew all episodes with annotated charts and dedicated teaching diagrams. Added explicit interval and date labels, weekly context for daily plans, native daily and weekly subnet projections, and hourly pool examples. Suppress impossible negative targets, incomplete feeds and malformed candles. Verify readability and playback on future editions. Monitor external feed gaps separately from archived market data.
+
+## 2026-12-13 · Agent and editorial release
+
+Keep the Dec 11 data freeze. No new outcomes. Added read-only REST and MCP, Apple silicon client, owner recovery, optional testnet brief, hourly pool and subnet context, TradingView detail and episode charts, and an interactive study of the NVDA reclaim. Check external data availability and closed bar gaps separately from model quality. Mock settlement and Ollama checks cannot establish a working paid transfer or local hardware performance. Hold video replacements until voice auditions are approved.

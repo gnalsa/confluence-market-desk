@@ -14,7 +14,7 @@ async function subnetDirectory(get,base){
 }
 function subnetStudy(rows,step,end){
  const bars=rows.map(r=>[Date.parse(r.time),+r.open_tao,+r.high_tao,+r.low_tao,+r.close_tao])
- .filter(b=>b[0]+step<=end).sort((a,b)=>a[0]-b[0]).slice(-80)
+ .filter(b=>b[0]+step<=end).sort((a,b)=>a[0]-b[0]).slice(-200)
  if(bars.length<21||bars.at(-1)[0]+step!==end||bars.some(([t,o,h,l,c],i)=>![o,h,l,c].every(v=>Number.isFinite(v)&&v>0)||h<Math.max(o,c)||l>Math.min(o,c)||i&&t-bars[i-1][0]!==step))return null
  const prior=bars.slice(-21,-1),low=Math.min(...prior.map(b=>b[3])),high=Math.max(...prior.map(b=>b[2]))
  let ema=bars.slice(0,20).reduce((s,b)=>s+b[4],0)/20
@@ -43,7 +43,7 @@ if(typeof window!=='undefined')(()=>{
  async function historyFor(n,key,step,end){
  const id=[n,key,end].join('/')
  if(!cache.has(id)){
- const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-80*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
+ const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-(key==="1d"?200:160)*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
  const study=d.currency==='tao'&&subnetStudy(d._embedded.prices,step,end)
  if(!study)throw Error()
  return study
@@ -51,6 +51,11 @@ if(typeof window!=='undefined')(()=>{
  cache.set(id,req)
  }
  return cache.get(id)
+ }
+ async function hourStudy(n,end,expanded){
+ const mid=Math.floor(end/day)*day
+ const [h,d]=await Promise.all([historyFor(n,'1h',3600000,end),historyFor(n,'1d',day,mid).catch(()=>null)])
+ return tokenView(h.bars,'1H','SN'+n,'TAO')+structureView(contextFor(h.bars,d?.bars||[],end),expanded,'TAO per alpha')
  }
  function fillCards(){
  const key=$('snint').value,step=key==='1w'?day*7:day,mid=Math.floor(Date.now()/day)*day
@@ -62,6 +67,7 @@ if(typeof window!=='undefined')(()=>{
  if(!node.isConnected)return
  const n=Number(node.dataset.study)
  try{
+ if(key==='1h'){node.innerHTML=await hourStudy(n,Math.floor(Date.now()/3600000)*3600000,false);continue}
  const study=await historyFor(n,key,step,end)
  node.innerHTML=tokenView(study.bars,key.toUpperCase(),'SN'+n,'TAO')
  }catch{node.innerHTML='<p class=dim>'+key.toUpperCase()+' chart unavailable. Requires 21 recent closed candles.</p>'}
@@ -73,7 +79,7 @@ if(typeof window!=='undefined')(()=>{
  window.subnets=async()=>{
  const id=++seq;cache.clear()
  $('app').innerHTML=`<section class=sn><div class="bar hero"><div><h1>Bittensor subnets</h1><p>One alpha priced in TAO · Returns relative to holding TAO</p></div><button class=btn onclick="subnets()">Refresh</button></div>
- <div class="controls snhead"><input type=search placeholder="Name, SN or sector" aria-label="Search subnets" id=snq><select id=sns aria-label="Order subnets"><option value=profile>Business profiles first</option><option value=market_cap_tao>Market cap</option><option value=net_tao_flow_7d_tao>7D net inflow</option><option value=price_change_7d_percent>7D return</option><option value=volume_24h_tao>24h volume</option></select><select id=snint aria-label="Subnet candle interval"><option value=1d>1D · Daily</option><option value=1w>1W · Weekly</option><option value=list>Metrics only</option></select><button class=btn id=snf>Profiles only</button></div>
+ <div class="controls snhead"><input type=search placeholder="Name, SN or sector" aria-label="Search subnets" id=snq><select id=sns aria-label="Order subnets"><option value=profile>Business profiles first</option><option value=market_cap_tao>Market cap</option><option value=net_tao_flow_7d_tao>7D net inflow</option><option value=price_change_7d_percent>7D return</option><option value=volume_24h_tao>24h volume</option></select><select id=snint aria-label="Subnet candle interval"><option value=1d>1D · Daily</option><option value=1h>1H · Hourly</option><option value=1w>1W · Weekly</option><option value=list>Metrics only</option></select><button class=btn id=snf>Profiles only</button></div>
  <p class=tiny id=snstatus>Loading TAO.com market data…</p><p class=tiny>Hypothetical 2R plans use the prior ten bars and the most recent closed candle. UTC dates show candle opens. Prices in TAO per alpha. Short scenarios illustrate downside risk. Availability and fills are unverified.</p><div class=market id=snlist></div><button class="btn space" id=moreSN>Show more subnets</button><p class=foot>Protocol emissions and trading flows are separate from sales. Alpha carries no assumed claim on earnings. Review slippage, registration changes and TAO exposure. Research only. <a href="https://docs.tao.com/data/">Data by TAO.com</a></p></section>`
  let shown=6,only=false,status='Connecting to TAO.com'
  all=[]
@@ -109,10 +115,11 @@ if(typeof window!=='undefined')(()=>{
  const r=all.find(x=>x.netuid===n),p=note(r)
  panel('SN'+n+' · '+esc(r.name),`<div class=copy><div class=tiny>TAO units · ${esc(r.updated_at||'Archived profile only')}</div>
  ${facts([['Price / α',px(r.price_tao)],['Market cap',value(r.market_cap_tao)],['Fully diluted',value(r.fdv_tao)],['24h emissions',value(r.emissions_24h_tao)],['24h volume',value(r.volume_24h_tao)],['7d net flow',value(r.net_tao_flow_7d_tao)]])}
- <div id=snread class="panel pad"></div><div id=snd>Loading daily candles…</div><div id=snw>Loading weekly candles…</div>
+ <div id=snread class="panel pad"></div><h2>Hourly setup · Higher frames</h2><div id=snh>Checking hourly candles…</div><div id=snd>Loading daily candles…</div><div id=snw>Loading weekly candles…</div>
  <h2>${p?p[1]:'Business model pending review'}</h2>${p?`<p>${p[2]}</p><b>What would weaken the thesis?</b><p>${p[3]}</p><small>Reviewed Dec 13, 2026 · </small>${link(p[4],'Research source ↗')}`:'<p>Identify a paying buyer, a repeatable service and the cost per delivery before relying on a price signal.</p>'}
  <p>External revenue and margins remain unverified here. Check whether customer payments create demand for alpha and whether the service can survive lower emissions. No equity valuation or automatic orders.</p>${link('https://bittensor.ai/subnets/'+n,'Check subnet history ↗')}</div>`)
- const read=$('snread'),studies={}
+ const read=$('snread'),studies={},hr=$('snh')
+ hourStudy(n,Math.floor(Date.now()/3600000)*3600000,true).then(html=>hr.innerHTML=html).catch(()=>hr.textContent='Hourly history unavailable. Check the daily and weekly views below.')
  read.textContent='Comparing daily and weekly signals…'
  const now=Date.now(),mid=Math.floor(now/day)*day
  for(const [key,label,step,end] of [['1d','Daily',day,mid],['1w','Weekly',7*day,mid-((new Date(mid).getUTCDay()+6)%7)*day]]){

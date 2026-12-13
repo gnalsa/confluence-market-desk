@@ -10,6 +10,9 @@ function send(content,status=200,type='text/plain; charset=utf-8'){return new Re
 const html='text/html; charset=utf-8'
 export default {async fetch(req,env){
  const u=new URL(req.url),path=u.pathname
+ if(path==='/api/owner/wrap')return wrapPassword(req,u,env)
+ if(path==='/mcp'||path.startsWith('/api/v1/'))return agents(req,u,env)
+ if(path==='/agents')return send(files['agents.html'][1],200,html)
  if(path==='/api/count'){
   if(req.method!=='POST'||req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')!=='application/json')return send('Denied',403)
   if(req.headers.get('DNT')==='1'||req.headers.get('Sec-GPC')==='1')return send(null,204)
@@ -56,5 +59,5 @@ export default {async fetch(req,env){
  h['Content-Length']=String(end-start+1)
  return new Response(req.method==='HEAD'?null:bytes.subarray(start,end+1),{status,headers:h})
  }
- return send(req.method==='HEAD'?null:key==='source.zip'?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value,200,mime)
+ return send(req.method==='HEAD'?null:key.endsWith('.zip')?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value,200,mime)
 }}

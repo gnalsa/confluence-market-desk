@@ -27,7 +27,7 @@ function chart(a,view=a.interval||'1D'){
 }
 function book(a){return '<div class=book>'+[['Entry',a.entry,''],['Stop',a.stop,'down'],['Target',a.target,'up']].map(([k,v,c])=>`<div><small>${k}</small><b class="${c}">${num(v)}</b></div>`).join('')+'</div>'}
 function market(){
-$('app').innerHTML=`<div class="bar hero"><div><h1>Trade ideas</h1><p>Daily setups · ${feed.asOf} close · ${feed.cards.length} markets</p></div><div class=flex><button class="btn cta" onclick="nav(8)">Social Feed</button><button class=btn onclick="live()">Market charts</button><button class="btn cta" onclick="nav(6)">DEX pools</button><button class=btn onclick="nav(7)">Subnets</button></div></div><div class=tape>${feed.cards.slice(0,6).map(a=>`<button onclick="openIdea('${a.symbol}')">${a.symbol}<b>${num(a.close)}</b><span class=${color(a.change)}>${pct(a.change)}</span></button>`).join('')}</div><div class=controls><div class=filters id=groups></div><div class=flex><select id=intervalChoice aria-label="Candle interval" onchange="viewInterval=this.value;paint()"><option value="1D">1D · Daily</option><option value="1W">1W · Weekly</option></select><input type=search id=query aria-label="Find a market" placeholder="Search markets" oninput="q=this.value;paint()"><select id=order aria-label="Sort ideas" onchange="sort=this.value;paint()"><option>Featured</option><option>Highest R</option><option>Largest move</option><option>Long only</option><option>Short only</option></select></div></div><div id=cards class=market></div><p class=foot>Conditional research as of ${feed.asOf}. Prices and market access vary by venue. Verify the current chart and any invalidation before acting. <a href="ideas.json">Agent feed · JSON</a> · <a href="source.zip" download>Source archive</a></p>`
+$('app').innerHTML=`<div class="bar hero"><div><h1>Trade ideas</h1><p>Daily setups · ${feed.asOf} close · ${feed.cards.length} markets</p></div><div class=flex><button class="btn cta" onclick="nav(8)">Social Feed</button><a href="/agents" class=btn>Agents</a><button class=btn onclick="live()">Market charts</button><button class="btn cta" onclick="nav(6)">DEX pools</button><button class=btn onclick="nav(7)">Subnets</button></div></div><div class=tape>${feed.cards.slice(0,6).map(a=>`<button onclick="openIdea('${a.symbol}')">${a.symbol}<b>${num(a.close)}</b><span class=${color(a.change)}>${pct(a.change)}</span></button>`).join('')}</div><div class=controls><div class=filters id=groups></div><div class=flex><select id=intervalChoice aria-label="Candle interval" onchange="viewInterval=this.value;paint()"><option value="1D">1D · Daily</option><option value="1W">1W · Weekly</option></select><input type=search id=query aria-label="Find a market" placeholder="Search markets" oninput="q=this.value;paint()"><select id=order aria-label="Sort ideas" onchange="sort=this.value;paint()"><option>Featured</option><option>Highest R</option><option>Largest move</option><option>Long only</option><option>Short only</option></select></div></div><div id=cards class=market></div><p class=foot>Conditional research as of ${feed.asOf}. Prices and market access vary by venue. Verify the current chart and any invalidation before acting. <a href="ideas.json">Agent feed · JSON</a> · <a href="source.zip" download>Source archive</a></p>`
 $('intervalChoice').value=viewInterval;$('query').value=q;$('order').value=sort;paint()
 }
 function paint(){
@@ -46,7 +46,7 @@ let holder=$('provider');holder.innerHTML='<div class="tradingview-widget-contai
 function openIdea(sym){
 track('idea',sym);let a=current=feed.cards.find(d=>d.symbol===sym),equity=a.group==='Stocks',crypto=a.group==='Crypto',spot=crypto||equity,broker=equity?['https://robinhood.com/us/en/stocks/'+sym+'/','Review on Robinhood']:crypto?['https://www.coinbase.com/price/'+a.name.toLowerCase(),'Review on Coinbase']:['https://robinhood.com/us/en/about/futures/','Robinhood futures guide']
 let stock=data.find(d=>d.t===sym)
-panel(sym+' · '+a.name,`<div class=bar><span class="pill ${direction(a).toLowerCase()}">${direction(a)} · ${a.setup}</span><small>${feed.asOf} · ${a.venue}</small><button class=btn onclick="live('${sym}')">TradingView</button></div>${chart(a,viewInterval)}${book(a)}
+panel(sym+' · '+a.name,`<div class=bar><span class="pill ${direction(a).toLowerCase()}">${direction(a)} · ${a.setup}</span><small>${feed.asOf} · ${a.venue}</small></div><div id=ideaTV></div><h3>Dated setup · ${feed.asOf}</h3>${chart(a,viewInterval)}${book(a)}
 <div class=feature><b>Conditional plan · ${fmt(a.rr)}R</b><p>Require a daily close ${a.side===1?'above':'below'} ${num(a.trigger)}. Wait for a later retest of ${num(a.entry)}. Cancel if ${num(a.stop)} breaks first. The projected target is ${num(a.target)}.</p><small>${a.thesis||'Range v1 · Mechanical setup. Check for intervening supply or demand before relying on the 2R projection.'}</small></div>
 <h3>Fundamental context</h3><small>Reference metrics · Dec 11, 2026</small><p>${a.note}</p>${equity?['PS Ratio','Operating Margin','FCF Yield'].map(k=>fact(k==='PS Ratio'?'Price / sales':k,a.stats[k]||'—')).join('')+fact('Graham buy level · Dec 11, 2026',stock?.g?cash(.8*stock.g):'Unavailable'):'<p class=dim>'+feed.sources.macro[0][2]+'</p>'}
 ${fact('Prior range',num(a.floor)+' – '+num(a.ceil))}
@@ -55,6 +55,7 @@ ${fact('Prior range',num(a.floor)+' – '+num(a.ceil))}
 ${spot&&a.side===1?'<p>Estimate a hypothetical cash purchase at the planned entry. No fees, spread or slippage included. A stop can fill at a worse price.</p><label>Budget in USD<input id=budget type=number min=0 step=.01 placeholder="Enter amount" oninput="sizePlan()"></label><div id=estimate></div>':'<p>'+(spot?'A spot purchase cannot implement a short. This link provides market information only.':'These are futures points, not cash prices. Check the specific contract, multiplier and margin. The guide does not prefill an order.')+'</p>'}
 <div class="flex wrap space">${link(...broker,'cta')}${sym==='ETH'?link('https://app.uniswap.org/explore/pools/base/0xe070797535b13431808f8fc81fdbe7b41362960ed0b55bc2b6117c49c51b7eb9','ETH / USDC on Base'):''}</div>
 <p class=dim>${crypto?'Coinbase spot and onchain swaps use different markets. Verify the chain, asset, liquidity and fees. No wrapped asset is substituted.':equity?'US brokerage shares only. Robinhood Chain Stock Tokens are unavailable in the US.':'Continuous charts can change contracts. Verify expiry and price before any trade.'} No money moves here. Budget stays in memory and is never sent to a provider.</p><div class="flex wrap">${link('ideas.json','Agent data')}${crypto?link('https://help.coinbase.com/wallet/browser-extension/supported-networks-and-assets','Network support'):link('https://robinhood.com/us/en/crypto/chain/','Chain availability')}</div></div>`)
+tvStudy($("ideaTV"),[sym],viewInterval)
 }
 function sizePlan(){let a=current,v=$('budget').valueAsNumber,qty=Math.floor(v/a.entry*1e6)/1e6;$('estimate').innerHTML=Number.isFinite(qty)&&qty>0?fact('Estimated units',qty.toFixed(6))+fact('Loss at stop',cash(qty*(a.entry-a.stop)))+fact('Gain at target',cash(qty*(a.target-a.entry))):'<small>Enter a positive budget large enough for one millionth of a unit.</small>'}
 function research(){let s=feed.sources;$('app').innerHTML=`<h1>Research desk</h1><p class=dim>Primary releases and selected videos. Commentary is our own. Video topics are based on published titles and descriptions.</p><div class="sourcegrid space">${s.macro.map(([d,n,m,u])=>`<div class="panel pad note"><small>${d} · Primary source</small><h2>${n}</h2><p>${m}</p>${link(u,'Read release')}</div>`).join('')}</div><h2 class=space>Last 30 days</h2><div class="sourcegrid">${s.items.map(([d,c,id,n,m,t])=>`<div class="panel pad note"><small>${d} · @${c}</small><h3>${n}</h3><p>${m}</p><div class="flex wrap">${link('https://www.youtube.com/watch?v='+id,'Watch source')}<button class=btn onclick="openIdea('${t}')">Compare ${t}</button></div></div>`).join('')}</div><h2>Channel directory</h2><div class="flex wrap space">${s.channels.map(c=>link('https://www.youtube.com/@'+c,'@'+c)).join('')}</div>`}
@@ -70,3 +71,26 @@ document.addEventListener('click',e=>{
  let name=({'robinhood.com':'Robinhood','www.coinbase.com':'Coinbase','app.uniswap.org':'Base','www.tradingview.com':'TradingView','www.geckoterminal.com':'GeckoTerminal'})[a.hostname]
  if(name)track('provider',name)
 })
+
+function tvStudy(root,symbols,initial='1D'){
+ const options=feed.cards.filter(a=>symbols.includes(a.symbol)&&a.tv)
+ if(!options.length)return
+ root.innerHTML='<div class="bar space"><b>TradingView</b><div class="flex wrap"><select aria-label="Chart instrument"></select><div class=tabs></div></div></div><div style="height:clamp(360px,54vh,640px);margin:12px 0"></div><div class=tvcredit></div><p class=dim>Provider data may be delayed. New York time. The dated study stays fixed when you switch intervals. Continuous contracts can differ from the historical contract.</p>'
+ const sel=root.querySelector('select'),tabs=root.querySelector('.tabs'),slot=root.children[1]
+ for(const a of options)sel.add(new Option(a.tv,a.symbol))
+ const times={'1H':'60','4H':'240','1D':'D','1W':'W'}
+ function load(label){
+ const a=options[sel.selectedIndex]
+ for(const b of tabs.children){b.classList.toggle('active',b.textContent===label);b.setAttribute('aria-pressed',b.textContent===label)}
+ root.querySelector('.tvcredit').innerHTML=link(tvLink(a)+'&interval='+times[label],a.tv+' on TradingView ↗')
+ slot.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>'
+ const js=document.createElement('script')
+ js.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'
+ js.textContent=JSON.stringify({symbol:a.tv,interval:times[label],theme:'dark',autosize:true,allow_symbol_change:false,hide_side_toolbar:false,locale:'en',timezone:'America/New_York',style:'1'})
+ js.onerror=()=>{if(js.isConnected)slot.textContent='Widget unavailable. Open the chart below.'}
+ slot.firstChild.append(js)
+ }
+ for(const k in times){const b=document.createElement('button');b.textContent=k;b.onclick=()=>load(k);tabs.append(b)}
+ sel.onchange=()=>load(tabs.querySelector('.active').textContent)
+ load(initial)
+}

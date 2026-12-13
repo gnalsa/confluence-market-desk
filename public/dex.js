@@ -53,15 +53,13 @@ function dexTable(){
  $('pools').innerHTML=idx.length?`<div class="market sn space" id=poolcards>${idx.slice(0,3).map(i=>`<button class="panel idea" onclick="poolDetail(${i})"><strong>${esc(pools[i].name)}</strong><div class=dim>${esc(pools[i].chain)} · Base token in USD · ${compact(pools[i].liq)} liquidity</div><div id="price${i}"><p>Loading hourly chart…</p></div></button>`).join('')}</div><p class=foot>Hourly scenarios for the first three pools in this ranking. Borrowing, liquidity and execution are unverified. Select any pool for details.</p><div class="panel table"><table><thead><tr><th>Pool / network</th><th>Checks</th><th>Price USD</th><th>Liquidity</th><th>24h volume</th><th>1h</th><th>6h</th><th>24h</th><th>FDV</th><th>Age</th></tr></thead><tbody>${idx.map(i=>{let a=pools[i];return `<tr><td><button class=link onclick="poolDetail(${i})">${esc(a.name)}</button><br><small>${esc(a.chain)} · ${esc(a.dex)} · ${esc(a.id.slice(0,6))}…${esc(a.id.slice(-4))}</small></td><td>${a.score}/6</td><td>${a.price==null?'—':a.price.toPrecision(5)}</td><td>${compact(a.liq)}</td><td>${compact(a.volume)}</td><td>${chg(a.hour)}</td><td>${chg(a.six)}</td><td>${chg(a.day)}</td><td>${compact(a.fdv)}</td><td>${a.age>=0?a.age+'d':'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p>No matching pools in this result. Check the address or clear the liquidity filter.</p>'
  for(const i of idx.slice(0,3)){
  const node=$('price'+i)
- poolBars(pools[i]).then(r=>{node.innerHTML=tokenView(r.map(([t,...v])=>[t*1000,...v]),'1H','DEX pool','USD')}).catch(()=>{node.textContent='Hourly chart unavailable. Select for pool details.'})
+ poolBars(pools[i]).then(r=>{node.innerHTML=tokenView(r.map(([t,...v])=>[t*1000,...v]),'1H','DEX pool','USD')+structureView(pools[i].context)}).catch(()=>{node.textContent='Hourly chart unavailable. Select for pool details.'})
  }
  }}
 async function poolBars(a){
  if(a.recent&&Date.now()-a.recent.at(-1)[0]*1000<7200000)return a.recent
- const d=await gecko('/networks/'+a.chain+'/pools/'+a.id+'/ohlcv/hour?aggregate=1&limit=48&currency=usd&token=base')
- const r=d.data.attributes.ohlcv_list.filter(v=>v[0]*1000+3600000<=Date.now()&&v.slice(0,6).every(Number.isFinite)).sort((a,b)=>a[0]-b[0]).slice(-25)
- if(r.length!==25||r.some((v,i)=>i&&v[0]-r[i-1][0]!==3600)||Date.now()/1000-r.at(-1)[0]>7500)throw Error()
- a.recent=r
+ const {rows:r,context}=await poolContext(a.chain,a.id,gecko)
+ a.context=context;a.recent=r
  return r
 }
 async function poolDetail(i){
@@ -79,6 +77,6 @@ async function poolDetail(i){
  if(!(high>low))throw Error()
  let state=c>high?'Breakout. Watch for a retest holding above the prior high.':c<low?'Breakdown. A recovery above the previous floor would weaken the bearish case.':l<low&&c>low?'Support reclaimed. A break below the sweep low would invalidate the reversal.':h>high?'Failed breakout. Buyers need to recover the range high.':'Inside the range. Wait for a close outside and a retest.'
  let min=Math.min(low,l),max=Math.max(high,h),y=n=>8+99*(max-n)/(max-min)
- $('ohlc').innerHTML='<h3>Hourly base-token price · USD</h3>'+timeLabel(r.map(v=>[v[0]*1000]),'1H',true)+'<svg viewBox="0 0 400 116" style="width:100%">'+[low,high].map(v=>'<path stroke="#98a6b4" stroke-dasharray="3 4" d="M0 '+y(v)+'H400"/>').join('')+r.map(([,o,h,l,c],j)=>'<path stroke="'+(c>=o?'#40d2aa':'#ff787e')+'" d="M'+(j*16+8)+' '+y(h)+'V'+y(l)+'"/><rect x="'+(j*16+3)+'" width="10" y="'+y(Math.max(o,c))+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'" fill="'+(c>=o?'#40d2aa':'#ff787e')+'"/>').join('')+'</svg>'+fact('Previous 24 hours',low.toPrecision(5)+' – '+high.toPrecision(5))+'<p>'+state+'</p><h3>Hypothetical 2R scenario · USD</h3>'+tokenView(r.map(([t,...v])=>[t*1000,...v]),'1H','DEX pool','USD')+'<p>Uses the prior ten hourly candles. No assumption of borrow availability, liquidity or executable fills.</p>'
+ $('ohlc').innerHTML=structureView(a.context,true)+'<h3>Hourly base-token price · USD</h3>'+timeLabel(r.map(v=>[v[0]*1000]),'1H',true)+'<svg viewBox="0 0 400 116" style="width:100%">'+[low,high].map(v=>'<path stroke="#98a6b4" stroke-dasharray="3 4" d="M0 '+y(v)+'H400"/>').join('')+r.map(([,o,h,l,c],j)=>'<path stroke="'+(c>=o?'#40d2aa':'#ff787e')+'" d="M'+(j*16+8)+' '+y(h)+'V'+y(l)+'"/><rect x="'+(j*16+3)+'" width="10" y="'+y(Math.max(o,c))+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'" fill="'+(c>=o?'#40d2aa':'#ff787e')+'"/>').join('')+'</svg>'+fact('Previous 24 hours',low.toPrecision(5)+' – '+high.toPrecision(5))+'<p>'+state+'</p><h3>Hypothetical 2R scenario · USD</h3>'+tokenView(r.map(([t,...v])=>[t*1000,...v]),'1H','DEX pool','USD')+'<p>Uses the prior ten hourly candles. No assumption of borrow availability, liquidity or executable fills.</p>'
  }catch{if(req===poolTab&&$('ohlc'))$('ohlc').textContent='Hourly signal unavailable. Requires 25 recent, consecutive closed candles.'}
 }
