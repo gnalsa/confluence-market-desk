@@ -22,6 +22,7 @@ export default {async fetch(req,env){
   return send(null,204)
  }
  if(!['GET','HEAD'].includes(req.method))return send('Unsupported',405)
+ if(path==='/api/health')return send(JSON.stringify(health(JSON.parse(files['ideas.json'][1]))),200,'application/json')
  if(['/admin','/admin/','/api/usage'].includes(path)){
   const id=req.headers.get('oai-authenticated-user-id'),email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase()
   if(!id||!email){

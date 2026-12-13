@@ -30,3 +30,18 @@ assert.equal(study(bars,1000,20000),null)
 assert.equal(study(bars,1000,22000),null)
 bars[20].close_tao=7
 assert.equal(study(bars,1000,21000),null)
+import {health} from './health.mjs'
+const at=Date.parse(d.asOf)
+assert.equal(health(d,at).status,'ok')
+assert.equal(health(d,at+4*86400000).status,'review')
+const bad=structuredClone(d)
+bad.cards[0].bars[0][2]=-Infinity
+assert.deepEqual(health(bad,at).invalid,[d.cards[0].symbol])
+const directory=Function(fs.readFileSync('public/subnets.js','utf8')+'\nreturn subnetDirectory')()
+const first={_embedded:{subnets:[{netuid:64,name:'Chutes'}]},_links:{next:{href:'https://example.test/bittensor/subnets?cursor=next'}}}
+const fail=async()=>{throw Error('offline')}
+await assert.rejects(directory(fail,'https://example.test/'))
+const partial=await directory(async p=>p.includes('cursor')?fail():first,'https://example.test/')
+assert.equal(partial.map.size,1)
+assert(partial.path)
+console.log(health(d))

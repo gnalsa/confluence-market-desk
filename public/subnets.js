@@ -1,3 +1,17 @@
+async function subnetDirectory(get,base){
+ let path='bittensor/subnets?limit=100',map=new Map()
+ for(let i=0;path&&i<20;i++){
+ let d
+ try{d=await get(path)
+ if(!Array.isArray(d?._embedded?.subnets)||!d._embedded.subnets.length)throw Error()
+ }catch(err){if(map.size)break;throw err}
+ for(const r of d._embedded.subnets)if(Number.isSafeInteger(r.netuid)&&r.netuid>0&&typeof r.name==='string')map.set(r.netuid,r)
+ const next=d._links?.next?.href
+ path=next?.startsWith(base+'bittensor/subnets?')?next.slice(base.length):null
+ }
+ if(!map.size)throw Error()
+ return {map,path}
+}
 function subnetStudy(rows,step,end){
  const bars=rows.map(r=>[Date.parse(r.time),+r.open_tao,+r.high_tao,+r.low_tao,+r.close_tao])
  .filter(b=>b[0]+step<=end).sort((a,b)=>a[0]-b[0]).slice(-80)
@@ -44,18 +58,11 @@ if(typeof window!=='undefined')(()=>{
  $('snf').onclick=()=>{only=!only;$('snf').textContent=only?'Show all':'Profiles only';draw()}
  draw()
  try{
- let path='bittensor/subnets?limit=100',map=new Map()
- for(let i=0;path&&i<20;i++){
- const d=await get(path)
- for(const r of d._embedded.subnets)if(Number.isSafeInteger(r.netuid)&&r.netuid>0&&typeof r.name==='string')map.set(r.netuid,r)
- const next=d._links?.next?.href
- path=next?.startsWith(base+'bittensor/subnets?')?next.slice(base.length):null
- }
- if(!map.size)throw Error()
+ const {map,path}=await subnetDirectory(get,base)
  if(id!==seq||page!==7)return
  all=[...map.values()]
  const oldest=Math.min(...all.map(r=>Date.parse(r.updated_at)))
- status=(path?'Partial list · ':'')+'TAO.com · '+(Number.isFinite(oldest)?(Date.now()-oldest>3600000?'Delayed · ':'')+new Date(oldest).toISOString().slice(0,16).replace('T',' ')+' UTC':'Time unavailable')
+ status=(path?'Partial list · Refresh to retry · ':'')+'TAO.com · '+(Number.isFinite(oldest)?(Date.now()-oldest>3600000?'Delayed · ':'')+new Date(oldest).toISOString().slice(0,16).replace('T',' ')+' UTC':'Time unavailable')
  }catch{if(id!==seq||page!==7)return;all=Object.entries(profiles).map(([n,p])=>({netuid:+n,name:p[0]}));status='Market feed unavailable · Archived profiles from Dec 13, 2026 · Retry with Refresh'}
  if(id===seq&&page===7)draw()
  }

@@ -1,4 +1,4 @@
-# Confluence Market Desk
+# Boiler Room Market
 
 Public static research publication. Serve public over HTTP for a static preview. No credentials, accounts, wallet access, order API or private state required. TradingView loads on demand. All price data represents dated research. Data sources and provider terms apply. This project does not grant redistribution rights to third-party feed data.
 
@@ -22,3 +22,10 @@ For new editions run node check.mjs, python3 archive.py, node build.mjs, node ve
 Open /#subnets. The browser reads paginated TAO.com market data and requests daily and weekly candles on demand. See https://docs.tao.com/data/ for API details. Returns use TAO as numeraire. The technical study excludes unfinished bars and checks the prior 20-bar range, using an SMA seed for EMA20. History can span a change of operator. Check registration history before using a chart.
 
 During each rolling review, check the active names and registrations against public/subnets.js, verify product links and business assumptions, and extend coverage using primary sources. Record changes and failures in REVIEW.md. Distinguish customer payments, costs, retention and token utility from emissions and speculative flows. Never infer earnings from emissions. Verify both intervals on SN64 and a newly registered subnet before publishing. Keep uncertain figures unscored.
+
+## Daily maintenance and feedback
+Use the existing linked job at 18:30 America/Chicago. Each run begins with the last REVIEW.md entry and checks whether its change helped. Use get_site for the current URL and version. Check the homepage, /api/health, /ideas.json, public source archive, anonymous admin denial, Worker errors, DEX and subnet feed availability. Distinguish a failed check from an unavailable test. Compare with node check.mjs, session calendars and the last verified edition. A three-day age warning needs calendar review. Weekend work includes crypto, data gaps and maintenance without inventing equity closes.
+
+Prioritize broken access or incorrect data, then stale feeds, evidence gaps and usability. Select one reproducible issue. Log the date, baseline, hypothesis, acceptance test, result, release and next check in REVIEW.md. Add a failing regression test when practical. Re-run node check.mjs, python3 archive.py, node build.mjs and node verify.mjs. Reject changes that weaken validation, alter frozen plans or regress prior checks. Keep strategy experiments separate and evaluate on unseen dates before proposing rule changes. Never tune against the displayed track record. No release just to change dates.
+
+Publish only tested in-scope changes to this same Site. Recheck affected paths and compare the indicator after deployment and at the next run. Revert only the offending change on a confirmed regression, preserving concurrent work. Mirror the allowlisted source archive plus .gitignore to the existing GitHub archive after checking the branch head and scanning for secrets. Never force push. Report unresolved failures and the next measurable improvement. Exclude private counts, raw logs and identities from public files.

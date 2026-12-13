@@ -4,3 +4,6 @@
 
 ### 2026-12-13 · Bittensor
 Matched eight product profiles to TAO.com names. External revenue and operating margins unverified. SN34 showed Yugos, so excluded the historical BitMind profile. Market views remain separate from the simulated trade record.
+
+### 2026-12-13 · Boiler Room Market baseline
+19 markets, zero invalid candle series, Dec 11 cutoff, 4 of 11 channels cited in 30 days, 9 target or stop outcomes across 67 journal observations. These include historical simulations. The original subnet loader discarded all live rows on a later page failure. A simulated two-page outage now retains the valid first page and marks incomplete coverage. Initial failure still uses archived profiles. Health and owner-access tests passed. Next review should compare complete and partial feed coverage and examine the seven uncited channels for independently verifiable evidence. Do not add citations merely to raise counts.
