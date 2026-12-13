@@ -8,6 +8,7 @@ export const tools=[
  define('graham','Screen stocks by absolute percentage gap to 80% of the Graham number, or look up a ticker.',{symbol,within:{type:'integer',minimum:0,maximum:100},limit}),
  define('journal','Review simulated trade outcomes. Historical simulations are not live performance.',{symbol,limit}),
  define('subnet','Read Bittensor TAO per alpha price history and technical study by numeric subnet ID. Requires provider availability.',{netuid:{type:'integer',minimum:1,maximum:65535},interval:{type:'string',enum:['1H','1D','1W']}},['netuid']),
+ define('contract','Read token holders, pool reserves, public contract methods, economic claims and source timestamps. No signing.',{chain:{type:'string',enum:['eth','base','arbitrum','optimism','polygon_pos']},address:{type:'string',pattern:'^0x[0-9a-fA-F]{40}$'}},['chain','address']),
  define('pool_context','Compare closed 1H, 4H, 1D and 1W structure for a GeckoTerminal pool in USD. Pass the pool address, not the token.',{chain:{type:'string',pattern:'^[a-z0-9_-]{1,40}$'},pool:{type:'string',pattern:'^[A-Za-z0-9_-]{12,130}$'}},['chain','pool']),
  define('lessons','List educational episodes or read an episode transcript.',{id:{type:'string',enum:['lab','risk','reclaim']}}),
  define('health','Read edition date, age, data quality and research coverage.')

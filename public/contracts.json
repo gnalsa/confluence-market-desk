@@ -1,0 +1,327 @@
+{
+  "0xd533a949740bb3306d119cc777fa900ba034cd52": {
+    "chain": "eth",
+    "address": "0xd533a949740bb3306d119cc777fa900ba034cd52",
+    "profile": {
+      "name": "Curve · CRV",
+      "mechanism": "Traders pay swap fees. Liquidity providers and the protocol can receive different portions. Locking CRV creates nontransferable veCRV voting power. Eligible lockers can claim distributions through the fee distributor. Simply holding CRV does not confer that payout.",
+      "test": "Compare actual crvUSD distributions per unit of voting power with new CRV emissions, lock expiry and the opportunity cost of illiquidity. More pool volume can coexist with falling rewards per vote.",
+      "docs": "https://docs.curve.finance/developer/fees/fee-distributor/",
+      "related": {
+        "Voting escrow": "0x5f3b5dfeb7b28cdbd7faba78963ee202a494e2a2",
+        "Fee distributor": "0xd16d5ec345dd86fb63c6a9c43c517210f1027914"
+      }
+    },
+    "symbol": "CRV",
+    "supply": 2442108397.915529,
+    "holders": "107315",
+    "rows": [
+      {
+        "address": "0x5f3b5dfeb7b28cdbd7faba78963ee202a494e2a2",
+        "contract": true,
+        "label": "Voting escrow",
+        "percent": 34.4732693648133
+      },
+      {
+        "address": "0x5a52e96bacdabb82fd05763e25335261b270efcb",
+        "contract": false,
+        "label": null,
+        "percent": 5.118294421199191
+      },
+      {
+        "address": "0x7cd7db9d5f402e5a27774bee9d61ab8f21cc51fd",
+        "contract": false,
+        "label": null,
+        "percent": 2.8760772589409354
+      },
+      {
+        "address": "0x300d1a01b2c8fc34d5d15071b2611560d7ab9d61",
+        "contract": false,
+        "label": null,
+        "percent": 2.833730747734628
+      },
+      {
+        "address": "0x72402ce4d16619e88ceff669634997c360b0f0ad",
+        "contract": false,
+        "label": null,
+        "percent": 2.70617766387831
+      },
+      {
+        "address": "0xf977814e90da44bfa03b6295a0616a897441acec",
+        "contract": false,
+        "label": null,
+        "percent": 2.071774764901265
+      },
+      {
+        "address": "0xbe7be7023902f09cc28f0101a3e6e313bf2bc626",
+        "contract": false,
+        "label": null,
+        "percent": 1.9030273038014553
+      },
+      {
+        "address": "0xd2dd7b597fd2435b6db61ddf48544fd931e6869f",
+        "contract": false,
+        "label": null,
+        "percent": 1.7602523399078065
+      },
+      {
+        "address": "0x611f7bf868a6212f871e89f7e44684045ddfb09d",
+        "contract": false,
+        "label": null,
+        "percent": 1.5281548697876384
+      },
+      {
+        "address": "0x3a5cc8689d1b0cef2c317bc5c0ad6ce88b27d597",
+        "contract": true,
+        "label": "WalletSimple",
+        "percent": 1.3386358665944127
+      }
+    ],
+    "top10": 56.60939460155895,
+    "verified": true,
+    "proxy": null,
+    "implementations": [],
+    "reads": [
+      "available_supply",
+      "mintable_in_timeframe",
+      "totalSupply",
+      "allowance",
+      "name",
+      "symbol",
+      "decimals",
+      "balanceOf",
+      "minter",
+      "admin",
+      "mining_epoch",
+      "start_epoch_time",
+      "rate"
+    ],
+    "controls": [
+      "set_minter",
+      "set_admin",
+      "mint",
+      "burn"
+    ],
+    "markets": [
+      {
+        "pool": "0x971add32Ea87f10bD192671630be3BE8A11b8623",
+        "pair": "cvxCRV / CRV",
+        "venue": "curve",
+        "liquidity": 3261130.27,
+        "volume": 33117.62
+      },
+      {
+        "pool": "0x99f5aCc8EC2Da2BC0771c32814EFF52b712de1E5",
+        "pair": "yCRV / CRV",
+        "venue": "curve",
+        "liquidity": 557314.7,
+        "volume": 16760.72
+      },
+      {
+        "pool": "0xCA0253A98D16e9C1e3614caFDA19318EE69772D0",
+        "pair": "sdCRV / CRV",
+        "venue": "curve",
+        "liquidity": 543305.24,
+        "volume": 8766.32
+      },
+      {
+        "pool": "0x919Fa96e88d67499339577Fa202345436bcDaf79",
+        "pair": "CRV / WETH",
+        "venue": "uniswap",
+        "liquidity": 93456.76,
+        "volume": 394.04
+      },
+      {
+        "pool": "0x9D0464996170c6B9e75eED71c68B99dDEDf279e8",
+        "pair": "cvxCRV / CRV",
+        "venue": "curve",
+        "liquidity": 87169.13,
+        "volume": 965.76
+      },
+      {
+        "pool": "0x3BFF1d56992702eCF7acb0D2A7f23EeC459e8587",
+        "pair": "CRV / WETH",
+        "venue": "sushiswap",
+        "liquidity": 72342.47,
+        "volume": 6970.44
+      }
+    ],
+    "observedPools": 21,
+    "observedLiquidity": 4843178.989999998,
+    "explorer": "https://etherscan.io/address/",
+    "blockscout": "https://eth.blockscout.com/token/0xd533a949740bb3306d119cc777fa900ba034cd52",
+    "dex": "https://dexscreener.com/ethereum/",
+    "valuation": null,
+    "notice": "Address balances are not beneficial ownership. Pool reserves are not executable depth. ABI names do not establish who holds permissions. No earnings claim assumed.",
+    "fetched": "2026-12-13T23:27:20.942Z",
+    "snapshot": true
+  },
+  "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0": {
+    "chain": "eth",
+    "address": "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0",
+    "profile": {
+      "name": "Frax · FRAX (formerly FXS)",
+      "mechanism": "This is the Ethereum asset formerly called FXS. Distinguish it from a dollar stablecoin. Locking for veFRAX can give voting power and ecosystem benefits. A vote is not a contractual claim on the protocol’s balance sheet.",
+      "test": "Reconcile supply across bridges before measuring dilution. Check actual rewards to lockers, who can change mint permissions and whether demand survives lower incentives. Do not count stablecoin backing as equity for this token.",
+      "docs": "https://docs.frax.com/fraxtal/frax/veFRAX",
+      "related": {}
+    },
+    "symbol": "FRAX",
+    "supply": 99681495.5911336,
+    "holders": "18651",
+    "rows": [
+      {
+        "address": "0x36cb65c1967a0fb0eee11569c51c2f2aa1ca6f6d",
+        "contract": true,
+        "label": "Proxy",
+        "percent": 54.91565789991565
+      },
+      {
+        "address": "0xc8418af6358ffdda74e09ca9cc3fe03ca6adc5b0",
+        "contract": true,
+        "label": "Vyper_contract",
+        "percent": 13.699047547692425
+      },
+      {
+        "address": "0xb1748c79709f4ba2dd82834b8c82d4a505003f27",
+        "contract": true,
+        "label": "GnosisSafeProxy",
+        "percent": 2.861018086239229
+      },
+      {
+        "address": "0xe0dd07b181ca77ed9063821b4d2d28a85f722f5f",
+        "contract": false,
+        "label": null,
+        "percent": 2.192663286384133
+      },
+      {
+        "address": "0x12d7df4910d3dc0867cc7720e3bec6260b4b1100",
+        "contract": false,
+        "label": null,
+        "percent": 2.075997220299704
+      },
+      {
+        "address": "0xdc87397165b4f0f6d586f1bf60fa37494a362a6a",
+        "contract": false,
+        "label": null,
+        "percent": 1.7084700658985053
+      },
+      {
+        "address": "0x6fcfee4f14eafa723d90ad4b282757c5fe3d92ee",
+        "contract": false,
+        "label": null,
+        "percent": 1.4254787125469137
+      },
+      {
+        "address": "0xd8b42cebc82607226f68a5373d99f54b397f886a",
+        "contract": false,
+        "label": null,
+        "percent": 1.2083239216989985
+      },
+      {
+        "address": "0xd53e50c63b0d549f142a2dcfc454501aaa5b7f3f",
+        "contract": false,
+        "label": null,
+        "percent": 1.0555499721479047
+      },
+      {
+        "address": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "contract": true,
+        "label": "PoolManager",
+        "percent": 0.9518006086490335
+      }
+    ],
+    "top10": 82.0940073214725,
+    "verified": true,
+    "proxy": null,
+    "implementations": [],
+    "reads": [
+      "DEFAULT_ADMIN_ROLE",
+      "FRAXStablecoinAdd",
+      "FXS_DAO_min",
+      "allowance",
+      "balanceOf",
+      "checkpoints",
+      "decimals",
+      "genesis_supply",
+      "getCurrentVotes",
+      "getPriorVotes",
+      "getRoleAdmin",
+      "getRoleMember",
+      "getRoleMemberCount",
+      "hasRole",
+      "name",
+      "numCheckpoints",
+      "oracle_address",
+      "owner_address",
+      "symbol",
+      "timelock_address",
+      "totalSupply",
+      "trackingVotes"
+    ],
+    "controls": [
+      "burn",
+      "burnFrom",
+      "grantRole",
+      "mint",
+      "pool_burn_from",
+      "pool_mint",
+      "setOracle",
+      "setOwner",
+      "setTimelock"
+    ],
+    "markets": [
+      {
+        "pool": "0x03B59Bd1c8B9F6C265bA0c3421923B93f15036Fa",
+        "pair": "FXS / FRAX",
+        "venue": "fraxswap",
+        "liquidity": 136034.14,
+        "volume": 481.96
+      },
+      {
+        "pool": "0x54e4fC3BCF24610a190d68130432562Df2cb6d9a",
+        "pair": "WFRAX / FXS",
+        "venue": "curve",
+        "liquidity": 73952.71,
+        "volume": 723.99
+      },
+      {
+        "pool": "0xE1573B9D29e2183B1AF0e743Dc2754979A40D237",
+        "pair": "FXS / FRAX",
+        "venue": "uniswap",
+        "liquidity": 61525.69,
+        "volume": 130.48
+      },
+      {
+        "pool": "0x49FD21C5C8813B1bAE4e5507C556391D6Dd9e9f1",
+        "pair": "FXS / frxETH",
+        "venue": "fraxswap",
+        "liquidity": 31312.6,
+        "volume": 561.44
+      },
+      {
+        "pool": "0xecBa967D84fCF0405F6b32Bc45F4d36BfDBB2E81",
+        "pair": "FXS / WETH",
+        "venue": "uniswap",
+        "liquidity": 4094.14,
+        "volume": 67.28
+      },
+      {
+        "pool": "0x941Eb6F616114e4Ecaa85377945EA306002612FE",
+        "pair": "FXS / WETH",
+        "venue": "curve",
+        "liquidity": 1859.89,
+        "volume": 39.35
+      }
+    ],
+    "observedPools": 8,
+    "observedLiquidity": 309570.16000000003,
+    "explorer": "https://etherscan.io/address/",
+    "blockscout": "https://eth.blockscout.com/token/0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0",
+    "dex": "https://dexscreener.com/ethereum/",
+    "valuation": null,
+    "notice": "Address balances are not beneficial ownership. Pool reserves are not executable depth. ABI names do not establish who holds permissions. No earnings claim assumed.",
+    "fetched": "2026-12-13T23:27:20.953Z",
+    "snapshot": true
+  }
+}

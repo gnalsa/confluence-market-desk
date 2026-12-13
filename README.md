@@ -31,33 +31,24 @@ Prioritize broken access or incorrect data, then stale feeds, evidence gaps and 
 Publish only tested in-scope changes to this same Site. Recheck affected paths and compare the indicator after deployment and at the next run. Revert only the offending change on a confirmed regression, preserving concurrent work. Mirror the allowlisted source archive plus .gitignore to the existing GitHub archive after checking the branch head and scanning for secrets. Never force push. Report unresolved failures and the next measurable improvement. Exclude private counts, raw logs and identities from public files.
 
 ## Social Feed
-Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Rebuild the media with the neural voice workflow below. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
+Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Rebuild the media with the production procedure in studio/NEWSROOM.md. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
 
 ## Chart intervals and replay media
 Every marketplace card identifies the candle interval and the first and last displayed source dates. Weekly context aggregates available daily candles into Monday weeks. Edge weeks may be incomplete. Daily plans do not change with the viewing interval. Subnet projections use the selected native interval in TAO. DEX projections use hourly USD bars. Token scenarios take ten previous bars and the latest closed candle, following the same range logic as the market board without exchange-specific tick rounding. A later close must confirm the break before a retest. They do not imply borrowing access, execution or audited outcomes.
 
-To regenerate from a clean source archive, use a fresh temporary VOICE_DIR per script revision. Install Python dependencies (kokoro-onnx 0.6.1, numpy, soundfile and Pillow), FFmpeg with libx264 and AAC, and Space Grotesk or DejaVu Sans. The renderer uses US English Kokoro-82M v1.0 quantized ONNX with a blend of af_heart and af_bella. Only rendered media ships to visitors. The model and voice weights are not embedded in this repository.
+Use studio/NEWSROOM.md for the production process. Master narration stays in the site source and out of the public code mirror. A source-only build requires the approved audio or published MP4s and posters.
 
-```sh
-export VOICE_DIR=$(mktemp -d)
-(
- cd "$VOICE_DIR"
- npm pack --ignore-scripts kokoro-q8-shards@1.0.0
- npm pack --ignore-scripts kokoro-js@1.2.1
- tar xzf kokoro-q8-shards-1.0.0.tgz
- tar xzf kokoro-js-1.2.1.tgz
- cat package/kokoro-q8.part*.bin > kokoro.onnx
-)
-python3 studio/voice.py
-python3 studio/render.py
-```
+
 
 ## Agent access and chart studies
 
-Open /agents for examples and /api/v1/manifest for schemas. The nine read-only resources are also offered via the authenticated site MCP endpoint. Extract /brm-mac.zip for the independent Node client. Run node --test local-client/test.mjs with Node 22+.
+Open /agents for examples and /api/v1/manifest for schemas. The ten read-only resources are also offered via the authenticated site MCP endpoint. Extract /brm-mac.zip for the independent Node client. Run node --test local-client/test.mjs with Node 22+.
 
 The free API requires no wallet. The separate optional /api/v1/brief test challenges for 0.01 Base Sepolia test USDC. Configure SEPOLIA_RECIPIENT using the hosting secret manager. Never commit wallet material. Only use optional SEPOLIA_UNLOCK with a separately held encrypted test keystore and ADMIN_EMAIL. The owner recovery route requires authenticated matching owner and a one-time public wrapping key. The server never needs the signing key. Test payments are experimental. Validate settlement on testnet before relying on them.
 
 Pool context and subnet interval=1H compare closed UTC bars across 1H, 4H, 1D and Monday weeks. A frame votes with a hypothetical long if its latest three bars have a higher high and higher low versus the preceding three. Reverse for shorts. Mixed or missing frames cannot add votes. Prior 3 and 20 bar levels exclude the last closed candle. The count is descriptive. Do not infer a win rate. Archived stock and futures plans remain daily. TradingView embeds are separate provider views.
 
-Voice approval is pending. See studio/audition.md for the new read and edit plan. Do not rerender or release speech without an approved sample. The interactive NVDA feature is a dated article separate from the old recordings.
+
+## Contract research
+
+Open /#dex. A contract query uses the network slug and exact token address. Read GET /api/v1/contract?chain=eth&address=0xd533a949740bb3306d119cc777fa900ba034cd52 or the contract MCP tool. Five EVM networks use the public Blockscout v2 token, holders and smart contract endpoints, plus DEX Screener token-pairs/v1. Fetch time is not chain finality. The first page of balances includes custody and escrow addresses. It cannot establish ownership. Liquidity covers only the returned venues with EVM address identifiers and positive USD reserves. It excludes bytes32 pool IDs. Inspect the pool itself before inferring depth. The dated Curve and Frax fallback contains complete matched sets to avoid silently mixing observation dates. Only exact Ethereum addresses receive those profiles. Unknown value capture remains unpriced.

@@ -16,7 +16,7 @@ function deskFeature(){
  <div id=payoff aria-live=polite></div>
  <small>Fixed stop $123.88 · First obstacle $134.39. One R equals entry minus stop. No fills assumed. Gaps, fees and slippage can increase losses.</small>
  </div></div><p>At Friday’s close, a two-to-one payoff requires $134.83. That’s 44 cents through Wednesday’s high. Waiting for Friday’s high pushes the requirement to $139.00. If the plan needs two units of reward before Wednesday’s high, the highest cent you can pay is $127.38. The third choice is to let it go.</p>
- ${link('https://stockanalysis.com/stocks/nvda/history/','Verify daily bars ↗')} <small>Historical exercise · Separate from the archived videos</small>
+ ${link('https://stockanalysis.com/stocks/nvda/history/','Verify daily bars ↗')} <small>Historical exercise · Companion to The price of waiting</small>
  </article>`
 }
 function bindStudy(){
@@ -42,14 +42,14 @@ window.social=async()=>{
  let [_,key,mode]=location.hash.split('/')
  let active=episodes.find(x=>x.id===key)||episodes.find(x=>x.wide)||episodes[0]
  let audio=mode==='listen',filter='All'
- root.innerHTML=`<div class="bar hero"><div><h1>Social Feed</h1><p>Chart lessons from The Desk · Archive · Synthetic narration · Daily candles</p></div><div class=filters id=mediaFilters></div></div>
- ${key?'':deskFeature()}<div class=studio><section id=feature></section><section class=queue><div class=bar><h2>Episodes</h2><span class=dim id=epCount></span></div><div id=epList></div><p class=foot>Historical examples · December 7–11, 2026<br>Hypothetical trades exclude fees and slippage unless stated. Educational use only.</p></section></div>`
- if(!key)bindStudy()
+ root.innerHTML=`<div class="bar hero"><div><h1>Social Feed</h1><p>The Desk · Narrated by Ellis (AI) · Daily candles</p></div><div class=filters id=mediaFilters></div></div>
+ <div class=studio><section id=feature></section><section class=queue><div class=bar><h2>Episodes</h2><span class=dim id=epCount></span></div><div id=epList></div><p class=foot>Historical examples · December 7–11, 2026<br>Hypothetical trades exclude fees and slippage unless stated. Educational use only.</p></section></div>${deskFeature()}`
+ bindStudy()
  function list(){
  $('mediaFilters').innerHTML=['All','Shorts','Long form','Audio'].map(x=>`<button class="${x===filter?'selected':''}" aria-pressed="${x===filter}">${x}</button>`).join('')
  const ls=episodes.filter(e=>filter==='Shorts'?!e.wide:filter==='Long form'?e.wide:true)
  $('epCount').textContent=ls.length+' available'
- $('epList').innerHTML=ls.map(e=>`<button class="ep ${e===active?'now':''}" data-id="${e.id}" aria-pressed="${e===active}"><span class=thumb><img alt="" src="/${e.id}.jpg?v=2"><span>${clock(e.seconds)}</span></span><span><small>${audio?'Audio':e.wide?'Long form':'Short'} · ${Object.keys(e.sources).join(' / ')}</small><b>${esc(e.name)}</b><small>${e===active?'Selected':'The Desk'}</small></span></button>`).join('')
+ $('epList').innerHTML=ls.map(e=>`<button class="ep ${e===active?'now':''}" data-id="${e.id}" aria-pressed="${e===active}"><span class=thumb><img alt="" src="/${e.id}.jpg?v=10"><span>${clock(e.seconds)}</span></span><span><small>${audio?'Audio':e.wide?'Long form':'Short'} · ${Object.keys(e.sources).join(' / ')}</small><b>${esc(e.name)}</b><small>${e===active?'Selected':'The Desk'}</small></span></button>`).join('')
  }
  function show(start=0,resume=false){
 document.getElementById("episode")?.pause()
@@ -57,12 +57,12 @@ document.getElementById("episode")?.pause()
  if(key||resume||audio)history.replaceState(null,'','#social/'+e.id+(audio?'/listen':''))
  $('feature').innerHTML=`<article class="panel episode"><div class="stage ${audio?'listen':e.wide?'wide':'short'}">
  ${audio?'<div class="soundmark" aria-hidden=true>'+Array.from({length:37},(_,i)=>'<i style="height:'+Math.round(14+Math.abs(Math.sin(i*1.27))*Math.sin(i/37*Math.PI)*70)+'px"></i>').join('')+'</div>':''}
- <${el} controls playsinline preload=metadata aria-label="${esc(e.name)}" id=episode src="/${e.id}.mp4?v=2" ${audio?'':'poster="/'+e.id+'.jpg?v=2"'}>${audio?'':`<track kind=captions label="English" srclang=en src="/${e.id}.vtt?v=2" default>`}</${el}></div>
+ <${el} controls playsinline preload=metadata aria-label="${esc(e.name)}" id=episode src="/${e.id}.mp4?v=10" ${audio?'':'poster="/'+e.id+'.jpg?v=10"'}>${audio?'':`<track kind=captions label="English" srclang=en src="/${e.id}.vtt?v=10">`}</${el}></div>
  <div class=pad><div class=bar><small>THE DESK · ${clock(e.seconds)} · ${Object.keys(e.sources).join(' / ')}</small><div class=flex><button class=btn id=swap>${audio?'Watch video':'Listen only'}</button><button class=btn id=shareEp>Share</button></div></div>
  <h2>${esc(e.name)}</h2><p class=dim>${esc(e.desc)}</p>
  <div class=bar><b id=cue aria-live=polite></b><select id=chapters aria-label="Jump to chapter">${e.chapters.map((c,i)=>`<option value="${i}">${clock(c.t)} · ${esc(c.title)}</option>`).join('')}</select></div>
  <details><summary>Transcript &amp; timestamps</summary>${e.chapters.map((c,i)=>`<p><button data-cue="${i}">${clock(c.t)} · ${esc(c.title)}</button><br>${esc(c.text)}</p>`).join('')}</details>
- <div class=tags>${Object.entries(e.sources).map(([s,url])=>link(url,s+' history')).join('')}<a class=btn href="/${e.id}.mp4?v=2" download>Download MP4</a></div><p id=notice role=status></p></div></article><div class="panel pad space" id=episodeTV></div>`
+ <div class=tags>${Object.entries(e.sources).map(([s,url])=>link(url,s+' history')).join('')}<a class=btn href="/${e.id}.mp4?v=10" download>Download MP4</a></div><p id=notice role=status></p></div></article><div class="panel pad space" id=episodeTV></div>`
  tvStudy($("episodeTV"),Object.keys(e.sources))
  const player=$('episode')
  if(start)player.currentTime=start
@@ -80,7 +80,7 @@ document.getElementById("episode")?.pause()
  $('chapters').onchange=ev=>seek(+ev.target.value)
  $('feature').onclick=ev=>{if(ev.target.dataset.cue!=null)seek(+ev.target.dataset.cue)}
  $('swap').onclick=()=>{audio=!audio;filter=audio?'Audio':'All';show(player.currentTime,!player.paused)}
- $('shareEp').onclick=async()=>{try{if(navigator.share)await navigator.share({title:e.name,url:location.href});else{await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copied.'}}catch(err){if(err.name!=='AbortError')$('notice').textContent=location.href}}
+ $('shareEp').onclick=async()=>{try{const url=location.origin+'/#social/'+e.id+(audio?'/listen':'');if(navigator.share)await navigator.share({title:e.name,url});else{await navigator.clipboard.writeText(url);$('notice').textContent='Link copied.'}}catch(err){if(err.name!=='AbortError')$('notice').textContent=location.href}}
  list()
  }
  $('mediaFilters').onclick=ev=>{

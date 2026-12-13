@@ -11,6 +11,7 @@ async function research(name,args){
  const {symbol,limit=20,interval='1D',group,direction,within,netuid,id}=args
  const d=jsonFile('ideas.json'),a=d.cards.find(r=>r.symbol===symbol)
  const meta={asOf:d.asOf,published:d.published,interval:'1D',source:siteOrigin+'/ideas.json',execution:false,notice:'Dated research, not live quotes. Conditional scenarios exclude trading costs.'}
+ if(name==='contract')return contractData(args.chain,args.address)
  if(name==='health')return health(d)
  if(name==='markets')return {...meta,data:d.cards.map(summary).filter(x=>(!group||group===x.group)&&(!direction||direction===x.direction)).slice(0,limit)}
  if(name==='idea'&&a){

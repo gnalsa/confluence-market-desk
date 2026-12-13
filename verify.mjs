@@ -36,7 +36,7 @@ for(const {id} of await (await go('/episodes.json')).json()){
 console.log('Social Feed media and seeking passed')
 const api=(url,init={},over={})=>worker.fetch(new Request('https://desk.test'+url,init),{...env,...over})
 const call=async(method,params)=> (await api('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})})).json()
-assert.equal((await call('tools/list')).result.tools.length,9)
+assert.equal((await call('tools/list')).result.tools.length,10)
 assert.equal((await call('tools/call',{name:'idea',arguments:{symbol:'nq'}})).result.content[0].type,'text')
 assert.equal((await call('tools/call',{name:'admin'})).error.code,-32602)
 assert.equal((await go('/api/v1/idea?symbol=missing')).status,404)
@@ -64,3 +64,18 @@ try{
  assert.equal((await api('/api/v1/brief',{headers:{'payment-signature':btoa(JSON.stringify(stub))}},testEnv)).status,402)
 }finally{globalThis.fetch=orig}
 console.log('REST, MCP, owner wrapping and simulated x402 checks passed')
+const asset='0xd533a949740bb3306d119cc777fa900ba034cd52'
+const analyze=(name,addr)=>api('/api/v1/contract?chain='+name+'&address='+addr)
+try{
+ globalThis.fetch=async()=>{throw Error('offline')}
+ const cv=await (await analyze('eth',asset)).json()
+ assert(cv.snapshot&&cv.rows[0].label==='Voting escrow'&&cv.top10>0&&cv.top10<100&&cv.observedLiquidity>0)
+ assert(cv.controls.includes('mint')&&cv.reads.includes('minter'))
+ const copy=await (await analyze('base',asset)).json()
+ assert.equal(copy.profile,undefined)
+ assert.equal(copy.top10,null)
+ assert.equal(copy.valuation,null)
+ assert.equal((await analyze('bad',asset)).status,400)
+ assert.equal((await analyze('eth','CRV')).status,400)
+}finally{globalThis.fetch=orig}
+console.log('Contract identity, ABI, holder snapshot and unknowns passed')

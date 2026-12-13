@@ -18,3 +18,14 @@ html{color-scheme:dark}header>div{gap:3.5vw}nav{gap:23px;white-space:nowrap;over
 .experiment output{float:right;font-weight:bold}
 #episodeTV,.studio>*{min-width:0}
 @media(max-width:820px){.splitstudy{grid-template-columns:1fr}}
+#report{overflow-wrap:anywhere;line-height:1.55}
+#report h3{font-size:21px;margin:28px 0 12px}
+#report .fact{flex-wrap:wrap;gap:8px}
+#report label{flex:1 1 185px}
+#report input{width:100%;margin-top:6px}
+#report .tags{flex-wrap:wrap}
+#report summary{cursor:pointer;color:#bcf99c}
+.stage.short video[poster]{background:#0a111b}
+.queue .thumb{height:92px}
+.queue .thumb img{height:92px;object-fit:contain}
+.queue .thumb span{font-size:11px}

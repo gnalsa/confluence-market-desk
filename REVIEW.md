@@ -17,3 +17,11 @@ Replaced Flite with offline Kokoro neural speech and redrew all episodes with an
 ## 2026-12-13 · Agent and editorial release
 
 Keep the Dec 11 data freeze. No new outcomes. Added read-only REST and MCP, Apple silicon client, owner recovery, optional testnet brief, hourly pool and subnet context, TradingView detail and episode charts, and an interactive study of the NVDA reclaim. Check external data availability and closed bar gaps separately from model quality. Mock settlement and Ollama checks cannot establish a working paid transfer or local hardware performance. Hold video replacements until voice auditions are approved.
+
+## 2026-12-13 · The price of waiting and token research
+
+The three old recordings were replaced, preserving share IDs. Reused the approved Ellis V2 open and 16 new paragraphs across all cuts. Balance changed from 996 to 980. Editorial QA corrected the higher entry break-even count to 48, corrected the 35-win example to $2.85, repositioned chart labels, fixed undersized diagram notes, and checked timed transcriptions. See studio/NEWSROOM.md. No human listening sign-off on the final cut is implied.
+
+Token analysis now distinguishes escrow, contract balances, sampled reserves and eligible-holder economics. Curve and Frax use full Ethereum addresses and dated Blockscout and DEX Screener evidence. MOSH stays unlinked until reliable address matching is possible. No automatic Graham target for tokens.
+
+After the first encode the reclaim short exceeded peak tolerance. Remixed from the lossless takes with extra headroom. Final measured programme loudness is −16.4 to −16.5 LUFS. Measured true peaks for lab, risk and reclaim are −0.9, −1.3 and −2.6 dB respectively.

@@ -22,6 +22,7 @@ function dex(){
  <form onsubmit="event.preventDefault();scan()" class="panel pad"><div class="flex wrap"><input maxlength=150 id=contract style="flex:2;min-width:185px;margin:0" placeholder="Token address, pool address or symbol" aria-label="Search contracts"><input id=network maxlength=40 placeholder="Chain ID or blank" aria-label="Network slug" style="width:170px;margin:0"><button class="btn cta">Scan pools</button></div>
  <div class="filters space">${['All networks','base','robinhood','eth','solana','arbitrum','bsc','polygon_pos','avax','optimism'].map((n,i)=>`<button type=button onclick="networkPick('${i?n:''}')">${n}</button>`).join('')}</div>
  <small>Blank search loads a trending sample. Enter a GeckoTerminal network slug and an exact token address for its pools. Searches go to the data provider.</small></form>
+ <section class="panel pad space"><div class=bar><h2>Contract research</h2><button class="btn cta" onclick="inspectTyped()">Analyze token above</button></div><p>Enter a token address and network, or explore a case study. Holder and code coverage varies on eth, base, arbitrum, optimism and polygon_pos.</p><div class="flex wrap"><button class=btn onclick="inspectToken('eth',crv)">Curve · CRV</button><button class=btn onclick="inspectToken('eth',frax)">Frax · formerly FXS</button><button class=btn onclick="moshNote()">MOSH · research notes</button></div></section>
  <div class=controls><span id=scanstatus role=status class=dim></span><div class="flex wrap"><select aria-label="Rank pools" id=rank onchange="dexTable()"><option>Most checks</option><option>Liquidity</option><option>Volume</option><option>24h gain</option></select><label><input type=checkbox style="width:auto" id=depth onchange="dexTable()"> $250K+ liquidity</label><button class=btn onclick="scan()">Refresh</button></div></div>
  <div id=pools></div><section class="panel pad note"><h3>How to interpret the checks</h3><p>Each point is one research filter. Unknown data earns zero points. A high count can still include a fraudulent token, wash trading or removable liquidity. Confirm the network and exact contract independently. Inspect token distribution, unlocks, admin permissions, audited code, fees and actual revenue before considering exposure.</p><small>Only returned pools are ranked. Contracts without trading pairs, unsupported chains and pools outside the provider’s page are excluded. This is market analysis, not a smart contract audit.</small></section>`
  scan()
@@ -66,7 +67,7 @@ async function poolDetail(i){
  const a=pools[i],req=++poolTab
  track('pool','DEX')
  panel(esc(a.name),`<small>${esc(a.chain)} · ${esc(a.dex)} · ${a.score}/6 checks · fetched ${dexFetched}</small>
- <div class="panel pad space" style="overflow-wrap:anywhere"><small>Base token</small><div class=mono>${esc(a.base)}</div><small>Quote token</small><div class=mono>${esc(a.quote)}</div><small>Pool</small><div class=mono>${esc(a.id)}</div></div><div id=ohlc class=space>Loading completed hourly candles…</div>
+ <div class="flex wrap space">${Object.hasOwn(networks,a.chain)?[a.base,a.quote].map((x,i)=>evmAddress(x)?`<button class="btn cta" onclick="inspectToken('${a.chain}','${x}')">Analyze ${i?'quote':'base'} token</button>`:'').join(''):'Holder and contract coverage unavailable for this chain.'}</div><div class="panel pad space" style="overflow-wrap:anywhere"><small>Base token</small><div class=mono>${esc(a.base)}</div><small>Quote token</small><div class=mono>${esc(a.quote)}</div><small>Pool</small><div class=mono>${esc(a.id)}</div></div><div id=ohlc class=space>Loading completed hourly candles…</div>
  <h3 class=space>Market structure</h3>${fact('Liquidity / 24h volume',compact(a.liq)+' / '+compact(a.volume))}${fact('Market cap / FDV',compact(a.cap)+' / '+compact(a.fdv))}${fact('24h buys / sells',(a.buys??'—')+' / '+(a.sells??'—'))}${fact('1h / 6h / 24h',chg(a.hour)+' / '+chg(a.six)+' / '+chg(a.day))}
  <h3 class=space>Research checks</h3>${a.checks.map(([label,ok])=>fact(label,ok?'Pass':'Unmet or unknown')).join('')}
  <p>Pool age is not token age. FDV can overstate supply risk and volume can be manipulated. Verify the exact address and protocol economics independently.</p>${link(a.url,'Inspect pool on GeckoTerminal')}`)
@@ -79,4 +80,56 @@ async function poolDetail(i){
  let min=Math.min(low,l),max=Math.max(high,h),y=n=>8+99*(max-n)/(max-min)
  $('ohlc').innerHTML=structureView(a.context,true)+'<h3>Hourly base-token price · USD</h3>'+timeLabel(r.map(v=>[v[0]*1000]),'1H',true)+'<svg viewBox="0 0 400 116" style="width:100%">'+[low,high].map(v=>'<path stroke="#98a6b4" stroke-dasharray="3 4" d="M0 '+y(v)+'H400"/>').join('')+r.map(([,o,h,l,c],j)=>'<path stroke="'+(c>=o?'#40d2aa':'#ff787e')+'" d="M'+(j*16+8)+' '+y(h)+'V'+y(l)+'"/><rect x="'+(j*16+3)+'" width="10" y="'+y(Math.max(o,c))+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'" fill="'+(c>=o?'#40d2aa':'#ff787e')+'"/>').join('')+'</svg>'+fact('Previous 24 hours',low.toPrecision(5)+' – '+high.toPrecision(5))+'<p>'+state+'</p><h3>Hypothetical 2R scenario · USD</h3>'+tokenView(r.map(([t,...v])=>[t*1000,...v]),'1H','DEX pool','USD')+'<p>Uses the prior ten hourly candles. No assumption of borrow availability, liquidity or executable fills.</p>'
  }catch{if(req===poolTab&&$('ohlc'))$('ohlc').textContent='Hourly signal unavailable. Requires 25 recent, consecutive closed candles.'}
+}
+
+function inspectTyped(){
+ const chain=$('network').value.trim().toLowerCase(),address=$('contract').value.trim()
+ if(!Object.hasOwn(networks,chain)||!evmAddress(address))return $('scanstatus').textContent='Choose eth, base, arbitrum, optimism or polygon_pos and enter the full token address for contract research.'
+ inspectToken(chain,address)
+}
+async function inspectToken(chain,address){
+ if(!Object.hasOwn(networks,chain)||!evmAddress(address))return
+ panel('Contract research','<div id=report class=note>Checking the token, holder balances, contract interface and trading venues…</div>')
+ const out=$('report'),id=address.toLowerCase()
+ let a
+ try{
+ const r=await fetch('/api/v1/contract?chain='+chain+'&address='+id)
+ if(!r.ok)throw Error()
+ a=await r.json()
+ }catch{try{a=(await (await fetch('/contracts.json')).json())[chain==='eth'?id:'']}catch{}}
+ if(!out.isConnected)return
+ if(!a){out.textContent='Contract lookup unavailable. Verify the chain and token address.';return}
+ const p=a.profile,fmtPct=x=>x==null?'Unknown':x.toFixed(2)+'%',short=x=>x.slice(0,7)+'…'+x.slice(-5)
+ const top=a.markets[0],share=top?100*top.liquidity/a.observedLiquidity:null
+ const read=x=>link(a.explorer+x+'#readContract','Read contract ↗')
+ out.innerHTML=`<div class=tags><span>${esc(chain)}</span><span>${a.snapshot?'Saved snapshot':'Fetched'} · ${esc(a.fetched.slice(0,16).replace('T',' '))} UTC</span></div>
+ <h2>${esc(p?.name||a.symbol||'Unclassified token')}</h2><p style="overflow-wrap:anywhere">${id}</p>
+ <div class="flex wrap">${read(id)}${link(a.blockscout+'?tab=holders','Holder explorer ↗')}${link(a.explorer+id+'#code','Source code ↗')}</div>
+ <h3>How does the token benefit?</h3>
+ ${p?`<p>${esc(p.mechanism)}</p><p>${esc(p.test)}</p>${link(p.docs,'Protocol documentation ↗')}${Object.entries(p.related).map(([k,v])=>fact(k,link(a.explorer+v+'#readContract',short(v)+' ↗'))).join('')}`:'<p>Economic rights unverified. A symbol cannot establish a link to a business. For a community token with no claim on cash flow, focus on liquidity, distribution and issuance. For protocol tokens, trace the fee recipient and eligibility rules first.</p>'}
+ <h3>Exit liquidity</h3>
+ ${fact('Reported reserves · '+a.observedPools+' pools',compact(a.observedLiquidity))}${fact('Largest share of sample',fmtPct(share))}
+ ${top?`<p>If the deepest sampled pool disappeared, ${compact(Math.max(0,a.observedLiquidity-top.liquidity))} of reported reserves would remain in this sample. Concentrated liquidity can sit outside the current range. These are total pool values, not a sell quote.</p>`:'<p>No priced pools returned. Liquidity is unknown.</p>'}
+ ${a.markets.map(m=>fact(link(a.dex+m.pool,esc(m.venue+' · '+m.pair)),compact(m.liquidity)+' · '+compact(m.volume)+' vol / 24h')).join('')}
+ <h3>Supply and control</h3>
+ ${fact('Chain supply',a.supply?.toLocaleString('en-US',{maximumFractionDigits:3})||'Unknown')}${fact('Holder addresses',esc(a.holders??'Unknown'))}${fact('Top ten / chain supply',fmtPct(a.top10))}
+ <p>Contracts can pool many users. Wallets can share one owner. Bridge balances can represent supply on other chains. A large address alone cannot prove insider control.</p>
+ ${a.rows.map(h=>`<div style="margin:12px 0">${fact(link(a.explorer+h.address,short(h.address))+' '+esc(h.label||'')+(h.contract===true?' · contract':h.contract===false?' · wallet':''),fmtPct(h.percent))}<div style="height:4px;background:#26323b"><div style="height:100%;width:${Math.min(100,h.percent||0)}%;background:${h.contract?'#80aff6':'#bfed85'}"></div></div></div>`).join('')}
+ <h3>Contract mechanics</h3>${fact('Explorer source verification',a.verified===true?'Verified':a.verified===false?'Unverified':'Unknown')}${fact('Proxy type',esc(a.proxy||'Undetermined'))}
+ ${(a.implementations||[]).map(x=>link(a.explorer+x+'#code','Implementation '+short(x))).join('')}
+ <p>Control functions found in the public interface</p><div class=tags>${a.controls.map(k=>'<span>'+esc(k)+'</span>').join('')||'No matches or no interface available'}</div>
+ <p>${/mint/i.test(a.controls.join())?'Minting can dilute supply. Inspect the minter and any caps. ':''}${/set|upgrade|grant/i.test(a.controls.join())?'Check which governance or admin account can change parameters. ':''}Function names alone do not establish permissions. A verified source or an empty list does not establish safety.</p>
+ <details><summary>Inspect read methods (${a.reads.length})</summary><p style="overflow-wrap:anywhere">${a.reads.map(esc).join(' · ')}</p>${read(id)}<p>Use read methods to check supply, ownership or the minter where available. No signing is required.</p></details>
+ <h3>Margin of safety · scenario only</h3>
+ <p>Value withheld. There is no verified recurring cash flow per token here. This sensitivity test capitalizes sustainable distributions to eligible holders after dilution and costs. Exclude depositor assets, trading volume and token subsidies. Use consistent USD and supply periods.</p>
+ <div class="flex wrap"><label>Annual net payout ($)<input type=number min=0 id=netPay placeholder="Evidence required"></label><label>Eligible units<input type=number min=0 id=eligible placeholder="Same claim basis"></label><label>Required return (%)<input type=number min=0 id=hurdle placeholder="Your assumption"></label><label>Safety discount (%)<input type=number min=0 max=100 id=discount placeholder="Your assumption"></label></div>
+ <p id=scenario aria-live=polite></p><small>Illustrative zero-growth model. A lock-dependent payout per voting unit is not a price target for a liquid token. Data from Blockscout and DEX Screener may differ in timing. No automated audit or execution.</small>`
+ out.oninput=()=>{
+ const [n,u,r,d]=['netPay','eligible','hurdle','discount'].map(k=>$(k).valueAsNumber)
+ const v=n/u*100/r
+ $('scenario').textContent=n>=0&&u>0&&r>0&&d>=0&&d<=100&&Number.isFinite(v)?'Per eligible unit · $'+v.toPrecision(5)+' capitalized · $'+(v*(1-d/100)).toPrecision(5)+' discounted · $'+(v*.5*(1-d/100)).toPrecision(5)+' if payouts halve':'Complete all four assumptions to test the scenario.'
+ }
+}
+function moshNote(){
+ panel('MOSH · Unmatched contract',`<h2>What would make the token valuable?</h2><p>MOSH Exchange describes a Robinhood Chain exchange where lockers vote on which pools receive emissions and voters may collect fees. This description has not been tied to a verified token address here.</p><p>Follow the flow from swap fees to the voter rewards contract. Compare realized fees against emissions, check who holds the liquidity position, and verify who can change the minter. A high token-denominated yield can coexist with falling ownership per token.</p><p>Do not infer an earnings share for ordinary holders. Valuation withheld pending full address and contract verification.</p>${link('https://mosh.exchange/docs','Project claims ↗')}`)
 }
