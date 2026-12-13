@@ -1,0 +1,21 @@
+{
+"NQ":["Nasdaq 100","Indices","CME_MINI:NQ1!","Dec 26","Growth stocks face a higher discount rate. Check whether NQ can hold a recovery alongside ES."],
+"ES":["S&P 500","Indices","CME_MINI:ES1!","Dec 26","Compare the broad index with NQ and YM. A recovery confined to tech would weaken the case for broad demand."],
+"BTC":["Bitcoin","Crypto","BITFINEX:BTCUSD","Bitfinex USD","Compare spot demand with ETH and the dollar. A bounce without broader participation can fade."],
+"ZN":["10-year T-note","Bonds","CBOT:ZN1!","Mar 27","Treasury prices move inversely to yields. Compare the 10-year yield with the policy rate and the two-year yield."],
+"GC":["Gold","Commodities","COMEX:GC1!","Feb 27","Higher real yields can pressure non-yielding gold. Check the dollar and inflation expectations before treating a bounce as a trend."],
+"NVDA":["NVIDIA","Stocks","NASDAQ:NVDA","NASDAQ","High operating margins support earnings. Watch whether AI infrastructure demand converts to free cash flow."],
+"YM":["Dow 30","Indices","CBOT_MINI:YM1!","Dec 26","A weaker industrial index alongside stronger tech suggests uneven market breadth."],
+"ETH":["Ethereum","Crypto","BINANCE:ETHUSDT","Binance USD proxy","Review network fees and settlement activity alongside ETH/BTC. Rising usage alone need not lift the token price."],
+"ZEC":["Zcash","Crypto","BINANCE:ZECUSDT","Binance USD proxy","Check venue depth and withdrawal availability. Liquidity can vary sharply across exchanges."],
+"CL":["WTI crude","Commodities","NYMEX:CL1!","Jan 27","Watch EIA inventory changes and the next contract spread. A roll can move a continuous chart without a comparable change in spot demand."],
+"ANT":["Anthropic","Stocks","NASDAQ:ANT","NASDAQ","Limited public history makes long averages unreliable. Compare sales multiples with operating losses and compute commitments."],
+"SPCX":["SpaceX","Stocks","NASDAQ:SPCX","NASDAQ","Revenue growth must cover launch and satellite investment. Check free cash flow and dilution before valuing the business on sales."],
+"AMD":["AMD","Stocks","NASDAQ:AMD","NASDAQ","Compare data center margins and cash conversion with NVIDIA. A rising sales multiple needs sustained execution."],
+"TSLA":["Tesla","Stocks","NASDAQ:TSLA","NASDAQ","Watch automotive margins and capital spending. The sales multiple depends heavily on earnings beyond the current vehicle business."],
+"GOOGL":["Alphabet","Stocks","NASDAQ:GOOGL","NASDAQ","Compare ad earnings with AI capital spending. Reported profit and free cash flow can diverge."],
+"GM":["General Motors","Stocks","NASDAQ:GM","NASDAQ","Auto credit, incentives and inventory cycles matter. Financing operations complicate consolidated debt ratios."],
+"DVN":["Devon Energy","Stocks","NYSE:DVN","NYSE","Stress-test cash flows against lower WTI and higher drilling costs."],
+"BAC":["Bank of America","Stocks","NYSE:BAC","NYSE","Review net interest margins, capital ratios and loan losses. Industrial cash-flow multiples are a poor fit for banks."],
+"ACGL":["Arch Capital","Stocks","NASDAQ:ACGL","NASDAQ","Check combined ratios and reserve development before relying on book value. Catastrophe losses can dominate a quarter."]
+}

@@ -1,0 +1,9 @@
+{
+"channels":["RetirementPlannersofAmerica","DiamondNestEgg","financial_freedom101","ChartGuys","TraderXO","InnerCircleTrader","thecurrencymerchant","ChedsTrading","FiguringOutMoney","TradersHelpingTraders","SmartPropFirmTV"],
+"items":[
+["2026-12-12","DiamondNestEgg","5SOm0V71kGI","Treasuries and annuities after the rate decision","Compare short-term reinvestment risk with the price risk of holding longer maturities.","ZN"],
+["2026-12-08","RetirementPlannersofAmerica","4BHbdzvk-vk","AI concentration and earlier market cycles","Compare declines across the Nasdaq, S&P and Dow before drawing parallels to a past crash.","NQ"],
+["2026-12-06","TraderXO","w51sitKsfgA","Bitcoin market structure review","Test whether a move back into a prior range survives a second test of support.","BTC"],
+["2026-11-28","InnerCircleTrader","UdaYNSypleo","Market structure lecture","Record the original range and confirmation time before classifying a failed breakout.","ES"]
+],
+"macro":[["2026-12-11","Treasury curve","The 2-year yield was 4.74% and the 10-year was 4.88%, a positive spread of 14 basis points. A steeper curve can come from either end. Check both before interpreting it.","https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026"],["2026-12-09","Federal Reserve","The Fed raised its target range by 25 basis points to 4.00–4.25%. Higher cash yields raise the hurdle for long-duration assets.","https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"]]}

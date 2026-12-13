@@ -1,0 +1,21 @@
+import {DatabaseSync} from 'node:sqlite'
+import worker from './dist/server/index.js'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const db=new DatabaseSync(':memory:')
+db.exec(fs.readFileSync('drizzle/0000_usage.sql','utf8'))
+const env={ADMIN_EMAIL:'owner@example.test',DB:{batch:ss=>ss.map(q=>q.run()),prepare:q=>({run:()=>db.prepare(q).run(),bind:(...args)=>({run:()=>db.prepare(q).run(...args),all:()=>({results:db.prepare(q).all(...args)})})})}}
+const go=(path,h={},body)=>worker.fetch(new Request('https://desk.test'+path,{headers:h,method:body?'POST':'GET',body}),env)
+const auth={'oai-authenticated-user-id':'test','oai-authenticated-user-email':'owner@example.test'}
+assert.equal((await go('/api/usage')).status,401)
+assert.equal((await go('/api/usage',{...auth,'oai-authenticated-user-email':'other@example.test'})).status,403)
+assert.equal((await go('/admin.html')).status,404)
+assert((await (await go('/admin')).text()).includes('Sign in with ChatGPT'))
+assert((await (await go('/admin',auth)).text()).includes('Usage analytics'))
+const h={origin:'https://desk.test','Content-Type':'application/json'},event='{"kind":"page","subject":"Marketplace"}'
+assert.equal((await go('/api/count',{},event)).status,403)
+assert.equal((await go('/api/count',h,'{"kind":"page","subject":"other"}')).status,400)
+for(let i=0;i<2;i++)assert.equal((await go('/api/count',h,event)).status,204)
+assert.equal((await (await go('/api/usage',auth)).json()).results[0].total,2)
+for(const path of ['/','/ideas.json','/source.zip','/dex.js'])assert.equal((await go(path)).status,200)
+console.log('Authorization, database counting, and public routes passed')

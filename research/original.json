@@ -1,0 +1,68 @@
+{
+  "GOOGL": [
+    "Alphabet",
+    "Support reclaim",
+    272.11,
+    269.72,
+    262.07,
+    285.12,
+    279.71,
+    "Friday undercut $262.73 and closed back above the lower Bollinger Band. The weekly trend is still falling. A recovery above the old weekly pivot would support a countertrend bounce.",
+    "NASDAQ"
+  ],
+  "GM": [
+    "General Motors",
+    "Inside week",
+    86.22,
+    86.13,
+    85,
+    88.89,
+    86.62,
+    "The week stayed inside the prior range. Price recovered both daily EMAs, but repeated highs near $86 cap the move. Look for a breakout and a successful test from above.",
+    "NASDAQ"
+  ],
+  "DVN": [
+    "Devon Energy",
+    "Support test",
+    41.58,
+    41.3,
+    40.64,
+    43.59,
+    42.83,
+    "Friday reclaimed $40.69 by the close but never broke the older $40.60 low. Heavy volume and a weak close make this a tentative reversal. The first hurdle is the gap above Friday’s high.",
+    "NYSE"
+  ],
+  "BAC": [
+    "Bank of America",
+    "Failed breakdown",
+    45.94,
+    45.65,
+    45.03,
+    47.09,
+    46.48,
+    "Friday briefly broke Thursday’s $45.25 low and recovered. That is only a one-day signal inside a weekly downtrend. Look for price to hold the reclaim before considering a bounce.",
+    "NYSE"
+  ],
+  "ACGL": [
+    "Arch Capital",
+    "Breakdown recovery",
+    102.66,
+    101.97,
+    99.92,
+    105.55,
+    103.79,
+    "Price closed below the lower band and previous support on heavy volume. A recovery of Friday’s high would put the former floor back in play. Until then, sellers have control.",
+    "NASDAQ"
+  ],
+  "NVDA": [
+    "NVIDIA",
+    "Double bottom test",
+    128.92,
+    128.92,
+    123.88,
+    134.39,
+    132.89,
+    "The November low of $124.50 was swept and reclaimed on light volume. Weekly momentum remains weak. A bounce faces supply near $133, leaving limited room relative to the risk.",
+    "NASDAQ"
+  ]
+}

@@ -1,0 +1,21 @@
+<!doctype html><html lang=en><meta name=viewport content="width=device-width,initial-scale=1"><title>Owner analytics · Confluence</title><link rel=stylesheet href=/index.css><header><div class=bar><a href="/">Confluence</a><a href="/signout-with-chatgpt?return_to=%2F" target=_top>Sign out</a></div></header>
+<main><div class="bar hero"><div><h1>Usage analytics</h1><p>Owner only · UTC calendar days</p></div><div class=flex><select id=days aria-label="Period"><option value=1>Today</option><option value=7 selected>7 days</option><option value=30>30 days</option><option value=90>90 days</option></select><button class=btn onclick="refresh()">Refresh</button></div></div><div id=report aria-live=polite>Loading…</div><p class=foot>Counts reflect page views and clicks, including repeats. They are not unique people or completed trades. Bot activity, privacy preferences and blocked events can affect totals. The app stores only daily counts by category and approved label. Older buckets are pruned on new events after 90 calendar days.</p></main>
+<script>
+const report=document.getElementById('report'),days=document.getElementById('days')
+async function refresh(){
+ const n=Number(days.value)
+ try{
+ const r=await fetch('/api/usage?days='+n,{cache:'no-store'})
+ if(!r.ok)throw Error()
+ const {results}=await r.json()
+ if(Number(days.value)!==n)return
+ const stats={page:'Page views',idea:'Idea opens',chart:'Chart opens',pool:'Pool details',provider:'Provider clicks'}
+ const sum=a=>a.reduce((s,x)=>s+Number(x.total),0)
+ const groups=k=>results.filter(v=>v.kind===k)
+ const dates=Array.from({length:n},(_,i)=>new Date(Date.now()-86400000*(n-i-1)).toISOString().slice(0,10))
+ const values=dates.map(d=>sum(groups('page').filter(x=>x.day===d)))
+ report.innerHTML='<div class="panel metrics">'+Object.entries(stats).map(([k,v])=>'<div><small>'+v+'</small><b>'+sum(groups(k))+'</b></div>').join('')+'</div><section class="panel pad space"><h3>Daily page views</h3><div style="height:145px;display:flex;gap:3px;align-items:end">'+values.map((v,i)=>'<div title="'+dates[i]+' · '+v+'" style="flex:1;max-width:100px;background:#bafd8a;height:'+Math.max(1,130*v/Math.max(1,...values))+'px"></div>').join('')+'</div><div class=bar><small>'+dates[0]+'</small><small>'+dates.at(-1)+'</small></div></section><div class="sourcegrid space">'+Object.entries(stats).map(([k,v])=>{const g=groups(k),names=[...new Set(g.map(x=>x.subject))];return '<div class="panel pad"><h3>'+v+'</h3>'+(names.map(n=>[n,sum(g.filter(x=>x.subject===n))]).sort((a,b)=>b[1]-a[1]).map(([n,t])=>'<div class=fact><span>'+n.replace(/[^a-zA-Z0-9 ]/g,'')+'</span><b>'+t+'</b></div>').join('')||'<small>No activity recorded yet.</small>')+'</div>'}).join('')+'</div>'
+ }catch{report.textContent='Unable to load private analytics. Refresh or sign in again.'}
+}
+days.onchange=refresh;refresh()
+</script><style>.metrics{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));row-gap:15px}header>div{display:flex}</style></html>

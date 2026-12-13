@@ -1,0 +1,84 @@
+{
+  "ANT": {
+    "PS Ratio": "47.16",
+    "Debt / Equity": "17.68",
+    "Loss Per Share": "-$59.74",
+    "Book Value Per Share": "-68.14",
+    "Operating Margin": "-11.61%",
+    "Profit Margin": "n/a",
+    "FCF Yield": "0.30%"
+  },
+  "NVDA": {
+    "PS Ratio": "8.48",
+    "Debt / Equity": "0.15",
+    "Book Value Per Share": "11.08",
+    "Operating Margin": "66.08%",
+    "Profit Margin": "62.54%",
+    "FCF Yield": "4.85%"
+  },
+  "TSLA": {
+    "PS Ratio": "13.33",
+    "Debt / Equity": "0.18",
+    "Book Value Per Share": "22.59",
+    "Operating Margin": "3.40%",
+    "Profit Margin": "3.11%",
+    "FCF Yield": "0.24%"
+  },
+  "AMD": {
+    "PS Ratio": "15.32",
+    "Debt / Equity": "0.13",
+    "Book Value Per Share": "41.70",
+    "Operating Margin": "17.82%",
+    "Profit Margin": "16.77%",
+    "FCF Yield": "1.01%"
+  },
+  "SPCX": {
+    "PS Ratio": "61.35",
+    "Debt / Equity": "0.22",
+    "Loss Per Share": "-$0.55",
+    "Book Value Per Share": "13.02",
+    "Operating Margin": "1.79%",
+    "Profit Margin": "-8.61%",
+    "FCF Yield": "-2.00%"
+  },
+  "GOOGL": {
+    "PS Ratio": "7.02",
+    "Debt / Equity": "0.22",
+    "Book Value Per Share": "53.65",
+    "Operating Margin": "33.32%",
+    "Profit Margin": "50.03%",
+    "FCF Yield": "0.60%"
+  },
+  "GM": {
+    "PS Ratio": "0.38",
+    "Debt / Equity": "2.03",
+    "Book Value Per Share": "73.98",
+    "Operating Margin": "6.83%",
+    "Profit Margin": "2.12%",
+    "FCF Yield": "20.28%"
+  },
+  "ACGL": {
+    "PS Ratio": "1.73",
+    "Debt / Equity": "0.19",
+    "Book Value Per Share": "68.19",
+    "Operating Margin": "27.10%",
+    "Profit Margin": "23.31%",
+    "FCF Yield": "17.34%"
+  },
+  "BAC": {
+    "PS Ratio": "2.72",
+    "Debt / Equity": "2.56",
+    "Book Value Per Share": "39.26",
+    "Operating Margin": "35.31%",
+    "Profit Margin": "28.06%",
+    "FCF Yield": "13.23%"
+  },
+  "DVN": {
+    "PS Ratio": "2.11",
+    "Debt / Equity": "0.27",
+    "Book Value Per Share": "36.82",
+    "Operating Margin": "24.01%",
+    "Profit Margin": "16.29%",
+    "FCF Yield": "4.03%"
+  }
+}
