@@ -1,7 +1,14 @@
 import fs from 'node:fs'
 const read=p=>fs.readFileSync(p,'utf8')
 let files={}
-for(let name of ['index.html','data.json','ideas.json','app.js','market.js','subnets.js','dex.js','market.css','source.zip']){
+const lessons=JSON.parse(read('public/episodes.json'))
+for(const lesson of lessons){
+ for(const [ext,type] of Object.entries({jpg:'image/jpeg',mp4:'video/mp4',vtt:'text/vtt; charset=utf-8'})){
+ const name=lesson.id+'.'+ext
+ files[name]=[type,fs.readFileSync('public/'+name,ext==='vtt'?'utf8':'base64')]
+ }
+}
+for(let name of ['social.js','episodes.json','index.html','data.json','ideas.json','app.js','market.js','subnets.js','dex.js','market.css','source.zip']){
  const type={html:'text/html; charset=utf-8',css:'text/css',js:'application/javascript',zip:'application/zip',json:'application/json'}[name.split('.').pop()]
  files[name]=[type,fs.readFileSync('public/'+name,name==='source.zip'?'base64':'utf8')]
 }

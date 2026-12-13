@@ -7,3 +7,6 @@ Matched eight product profiles to TAO.com names. External revenue and operating 
 
 ### 2026-12-13 · Boiler Room Market baseline
 19 markets, zero invalid candle series, Dec 11 cutoff, 4 of 11 channels cited in 30 days, 9 target or stop outcomes across 67 journal observations. These include historical simulations. The original subnet loader discarded all live rows on a later page failure. A simulated two-page outage now retains the valid first page and marks incomplete coverage. Initial failure still uses archived profiles. Health and owner-access tests passed. Next review should compare complete and partial feed coverage and examine the seven uncited channels for independently verifiable evidence. Do not add citations merely to raise counts.
+
+### 2026-12-13 · Social Feed
+Two vertical lessons and a longer chart replay use frozen Dec 7–11 data from Stock Analysis and Finabase. Risk examples are hypothetical. Check episode links, first and last byte ranges, captions and media starts on future releases.

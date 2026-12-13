@@ -24,3 +24,13 @@ assert.equal(healthReport.markets,JSON.parse(fs.readFileSync('public/ideas.json'
 assert.deepEqual(healthReport.invalid,[])
 assert((await (await go('/')).text()).includes('Boiler Room Market'))
 assert((await (await go('/admin',auth)).text()).includes("fetch('/api/health')"))
+for(const {id} of await (await go('/episodes.json')).json()){
+ const r=await go('/'+id+'.mp4',{Range:'bytes=0-15'})
+ assert.equal(r.status,206)
+ assert.equal(Buffer.from(await r.arrayBuffer()).toString('ascii',4,8),'ftyp')
+ assert.equal((await go('/'+id+'.vtt')).headers.get('Content-Type').split(';')[0],'text/vtt')
+ const tail=await go('/'+id+'.mp4',{Range:'bytes=-32'})
+ assert.equal((await tail.arrayBuffer()).byteLength,32)
+ assert.equal((await go('/'+id+'.mp4',{Range:'bytes=999999999-'})).status,416)
+}
+console.log('Social Feed media and seeking passed')

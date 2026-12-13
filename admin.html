@@ -12,7 +12,7 @@ async function refresh(){
  if(!r.ok)throw Error()
  const {results}=await r.json()
  if(Number(days.value)!==n)return
- const stats={page:'Page views',idea:'Idea opens',chart:'Chart opens',pool:'Pool details',provider:'Provider clicks'}
+ const stats={media:'Episode starts',page:'Page views',idea:'Idea opens',chart:'Chart opens',pool:'Pool details',provider:'Provider clicks'}
  const sum=a=>a.reduce((s,x)=>s+Number(x.total),0)
  const groups=k=>results.filter(v=>v.kind===k)
  const dates=Array.from({length:n},(_,i)=>new Date(Date.now()-86400000*(n-i-1)).toISOString().slice(0,10))

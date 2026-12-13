@@ -45,3 +45,11 @@ const partial=await directory(async p=>p.includes('cursor')?fail():first,'https:
 assert.equal(partial.map.size,1)
 assert(partial.path)
 console.log(health(d))
+execFileSync('node',['--check','public/social.js'])
+const episodes=JSON.parse(fs.readFileSync('public/episodes.json'))
+assert(episodes.some(x=>x.wide&&x.seconds>=240)&&episodes.some(x=>!x.wide&&x.seconds<60))
+for(const e of episodes){
+ assert(/^[a-z0-9-]+$/.test(e.id)&&e.chapters[0].t===0)
+ assert(e.chapters.every((c,i)=>c.t<e.seconds&&(!i||c.t>e.chapters[i-1].t)&&c.text))
+ assert(fs.readFileSync('public/'+e.id+'.vtt','utf8').startsWith('WEBVTT'))
+}

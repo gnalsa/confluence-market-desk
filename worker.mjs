@@ -1,5 +1,6 @@
 const allowed={
- page:['Marketplace','Equity','Screener','Research','Record','Method','DEX','Subnets'],
+ page:['Marketplace','Equity','Screener','Research','Record','Method','DEX','Subnets','Social'],
+ media:['lab audio','lab video','reclaim audio','reclaim video','risk audio','risk video'],
  provider:['Robinhood','Coinbase','Base','TradingView','GeckoTerminal'],
  pool:['DEX']
 }
@@ -39,5 +40,21 @@ export default {async fetch(req,env){
  const key=path==='/'?'index.html':path.slice(1)
  if(!Object.hasOwn(files,key))return send('Not found',404)
  const [mime,value]=files[key]
+ if(mime==='image/jpeg'||mime==='video/mp4'){
+ const raw=atob(value),size=raw.length,bytes=new Uint8Array(size)
+ for(let i=0;i<size;i++)bytes[i]=raw.charCodeAt(i)
+ const h={...headers,'Content-Type':mime,'Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600'}
+ let start=0,end=size-1,status=200
+ const part=/^bytes=([0-9]*)-([0-9]*)$/.exec(req.headers.get('Range')||'')
+ if(part&&(part[1]||part[2])){
+ start=part[1]?Number(part[1]):Math.max(0,size-Number(part[2]))
+ if(part[1]&&part[2])end=Math.min(end,Number(part[2]))
+ if(start>end)return new Response(null,{status:416,headers:{...h,'Content-Range':'bytes */'+size}})
+ status=206
+ h['Content-Range']='bytes '+start+'-'+end+'/'+size
+ }
+ h['Content-Length']=String(end-start+1)
+ return new Response(req.method==='HEAD'?null:bytes.subarray(start,end+1),{status,headers:h})
+ }
  return send(req.method==='HEAD'?null:key==='source.zip'?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value,200,mime)
 }}

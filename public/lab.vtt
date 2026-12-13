@@ -1,0 +1,248 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.418
+Imagine it is Monday afternoon. You have a chart, a pencil, and
+
+00:00:04.418 --> 00:00:08.765
+no idea what happens on Friday. Where would you draw the first
+
+00:00:08.765 --> 00:00:12.973
+line? Today we will replay one week in Nvidia and compare it
+
+00:00:12.973 --> 00:00:14.375
+with Nasdaq futures.
+
+00:00:14.375 --> 00:00:18.512
+First, get oriented. Each candle covers one trading day. The
+
+00:00:18.512 --> 00:00:22.580
+thin vertical line shows the highest and lowest prices. The
+
+00:00:22.580 --> 00:00:26.923
+thick body joins the opening price and the closing price. Green
+
+00:00:26.923 --> 00:00:29.750
+means the close was higher than the open.
+
+00:00:29.750 --> 00:00:33.597
+The bottom of that first wick sits at one hundred twenty six
+
+00:00:33.597 --> 00:00:37.444
+dollars and fifty four cents. Write that number down. We are
+
+00:00:37.444 --> 00:00:41.163
+picking it now, while the rest of the week is hidden. That
+
+00:00:41.163 --> 00:00:42.125
+timing matters.
+
+00:00:42.125 --> 00:00:46.144
+Here come Tuesday and Wednesday. Look at the bottoms of those
+
+00:00:46.144 --> 00:00:50.229
+two candles. Neither one reaches Monday’s low. That gives us a
+
+00:00:50.229 --> 00:00:54.314
+reference for a possible support area. It does not tell us who
+
+00:00:54.314 --> 00:00:55.500
+is buying, or why.
+
+00:00:55.500 --> 00:00:59.458
+Now look at Thursday. Price trades through Monday’s low and
+
+00:00:59.458 --> 00:01:03.550
+closes below it, at one hundred twenty five dollars and fifty
+
+00:01:03.550 --> 00:01:07.844
+seven cents. That is stronger evidence of a break than a wick by
+
+00:01:07.844 --> 00:01:10.125
+itself. But how long will it last?
+
+00:01:10.125 --> 00:01:14.143
+Before I show you Friday, choose a test. Suppose the bearish
+
+00:01:14.143 --> 00:01:18.429
+case requires another daily close below Monday’s low. What would
+
+00:01:18.429 --> 00:01:22.580
+cause you to change your mind? Say the level out loud. This is
+
+00:01:22.580 --> 00:01:25.125
+how we keep hindsight out of the rule.
+
+00:01:25.125 --> 00:01:29.543
+Friday makes another lower low, down to one hundred twenty three
+
+00:01:29.543 --> 00:01:33.962
+dollars and eighty eight cents. Then it reverses. At the closing
+
+00:01:33.962 --> 00:01:38.173
+bell, Nvidia finishes at one hundred twenty seven dollars and
+
+00:01:38.173 --> 00:01:41.625
+fifty three cents. Find the top of the green body.
+
+00:01:41.625 --> 00:01:45.588
+Subtract Monday’s low from Friday’s close. The difference is
+
+00:01:45.588 --> 00:01:49.552
+ninety nine cents. Our test for continued weakness failed. A
+
+00:01:49.552 --> 00:01:53.647
+trader might call this a failed breakdown. We can describe the
+
+00:01:53.647 --> 00:01:57.875
+price action without guessing whether short sellers got trapped.
+
+00:01:57.875 --> 00:02:01.891
+There is a subtle distinction here. Thursday’s low and Monday’s
+
+00:02:01.891 --> 00:02:05.843
+low are different levels. Friday recovered both. Had it closed
+
+00:02:05.843 --> 00:02:09.540
+at one hundred twenty six dollars, it would have recovered
+
+00:02:09.540 --> 00:02:13.238
+Thursday’s low but stayed below Monday’s. Always name your
+
+00:02:13.238 --> 00:02:13.875
+reference.
+
+00:02:13.875 --> 00:02:17.976
+What happens next is still unknown in this replay. A later daily
+
+00:02:17.976 --> 00:02:22.013
+close under Monday’s low would weaken the reclaim. A move below
+
+00:02:22.013 --> 00:02:25.793
+Friday’s low would also make a new low. Those are different
+
+00:02:25.793 --> 00:02:29.125
+conditions, with different distances from the close.
+
+00:02:29.125 --> 00:02:33.299
+Now switch to December Nasdaq futures. We are looking at the
+
+00:02:33.299 --> 00:02:37.264
+same week, but the units are index points. This time, use
+
+00:02:37.264 --> 00:02:41.647
+Thursday’s low as the reference. The dashed line sits at twenty
+
+00:02:41.647 --> 00:02:45.125
+five thousand eight hundred eighty one and a half.
+
+00:02:45.125 --> 00:02:49.716
+On Friday, price slips under that line, then closes back above
+
+00:02:49.716 --> 00:02:54.308
+it. Notice what is different. Nvidia closed below our original
+
+00:02:54.308 --> 00:02:58.973
+level for a full session. In futures, the break and recovery of
+
+00:02:58.973 --> 00:03:02.750
+Thursday’s low happen within a single daily candle.
+
+00:03:02.750 --> 00:03:06.861
+A daily bar cannot show us every turn inside that session. We
+
+00:03:06.861 --> 00:03:11.107
+know the open and close. We know the range. We cannot tell from
+
+00:03:11.107 --> 00:03:15.353
+these four prices whether the high came before the low. That is
+
+00:03:15.353 --> 00:03:17.375
+important when testing trades.
+
+00:03:17.375 --> 00:03:21.545
+Let’s put numbers on that problem. Imagine a future entry at
+
+00:03:21.545 --> 00:03:25.715
+twenty six thousand three hundred points. Put a hypothetical
+
+00:03:25.715 --> 00:03:29.955
+stop at twenty six thousand two hundred. The distance between
+
+00:03:29.955 --> 00:03:34.125
+them is one hundred points. We call that planned risk one R.
+
+00:03:34.125 --> 00:03:37.971
+A target at twenty six thousand five hundred would be two
+
+00:03:37.971 --> 00:03:42.154
+hundred points above entry. Divide two hundred by one hundred.
+
+00:03:42.154 --> 00:03:46.269
+The result is two units of potential reward per unit of risk.
+
+00:03:46.269 --> 00:03:50.250
+This is an illustration, not a forecast or a recorded fill.
+
+00:03:50.250 --> 00:03:53.880
+Look back at Friday’s full range. It contains all three
+
+00:03:53.880 --> 00:03:58.104
+hypothetical prices. If you saw those levels after the close and
+
+00:03:58.104 --> 00:04:01.932
+counted a win, you would be assuming a sequence the candle
+
+00:04:01.932 --> 00:04:05.826
+cannot prove. And a plan written after Friday cannot earn a
+
+00:04:05.826 --> 00:04:06.750
+Friday return.
+
+00:04:06.750 --> 00:04:10.982
+Here is a second trap. Say we repeat this payoff three times.
+
+00:04:10.982 --> 00:04:15.145
+One winner earns two R. Two losses each cost one R. Add them
+
+00:04:15.145 --> 00:04:19.447
+together and we are back at zero, even before trading costs. A
+
+00:04:19.447 --> 00:04:21.875
+large target alone creates no edge.
+
+00:04:21.875 --> 00:04:26.053
+That arithmetic assumes every winner reaches the full target and
+
+00:04:26.053 --> 00:04:30.101
+every loss stops exactly where planned. Real fills can differ.
+
+00:04:30.101 --> 00:04:33.952
+Taking partial profits changes the average win too. Use the
+
+00:04:33.952 --> 00:04:38.000
+actual average gain and loss when you review your own results.
+
+00:04:38.000 --> 00:04:42.078
+Here is your exercise. Pick a different week. Hide the right
+
+00:04:42.078 --> 00:04:46.429
+side of the chart. Mark one low in advance. Write down whether a
+
+00:04:46.429 --> 00:04:50.507
+touch, a close, or a second close will invalidate your idea.
+
+00:04:50.507 --> 00:04:52.750
+Then reveal one candle at a time.
+
+00:04:52.750 --> 00:04:56.827
+Keep every example, including the ones that fail. Separate the
+
+00:04:56.827 --> 00:05:00.773
+patterns you used to write the rule from the ones you use to
+
+00:05:00.773 --> 00:05:04.982
+test it. The useful question is simple. What did you know at the
+
+00:05:04.982 --> 00:05:07.875
+time, and what would have changed your mind?
+
