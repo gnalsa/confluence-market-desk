@@ -34,6 +34,13 @@ import {health} from './health.mjs'
 const at=Date.parse(d.asOf)
 assert.equal(health(d,at).status,'ok')
 assert.equal(health(d,at+4*86400000).status,'review')
+// At Monday UTC midnight a Friday cutoff omits two completed crypto days.
+const weekend=Date.parse('2026-12-11')
+const cryptoFixture={...d,asOf:'2026-12-11',cards:[{symbol:'BTC',group:'Crypto',bars:[['2026-12-11',2,3,1,2]]}]}
+assert.equal(health(cryptoFixture,weekend+2*86400000-1).status,'ok')
+assert.equal(health(cryptoFixture,weekend+3*86400000).cryptoLagDays,2)
+assert.equal(health(cryptoFixture,weekend+3*86400000).status,'review')
+assert.equal(health({...cryptoFixture,cards:[{...cryptoFixture.cards[0],group:'Stocks'}]},weekend+3*86400000).status,'ok')
 const bad=structuredClone(d)
 bad.cards[0].bars[0][2]=-Infinity
 assert.deepEqual(health(bad,at).invalid,[d.cards[0].symbol])

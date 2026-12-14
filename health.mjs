@@ -6,6 +6,9 @@ export function health(d,now=Date.now()){
  const issues=[]
  if(!d.cards.length||invalid.length||!Number.isFinite(ageDays)||ageDays<0||d.execution!==false)issues.push('Invalid research data')
  if(ageDays>3)issues.push('Latest market close is over three calendar days old')
+ // The common market edition may be current for equities but behind in UTC crypto days.
+ const cryptoLagDays=d.cards.some(a=>a.group==='Crypto')&&Number.isFinite(ageDays)?Math.max(0,ageDays-1):null
+ if(cryptoLagDays>0)issues.push('Crypto snapshot trails the latest completed UTC day by '+cryptoLagDays+(cryptoLagDays===1?' day':' days'))
  const cited=new Set(d.sources.items.filter(([t])=>Date.parse(t)>=now-30*day&&Date.parse(t)<=now).map(x=>x[1]))
- return {status:issues.length?'review':'ok',issues,asOf:d.asOf,ageDays,markets:d.cards.length,invalid,cited30d:cited.size,channels:d.sources.channels.length,observations:d.journal.length,closed:d.journal.filter(j=>['Stopped','Target'].includes(j.status)).length,rule:d.rule}
+ return {status:issues.length?'review':'ok',issues,cryptoLagDays,asOf:d.asOf,ageDays,markets:d.cards.length,invalid,cited30d:cited.size,channels:d.sources.channels.length,observations:d.journal.length,closed:d.journal.filter(j=>['Stopped','Target'].includes(j.status)).length,rule:d.rule}
 }
