@@ -96,3 +96,30 @@ assert.equal(ctx.agree,3)
 assert.equal(ctx.frames['1W'].long.high,204)
 assert.equal(context(hs,[],end).available,1)
 assert.throws(()=>context(hs.slice(0,-1),ds,end))
+
+// Keep interim observations outside the common bar history and the scored archive.
+const follow=d.sources.followUp
+if(follow?.edition===d.asOf){
+ assert.equal(follow.published,d.published)
+ assert(follow.through>follow.published && follow.reviewed>follow.through)
+ assert.deepEqual(d.followUp.map(x=>x.symbol),d.cards.map(a=>a.symbol))
+ for(const item of d.followUp){
+  const plan=d.cards.find(a=>a.symbol===item.symbol)
+  const bars=follow.bars[item.symbol]
+  if(!bars){assert.equal(item.status,'On hold');continue}
+  assert.equal(bars.at(-1)[0],follow.through)
+  bars.forEach(([date,o,h,l,c],i)=>{
+   assert([o,h,l,c].every(Number.isFinite)&&l>0&&l<=Math.min(o,c)&&h>=Math.max(o,c))
+   const gap=Date.parse(date)-Date.parse(i?bars[i-1][0]:d.asOf)
+   assert(gap>0 && (plan.group!=='Crypto'||gap===86400000))
+  })
+  assert.deepEqual(item,{symbol:plan.symbol,...replay(plan,bars.filter(b=>b[0]>d.published))})
+ }
+ if(follow.through==='2026-12-14'){
+  const bySymbol=Object.fromEntries(d.followUp.map(x=>[x.symbol,x]))
+  assert.equal(bySymbol.BTC.status,'Invalidated') // weekend closes preceded eligibility
+  assert.equal(bySymbol.NQ.status,'On hold')
+  assert.equal(bySymbol.ZEC.confirmed,'2026-12-14')
+  assert(!d.followUp.some(x=>x.entered))
+ }
+}
