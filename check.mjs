@@ -123,3 +123,18 @@ if(follow?.edition===d.asOf){
   assert(!d.followUp.some(x=>x.entered))
  }
 }
+
+// Monitoring must distinguish partial coverage from a fresh common edition.
+{
+ const through=new Date(at+4*day).toISOString().slice(0,10)
+ const partial={...d,sources:{...d.sources,followUp:{edition:d.asOf,published:d.published,through}},
+  followUp:[{symbol:'BTC',status:'Invalidated'},{symbol:'ES',status:'On hold'}]}
+ const stale=at+5*day
+ const common=health({...partial,followUp:undefined},stale)
+ assert.equal(common.followUp,null)
+ const report=health(partial,stale)
+ assert.deepEqual(report.followUp,{through,reviewed:1,held:['ES']})
+ assert.deepEqual({...report,followUp:null},common)
+ assert.equal(health({...partial,asOf:through},stale).followUp,null)
+ assert.equal(health({...partial,published:through},stale).followUp,null)
+}
