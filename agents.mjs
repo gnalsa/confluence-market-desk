@@ -4,8 +4,16 @@ const jsonFile=name=>JSON.parse(files[name][1])
 function apiJSON(value,status=200,extra={}){
  return new Response(JSON.stringify(value),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'PAYMENT-REQUIRED, PAYMENT-RESPONSE',...extra}})
 }
-function summary({symbol,name,group,close,change,side,setup,rr}){
- return {symbol,name,group,close,changePercent:change,direction:side===1?'long':'short',setup,rr}
+function summary({symbol,name,group,close,change,side,setup,rr},feed){
+ const evidence=feed.sources.followUp
+ const item=evidence?.edition===feed.asOf && evidence.published===feed.published
+  ? feed.followUp?.find(x=>x.symbol===symbol) : null
+ let followUp=null
+ if(item){
+  const {symbol:_,...state}=item
+  followUp={...state,hypothetical:true,through:item.status==='On hold'?null:evidence.through}
+ }
+ return {symbol,name,group,close,changePercent:change,direction:side===1?'long':'short',setup,rr,followUp}
 }
 async function research(name,args){
  const {symbol,limit=20,interval='1D',group,direction,within,netuid,id}=args
@@ -13,10 +21,10 @@ async function research(name,args){
  const meta={asOf:d.asOf,published:d.published,interval:'1D',source:siteOrigin+'/ideas.json',execution:false,notice:'Dated research, not live quotes. Conditional scenarios exclude trading costs.'}
  if(name==='contract')return contractData(args.chain,args.address)
  if(name==='health')return health(d)
- if(name==='markets')return {...meta,data:d.cards.map(summary).filter(x=>(!group||group===x.group)&&(!direction||direction===x.direction)).slice(0,limit)}
+ if(name==='markets')return {...meta,data:d.cards.map(card=>summary(card,d)).filter(x=>(!group||group===x.group)&&(!direction||direction===x.direction)).slice(0,limit)}
  if(name==='idea'&&a){
   const {trigger,entry,stop,target,venue,note,url,stats}=a
-  return {...meta,data:{...summary(a),trigger,entry,stop,target,venue,note,url,stats}}
+  return {...meta,data:{...summary(a,d),trigger,entry,stop,target,venue,note,url,stats}}
  }
  if(name==='candles'&&a){
   const weekly=interval==='1W'

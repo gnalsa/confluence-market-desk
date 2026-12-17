@@ -79,3 +79,28 @@ try{
  assert.equal((await analyze('eth','CRV')).status,400)
 }finally{globalThis.fetch=orig}
 console.log('Contract identity, ABI, holder snapshot and unknowns passed')
+
+// Agent summaries must keep frozen prices distinct from dated, hypothetical updates.
+{
+ const feed=JSON.parse(fs.readFileSync('public/ideas.json'))
+ const listing=await (await go('/api/v1/markets')).json()
+ assert.equal(listing.execution,false)
+ assert.equal(listing.asOf,feed.asOf)
+ assert.equal(listing.published,feed.published)
+ for(const row of listing.data){
+  const card=feed.cards.find(x=>x.symbol===row.symbol)
+  const detail=await (await go('/api/v1/idea?symbol='+row.symbol)).json()
+  assert.equal(detail.execution,false)
+  assert.equal(row.close,card.close)
+  for(const k of ['entry','trigger','target','stop'])assert.equal(detail.data[k],card[k])
+  const item=feed.followUp?.find(x=>x.symbol===row.symbol)
+  if(!item){assert.equal(row.followUp,null);assert.equal(detail.data.followUp,null);continue}
+  const {symbol,...state}=item
+  const expected={...state,hypothetical:true,through:item.status==='On hold'?null:feed.sources.followUp.through}
+  assert.deepEqual(row.followUp,expected)
+  assert.deepEqual(detail.data.followUp,expected)
+  const result=await call('tools/call',{name:'idea',arguments:{symbol}})
+  assert.deepEqual(JSON.parse(result.result.content[0].text).data.followUp,expected)
+ }
+ console.log('Frozen levels and dated agent status passed',listing.data.length)
+}
