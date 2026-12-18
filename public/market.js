@@ -49,19 +49,38 @@ let a=feed.cards.find(d=>d.symbol===sym)
 panel('TradingView',`<div class="bar"><select aria-label="Choose symbol" onchange="live(this.value)">${feed.cards.map(v=>'<option '+(v===a?'selected':'')+' value="'+v.symbol+'">'+v.symbol+' · '+v.name+'</option>').join('')}</select>${link(tvLink(a),'Open in TradingView')}</div><div class="watch space" id=provider></div><small>Quotes may be delayed. Continuous futures and exchange pairs may differ from the plan. Use the position drawing tool to compare levels.</small><div class=space>${book(a)}</div><button class="btn space" onclick="openIdea('${sym}')">Review idea</button>`)
 $('provider').className='space';tvStudy($('provider'),[sym],viewInterval)
 }
+function planContext(a,state){
+ const status=state?.status
+ const messages={
+  'On hold':'Contract data is unverified. The original levels are shown for reference only.',
+  Invalidated:'The stop level was reached before entry. A later recovery does not restart this plan.',
+  Missed:'Price reached the target before a qualifying retest. No entry or gain was recorded.',
+  Open:'The hypothetical entry was reached on '+state?.entered+'. The original stop and target remain under review.',
+  Stopped:'The hypothetical stop was reached after entry.',
+  Target:'The hypothetical target was reached after entry.',
+  Ambiguous:'The daily range cannot establish the order of events. No outcome is assumed.'
+ }
+ if(status && status!=='Waiting' && status!=='Confirmed'){
+  return '<b>'+status+(state.resolved?' · '+state.resolved:'')+'</b><p>'+messages[status]+'</p><small>Original trigger '+num(a.trigger)+' · Projected reward '+fmt(a.rr)+'R</small>'
+ }
+ const condition=status==='Confirmed'?'Trigger '+num(a.trigger)+' confirmed on '+state.confirmed+'.':'Require a daily close '+(a.side===1?'above ':'below ')+num(a.trigger)+'.'
+ return '<b>Conditional plan · '+fmt(a.rr)+'R</b><p>'+condition+' Wait for a later retest of '+num(a.entry)+'. Cancel if '+num(a.stop)+' breaks first. The projected target is '+num(a.target)+'.</p>'
+}
 function openIdea(sym){
+const state=feed.followUp?.find(x=>x.symbol===sym)
+const pending=!state||['Waiting','Confirmed'].includes(state.status)
 track('idea',sym);let a=current=feed.cards.find(d=>d.symbol===sym),equity=a.group==='Stocks',crypto=a.group==='Crypto',spot=crypto||equity,broker=equity?['https://robinhood.com/us/en/stocks/'+sym+'/','Review on Robinhood']:crypto?['https://www.coinbase.com/price/'+a.name.toLowerCase(),'Review on Coinbase']:['https://robinhood.com/us/en/about/futures/','Robinhood futures guide']
 let stock=data.find(d=>d.t===sym)
 const updated=feed.followUp && feed.sources.followUp.metrics[sym]
 panel(sym+' · '+a.name,`<div class=bar><span class="pill ${direction(a).toLowerCase()}">${direction(a)} · ${a.setup}</span><small>${feed.asOf} · ${a.venue}</small></div>${followLabel(sym)}<div id=ideaTV></div><h3>Dated setup · ${feed.asOf}</h3>${chart(a,viewInterval)}${book(a)}
-<div class=feature><b>Conditional plan · ${fmt(a.rr)}R</b><p>Require a daily close ${a.side===1?'above':'below'} ${num(a.trigger)}. Wait for a later retest of ${num(a.entry)}. Cancel if ${num(a.stop)} breaks first. The projected target is ${num(a.target)}.</p><small>${a.thesis||'Range v1 · Mechanical setup. Check for intervening supply or demand before relying on the 2R projection.'}</small></div>
+<div class=feature>${planContext(a,state)}</div>
 <h3>Fundamental context</h3><small>${updated?"Ratios · "+feed.sources.followUp.through:"Reference · "+feed.asOf}</small><p>${a.note}</p>${equity?['PS Ratio','Operating Margin','FCF Yield'].map(k=>fact(k==='PS Ratio'?'Price / sales':k,(updated||a.stats)[k]||'—')).join('')+fact('Graham buy level · Dec 11, 2026',stock?.g?cash(.8*stock.g):'Unavailable'):'<p class=dim>'+feed.sources.macro[0][2]+'</p>'}
 ${fact('Prior range',num(a.floor)+' – '+num(a.ceil))}
 <div class="flex wrap space">${link(a.url,'Price evidence')}${equity?link('https://stockanalysis.com/stocks/'+sym.toLowerCase()+'/statistics/','Company ratios'):''}${plans[sym]?'<button class=btn onclick="sheet.close();t=\''+sym+'\';mode=0;nav(1)">Edit equity projection</button>':''}</div>
 <div class="panel pad space"><h3>Review with a provider</h3>
-${spot&&a.side===1?'<p>Estimate a hypothetical cash purchase at the planned entry. No fees, spread or slippage included. A stop can fill at a worse price.</p><label>Budget in USD<input id=budget type=number min=0 step=.01 placeholder="Enter amount" oninput="sizePlan()"></label><div id=estimate></div>':'<p>'+(spot?'A spot purchase cannot implement a short. This link provides market information only.':'These are futures points, not cash prices. Check the specific contract, multiplier and margin. The guide does not prefill an order.')+'</p>'}
+${spot&&a.side===1&&!pending?'':spot&&a.side===1?'<p>Estimate a hypothetical cash purchase at the planned entry. No fees, spread or slippage included. A stop can fill at a worse price.</p><label>Budget in USD<input id=budget type=number min=0 step=.01 placeholder="Enter amount" oninput="sizePlan()"></label><div id=estimate></div>':'<p>'+(spot?'A spot purchase cannot implement a short. This link provides market information only.':'These are futures points, not cash prices. Check the specific contract, multiplier and margin. The guide does not prefill an order.')+'</p>'}
 <div class="flex wrap space">${link(...broker,'cta')}${sym==='ETH'?link('https://app.uniswap.org/explore/pools/base/0xe070797535b13431808f8fc81fdbe7b41362960ed0b55bc2b6117c49c51b7eb9','ETH / USDC on Base'):''}</div>
-<p class=dim>${crypto?'Coinbase spot and onchain swaps use different markets. Verify the chain, asset, liquidity and fees. No wrapped asset is substituted.':equity?'US brokerage shares only. Robinhood Chain Stock Tokens are unavailable in the US.':'Continuous charts can change contracts. Verify expiry and price before any trade.'} No money moves here. Budget stays in memory and is never sent to a provider.</p><div class="flex wrap">${link('ideas.json','Agent data')}${crypto?link('https://help.coinbase.com/wallet/browser-extension/supported-networks-and-assets','Network support'):link('https://robinhood.com/us/en/crypto/chain/','Chain availability')}</div></div>`)
+<p class=dim>${crypto?'Coinbase spot and onchain swaps use different markets. Verify the chain, asset, liquidity and fees. No wrapped asset is substituted.':equity?'US brokerage shares only. Robinhood Chain Stock Tokens are unavailable in the US.':'Continuous charts can change contracts. Verify expiry and price before any trade.'} No money moves here.${pending&&spot&&a.side===1?' Budget stays in memory and is never sent to a provider.':''}</p><div class="flex wrap">${link('ideas.json','Agent data')}${crypto?link('https://help.coinbase.com/wallet/browser-extension/supported-networks-and-assets','Network support'):link('https://robinhood.com/us/en/crypto/chain/','Chain availability')}</div></div>`)
 tvStudy($("ideaTV"),[sym],viewInterval)
 }
 function sizePlan(){let a=current,v=$('budget').valueAsNumber,qty=Math.floor(v/a.entry*1e6)/1e6;$('estimate').innerHTML=Number.isFinite(qty)&&qty>0?fact('Estimated units',qty.toFixed(6))+fact('Loss at stop',cash(qty*(a.entry-a.stop)))+fact('Gain at target',cash(qty*(a.target-a.entry))):'<small>Enter a positive budget large enough for one millionth of a unit.</small>'}

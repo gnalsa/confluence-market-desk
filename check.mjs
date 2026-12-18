@@ -138,3 +138,23 @@ if(follow?.edition===d.asOf){
  assert.equal(health({...partial,asOf:through},stale).followUp,null)
  assert.equal(health({...partial,published:through},stale).followUp,null)
 }
+
+// A reviewed plan must not invite a fresh entry after it ends or goes on hold.
+{
+ const ui=fs.readFileSync('public/market.js','utf8').split('window.onresize=draw')[0]
+ const render=Function('$','data','plans','fact','fmt',ui+`
+ track=chart=tvStudy=()=>{}
+ panel=(_,html)=>sheet.innerHTML=html
+ return (snapshot,symbol)=>{feed=snapshot;openIdea(symbol);return sheet.innerHTML}
+ `)(()=>({}),[],{},()=>'',String)
+ const card=d.cards.find(x=>x.group==='Stocks'&&x.side===1)
+ const show=status=>render({...d,sources:{...d.sources,followUp:{metrics:{},through:'2026-12-17'}},
+  followUp:status?[{symbol:card.symbol,status,resolved:'2026-12-16'}]:undefined},card.symbol)
+ for(const status of ['Invalidated','Missed','On hold','Open','Stopped','Target','Ambiguous']){
+  const html=show(status)
+  assert(!html.includes('Wait for a later retest')&&!html.includes('id=budget'),status)
+  assert(html.includes(status)&&html.includes('Target')&&html.includes('Stop'))
+  if(status==='Missed'||status==='Invalidated')assert(html.includes('2026-12-16'))
+ }
+ for(const status of [null,'Waiting','Confirmed'])assert(show(status).includes('id=budget'))
+}
