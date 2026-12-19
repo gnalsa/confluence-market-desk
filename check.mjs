@@ -158,3 +158,27 @@ if(follow?.edition===d.asOf){
  }
  for(const status of [null,'Waiting','Confirmed'])assert(show(status).includes('id=budget'))
 }
+
+// The provider's continuous series can roll away from the dated plan contract.
+{
+ const source=fs.readFileSync('public/market.js','utf8')
+ const renderStudy=Function('feed','document','Option','link','tvLink',source.slice(source.indexOf('function tvStudy('))+'\nreturn tvStudy')(
+  d,{createElement:()=>({classList:{toggle(){}},setAttribute(){}})},class {},()=>'',()=>'' )
+ const label={},select={selectedIndex:0,add(){}},tabs={children:[],append(b){this.children.push(b)},querySelector(){return this.children[2]}}
+ const slot={replaceChildren(){},firstChild:{append(){}}}
+ const nodes={select,'.tabs':tabs,'.tvcredit':{insertAdjacentHTML(){}},'.tvseries':label}
+ const root={children:[{},slot],querySelector:key=>nodes[key]}
+ const cards=d.cards.filter(a=>a.tv).sort((a,b)=>Number(a.tv.endsWith('!'))-Number(b.tv.endsWith('!')))
+ renderStudy(root,cards.map(a=>a.symbol))
+ for(const card of [...cards,cards[0]]){
+  select.selectedIndex=cards.indexOf(card)
+  select.onchange()
+  for(const tab of tabs.children){
+   tab.onclick()
+   if(card.tv.endsWith('!')){
+    assert(label.textContent?.includes('Continuous')&&label.textContent.includes(card.venue.replace(" "," 20")) && label.textContent.includes(card.tv),card.symbol)
+   }else assert(!label.textContent)
+  }
+ }
+ assert(!source.includes('that exact contract series'))
+}

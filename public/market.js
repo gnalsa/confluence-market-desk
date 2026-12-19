@@ -104,18 +104,21 @@ document.addEventListener('click',e=>{
 function tvStudy(root,symbols,initial='1D'){
  const options=feed.cards.filter(a=>symbols.includes(a.symbol)&&a.tv).sort((a,b)=>Number(a.tv.endsWith("!"))-Number(b.tv.endsWith("!")))
  if(!options.length)return
- root.innerHTML='<div class="bar space"><b>TradingView</b><div class="flex wrap"><select aria-label="Chart instrument"></select><div class=tabs></div></div></div><div style="height:clamp(360px,54vh,640px);margin:12px 0"></div><div class=tvcredit></div><p class=dim>Provider data may be delayed. New York time. The dated study stays fixed when you switch intervals. Continuous contracts can differ from the historical contract.</p>'
+ root.innerHTML='<div class="bar space"><div><b>TradingView</b><div class="tvseries" aria-live="polite"></div></div><div class="flex wrap"><select aria-label="Chart instrument"></select><div class=tabs></div></div></div><div style="height:clamp(360px,54vh,640px);margin:12px 0"></div><div class=tvcredit></div><p class=dim>Provider data may be delayed. New York time. The dated study stays fixed when you switch intervals.</p>'
  const sel=root.querySelector('select'),tabs=root.querySelector('.tabs'),slot=root.children[1]
  for(const a of options)sel.add(new Option(a.tv,a.symbol))
  const times={'1H':'60','4H':'240','1D':'D','1W':'W'}
  function load(label){
  const a=options[sel.selectedIndex]
+ root.querySelector('.tvseries').textContent=a.tv.endsWith('!')
+  ? 'Continuous chart · '+a.tv+' · Plan contract · '+a.venue.replace(/ (\d{2})$/,' 20$1')+'. Verify the month before comparing levels.'
+  : ''
  for(const b of tabs.children){b.classList.toggle('active',b.textContent===label);b.setAttribute('aria-pressed',b.textContent===label)}
  root.querySelector('.tvcredit').innerHTML=link(tvLink(a)+'&interval='+times[label],a.tv+' on TradingView ↗')
  slot.hidden=a.symbol==='NQ'
  if(slot.hidden){
  slot.replaceChildren()
- root.querySelector('.tvcredit').insertAdjacentHTML('afterbegin','<p>NQ futures require TradingView’s own site. Choose an interval above to open that exact contract series in a new tab.</p>')
+ root.querySelector('.tvcredit').insertAdjacentHTML('afterbegin','<p>NQ futures require TradingView’s own site. Choose an interval above to open the continuous NQ chart in a new tab.</p>')
  return
  }
  slot.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>'
