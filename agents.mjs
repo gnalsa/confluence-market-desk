@@ -11,7 +11,7 @@ function summary({symbol,name,group,close,change,side,setup,rr},feed){
  let followUp=null
  if(item){
   const {symbol:_,...state}=item
-  followUp={...state,hypothetical:true,through:item.status==='On hold'?null:evidence.through}
+  followUp={...state,hypothetical:true,through:item.status==='On hold'?null:evidence.bars[symbol].at(-1)[0]}
  }
  return {symbol,name,group,close,changePercent:change,direction:side===1?'long':'short',setup,rr,followUp}
 }

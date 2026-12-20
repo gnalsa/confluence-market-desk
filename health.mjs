@@ -16,6 +16,7 @@ export function health(d,now=Date.now()){
  if(evidence && evidence.edition===d.asOf && evidence.published===d.published && Array.isArray(d.followUp)){
   const held=d.followUp.filter(x=>x.status==='On hold').map(x=>x.symbol)
   followUp={through:evidence.through,reviewed:d.followUp.length-held.length,held}
+  if(evidence.cryptoThrough)followUp.cryptoThrough=evidence.cryptoThrough
  }
  return {followUp,status:issues.length?'review':'ok',issues,cryptoLagDays,asOf:d.asOf,ageDays,markets:d.cards.length,invalid,cited30d:cited.size,channels:d.sources.channels.length,observations:d.journal.length,closed:d.journal.filter(j=>['Stopped','Target'].includes(j.status)).length,rule:d.rule}
 }

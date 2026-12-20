@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const prev=fs.readFileSync('public/ideas.json','utf8')
-const {replay,signal}=await import('./engine.mjs')
+const {replay,signal,reviewBars}=await import('./engine.mjs')
 assert.equal(fs.readFileSync('public/ideas.json','utf8'),prev,'Run node engine.mjs before packaging')
 for(let f of ['app','market','subnets','dex'])execFileSync('node',['--check','public/'+f+'.js'])
 const d=JSON.parse(prev),p={side:1,entry:10,trigger:11,target:14,stop:8}
@@ -98,16 +98,28 @@ assert.equal(context(hs,[],end).available,1)
 assert.throws(()=>context(hs.slice(0,-1),ds,end))
 
 // Keep interim observations outside the common bar history and the scored archive.
+// A weekend close can advance crypto without advancing the last stock session.
+{
+ const dates=[['2026-12-18'],['2026-12-19'],['2026-12-20']]
+ const sample={through:'2026-12-18',cryptoThrough:'2026-12-19',bars:{BTC:dates,NVDA:dates}}
+ assert.deepEqual(reviewBars(sample,'BTC','2026-12-18'),[dates[1]])
+ assert.deepEqual(reviewBars(sample,'NVDA','2026-12-18'),[])
+}
 const follow=d.sources.followUp
 if(follow?.edition===d.asOf){
  assert.equal(follow.published,d.published)
  assert(follow.through>follow.published && follow.reviewed>follow.through)
+ if(follow.cryptoThrough){
+  assert(follow.through<follow.cryptoThrough && follow.cryptoThrough<follow.reviewed)
+  assert.equal(health(d).followUp.cryptoThrough,follow.cryptoThrough)
+ }
  assert.deepEqual(d.followUp.map(x=>x.symbol),d.cards.map(a=>a.symbol))
  for(const item of d.followUp){
   const plan=d.cards.find(a=>a.symbol===item.symbol)
   const bars=follow.bars[item.symbol]
   if(!bars){assert.equal(item.status,'On hold');continue}
-  assert.equal(bars.at(-1)[0],follow.through)
+  const cutoff=plan.group==='Crypto'?follow.cryptoThrough??follow.through:follow.through
+  assert.equal(bars.at(-1)[0],cutoff)
   bars.forEach(([date,o,h,l,c],i)=>{
    assert([o,h,l,c].every(Number.isFinite)&&l>0&&l<=Math.min(o,c)&&h>=Math.max(o,c))
    const gap=Date.parse(date)-Date.parse(i?bars[i-1][0]:d.asOf)

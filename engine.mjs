@@ -56,10 +56,14 @@ const draft=cards.map(({symbol,side,setup,trigger,entry,stop,target,venue})=>({d
 if(!fs.existsSync(path))fs.writeFileSync(path,JSON.stringify(draft,null,2))
 else assert.deepEqual(JSON.parse(fs.readFileSync(path)),draft,'Frozen edition changed')
 // A partial check never advances the edition or joins either performance series.
+export function reviewBars(evidence,symbol,published){
+ const through=markets[symbol][1]==='Crypto' ? evidence.cryptoThrough??evidence.through : evidence.through
+ return evidence.bars[symbol]?.filter(([date])=>date>published && date<=through)
+}
 const evidence=sources.followUp
 const followUp=evidence?.edition===end && evidence.published===published
  ? draft.map(plan=>{
-   const bars=evidence.bars[plan.symbol]?.filter(([date])=>date>published && date<=evidence.through)
+   const bars=reviewBars(evidence,plan.symbol,published)
    return {symbol:plan.symbol,...(bars?.length?replay(plan,bars):{status:'On hold'})}
  }) : undefined
 fs.writeFileSync('public/ideas.json',JSON.stringify({asOf:end,published,from,rule:'range-v1',execution:false,cards,journal:journal.sort((a,b)=>b.date.localeCompare(a.date)),archived,sources,followUp}))
