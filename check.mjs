@@ -159,6 +159,18 @@ if(follow?.edition===d.asOf){
  panel=(_,html)=>sheet.innerHTML=html
  return (snapshot,symbol)=>{feed=snapshot;openIdea(symbol);return sheet.innerHTML}
  `)(()=>({}),[],{},()=>'',String)
+ const missing=[]
+ for(const {symbol,status} of d.followUp??[]){
+  const html=render(d,symbol)
+  if(status==='On hold'){
+   assert(!html.includes('Reviewed close'),symbol)
+   continue
+  }
+  const [date,,,,close]=d.sources.followUp.bars[symbol].at(-1)
+  const price=close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+  if(!html.includes(date+' · '+status+' · Reviewed close '+price))missing.push(symbol)
+ }
+ assert.deepEqual(missing,[],'Reviewed closes missing or misdated')
  const card=d.cards.find(x=>x.group==='Stocks'&&x.side===1)
  const show=status=>render({...d,sources:{...d.sources,followUp:{metrics:{},through:'2026-12-17'}},
   followUp:status?[{symbol:card.symbol,status,resolved:'2026-12-16'}]:undefined},card.symbol)
