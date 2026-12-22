@@ -69,6 +69,20 @@ for(const a of d.cards){
  assert(timeLabel(rows,'1W').includes('Weekly'))
  assert(weeklyView(rows).at(-1)[4]===rows.at(-1)[4])
 }
+// A frozen crypto chart may end midweek even after the review reaches Sunday.
+{
+ const ui=fs.readFileSync('public/market.js','utf8')
+ const draw=Function('weeklyView','timeLabel','esc','fmt',ui.slice(ui.indexOf('function chart('),ui.indexOf('function book('))+'\nreturn chart')(weeklyView,timeLabel,String,String)
+ const crypto=d.cards.filter(a=>a.group==='Crypto')
+ for(const a of crypto)for(const view of ['1D','1W'])assert(draw(a,view).includes(' UTC'),a.symbol+' '+view)
+ const bars=Array.from({length:7},(_,i)=>['2026-12-'+(14+i),10,12,9,11])
+ const weekly=rows=>draw({...crypto[0],bars:rows},'1W')
+ assert(weekly(bars.slice(0,5)).includes('Partial final week · 5 of 7 days'))
+ assert(weekly(bars.slice(1)).includes('Partial final week · 6 of 7 days'))
+ assert(!weekly(bars).includes('Partial final week'))
+ assert(!draw({...crypto[0],bars:bars.slice(0,5)},'1D').includes('Partial final week'))
+ for(const a of d.cards.filter(a=>a.group!=='Crypto'))assert(!draw(a,'1W').includes('of 7 days'))
+}
 const sample=Array.from({length:26},(_,i)=>[i*3600000,4,5,3,4.4])
 assert(timeLabel(sample,'1H',true).includes('UTC'))
 assert(Math.abs(tokenPlan(sample).target-8.1)<1e-8)
