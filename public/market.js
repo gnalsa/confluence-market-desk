@@ -68,6 +68,12 @@ function planContext(a,state){
   Target:'The hypothetical target was reached after entry.',
   Ambiguous:'The daily range cannot establish the order of events. No outcome is assumed.'
  }
+ if(status==='Ambiguous'&&state.entered&&state.entered<state.resolved){
+  const bar=feed.sources.followUp?.bars?.[a.symbol]?.find(([date])=>date===state.resolved)
+  if(bar&&bar[3]<=Math.min(a.stop,a.target)&&bar[2]>=Math.max(a.stop,a.target)){
+   messages.Ambiguous='Unscored. The daily range of '+num(bar[3])+'–'+num(bar[2])+' reached both the stop and target after the hypothetical entry on '+state.entered+'. The candle cannot show which came first.'
+  }
+ }
  if(status && status!=='Waiting' && status!=='Confirmed'){
   return '<b>'+status+(state.resolved?' · '+state.resolved:'')+'</b><p>'+messages[status]+'</p><small>Original trigger '+num(a.trigger)+' · Projected reward '+fmt(a.rr)+'R</small>'
  }

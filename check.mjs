@@ -194,6 +194,16 @@ if(follow?.edition===d.asOf){
   assert(html.includes(status)&&html.includes('Target')&&html.includes('Stop'))
   if(status==='Missed'||status==='Invalidated')assert(html.includes('2026-12-16'))
  }
+ // Use the collision day, even when a later close is available.
+ const collision=entered=>render({...d,sources:{...d.sources,followUp:{
+  metrics:{},through:'2026-12-17',bars:{[card.symbol]:[
+   ['2026-12-16',10,14.25,7.75,11],['2026-12-17',10,11,9,10]
+  ]}}},cards:[{...card,entry:10,stop:8,target:14}],
+  followUp:[{symbol:card.symbol,status:'Ambiguous',entered,resolved:'2026-12-16'}]},card.symbol)
+ const both=collision('2026-12-15')
+ assert(both.includes('7.75–14.25')&&both.includes('both the stop and target')&&both.includes('Unscored'))
+ assert(!collision(null).includes('both the stop and target'))
+ assert(!show('Ambiguous').includes('both the stop and target'))
  for(const status of [null,'Waiting','Confirmed'])assert(show(status).includes('id=budget'))
 }
 
