@@ -174,7 +174,7 @@ if(follow?.edition===d.asOf){
  return (snapshot,symbol)=>{feed=snapshot;openIdea(symbol);return sheet.innerHTML}
  `)(()=>({}),[],{},()=>'',String)
  const missing=[]
- for(const {symbol,status} of d.followUp??[]){
+ for(const {symbol,status,resolved,entered,confirmed} of d.followUp??[]){
   const html=render(d,symbol)
   if(status==='On hold'){
    assert(!html.includes('Reviewed close'),symbol)
@@ -182,7 +182,9 @@ if(follow?.edition===d.asOf){
   }
   const [date,,,,close]=d.sources.followUp.bars[symbol].at(-1)
   const price=close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
-  if(!html.includes(date+' · '+status+' · Reviewed close '+price))missing.push(symbol)
+  const event=resolved||entered||confirmed
+  const label=status+(event?(status==='Open'?' since ':' on ')+event:'')
+  if(!html.includes(label+'<br>Reviewed close '+price+' · '+date))missing.push(symbol)
  }
  assert.deepEqual(missing,[],'Reviewed closes missing or misdated')
  const card=d.cards.find(x=>x.group==='Stocks'&&x.side===1)
