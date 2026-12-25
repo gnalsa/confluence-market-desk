@@ -119,8 +119,25 @@ assert.throws(()=>context(hs.slice(0,-1),ds,end))
  assert.deepEqual(reviewBars(sample,'BTC','2026-12-18'),[dates[1]])
  assert.deepEqual(reviewBars(sample,'NVDA','2026-12-18'),[])
 }
+// The reviewed US stocks share a calendar. A single missing day can move an
+// entry even when the last close and the final status still match.
+function checkStockSessions(cards,bars){
+ const stocks=cards.filter(a=>a.group==='Stocks'&&bars[a.symbol])
+ const sessions=new Set(stocks.flatMap(a=>bars[a.symbol].map(row=>row[0])))
+ for(const {symbol} of stocks){
+  const seen=new Set(bars[symbol].map(row=>row[0]))
+  for(const date of sessions)assert(seen.has(date),symbol+' missing stock session '+date)
+ }
+}
+{
+ const stocks=['AAA','BBB'].map(symbol=>({symbol,group:'Stocks'}))
+ const dates=[['2026-12-23'],['2026-12-24'],['2026-12-28']]
+ checkStockSessions(stocks,{AAA:dates,BBB:dates})
+ assert.throws(()=>checkStockSessions(stocks,{AAA:dates,BBB:[dates[0],dates[2]]}),/BBB missing stock session 2026-12-24/)
+}
 const follow=d.sources.followUp
 if(follow?.edition===d.asOf){
+ checkStockSessions(d.cards,follow.bars)
  assert.equal(follow.published,d.published)
  assert(follow.through>follow.published && follow.reviewed>follow.through)
  if(follow.cryptoThrough){
