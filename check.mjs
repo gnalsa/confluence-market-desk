@@ -121,23 +121,41 @@ assert.throws(()=>context(hs.slice(0,-1),ds,end))
 }
 // The reviewed US stocks share a calendar. A single missing day can move an
 // entry even when the last close and the final status still match.
-function checkStockSessions(cards,bars){
+// Scheduled full closures only. Early closes remain required sessions.
+// https://www.nyse.com/markets/hours-calendars
+// https://www.nasdaq.com/market-activity/stock-market-holiday-schedule
+const stockHolidays={
+ 2026:new Set('01-01 01-19 02-16 04-03 05-25 06-19 07-03 09-07 11-26 12-25'.split(' ')),
+ 2027:new Set('01-01 01-18 02-15 03-26 05-31 06-18 07-05 09-06 11-25 12-24'.split(' '))
+}
+function checkStockSessions(cards,bars,asOf,through){
  const stocks=cards.filter(a=>a.group==='Stocks'&&bars[a.symbol])
  const sessions=new Set(stocks.flatMap(a=>bars[a.symbol].map(row=>row[0])))
  for(const {symbol} of stocks){
   const seen=new Set(bars[symbol].map(row=>row[0]))
   for(const date of sessions)assert(seen.has(date),symbol+' missing stock session '+date)
  }
+ if(!stocks.length)return
+ // Peers cannot detect a shared omission. Check only verified calendar years.
+ for(let t=Date.parse(asOf)+day;t<=Date.parse(through);t+=day){
+  const dt=new Date(t),date=dt.toISOString().slice(0,10),closed=stockHolidays[dt.getUTCFullYear()]
+  if(!closed)continue
+  const expected=dt.getUTCDay()!==0&&dt.getUTCDay()!==6&&!closed.has(date.slice(5))
+  assert.equal(sessions.has(date),expected,(expected?'Missing':'Unexpected')+' US stock session '+date)
+ }
 }
 {
  const stocks=['AAA','BBB'].map(symbol=>({symbol,group:'Stocks'}))
  const dates=[['2026-12-23'],['2026-12-24'],['2026-12-28']]
- checkStockSessions(stocks,{AAA:dates,BBB:dates})
- assert.throws(()=>checkStockSessions(stocks,{AAA:dates,BBB:[dates[0],dates[2]]}),/BBB missing stock session 2026-12-24/)
+ const check=rows=>checkStockSessions(stocks,{AAA:rows,BBB:rows},'2026-12-22','2026-12-28')
+ check(dates)
+ assert.throws(()=>check([dates[0],dates[2]]),/Missing US stock session 2026-12-24/)
+ assert.throws(()=>check([...dates,['2026-12-25']]),/Unexpected US stock session 2026-12-25/)
+ assert.throws(()=>checkStockSessions(stocks,{AAA:dates,BBB:[dates[0],dates[2]]},'2026-12-22','2026-12-28'),/BBB missing stock session 2026-12-24/)
 }
 const follow=d.sources.followUp
 if(follow?.edition===d.asOf){
- checkStockSessions(d.cards,follow.bars)
+ checkStockSessions(d.cards,follow.bars,d.asOf,follow.through)
  assert.equal(follow.published,d.published)
  assert(follow.through>follow.published && follow.reviewed>follow.through)
  if(follow.cryptoThrough){
