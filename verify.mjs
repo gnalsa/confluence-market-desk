@@ -97,6 +97,8 @@ console.log('Contract identity, ABI, holder snapshot and unknowns passed')
   if(!item){assert.equal(row.followUp,null);assert.equal(detail.data.followUp,null);continue}
   const {symbol,...state}=item
   const expected={...state,hypothetical:true,through:item.status==='On hold'?null:(card.group==='Crypto'?feed.sources.followUp.cryptoThrough??feed.sources.followUp.through:feed.sources.followUp.through)}
+  expected.reviewedClose=expected.through===null?null:feed.sources.followUp.bars[symbol].find(bar=>bar[0]===expected.through)[4]
+  assert.equal(detail.data.close,card.close)
   assert.deepEqual(row.followUp,expected)
   assert.deepEqual(detail.data.followUp,expected)
   const result=await call('tools/call',{name:'idea',arguments:{symbol}})
