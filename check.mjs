@@ -267,3 +267,23 @@ if(follow?.edition===d.asOf){
  }
  assert(!source.includes('that exact contract series'))
 }
+
+// Keep the research desk's rolling window aligned with public health.
+{
+ const ui=fs.readFileSync('public/market.js','utf8').split('window.onresize=draw')[0]
+ const app={}
+ const render=Function('$',ui+'\nreturn (sources,now)=>{feed={sources};research(now)}')(()=>app)
+ const items=[['2026-11-28','A','earlierClip'],['2026-11-29','B','currentClip'],['2026-12-30','C','pendingClip']]
+ const sources={items,macro:[],channels:['A','B','C']}
+ for(const time of ['2026-12-28T00:30Z','2026-12-29T00:30Z']){
+  const now=Date.parse(time)
+  render(sources,now)
+  const [recent,older='']=app.innerHTML.split('Earlier sources')
+  assert(!recent.includes('earlierClip'))
+  assert(older.includes('earlierClip'))
+  assert.equal(recent.split('Watch source').length-1,health({...d,sources},now).cited30d)
+  assert.equal(recent.includes('currentClip'),time.startsWith('2026-12-28'))
+  assert.equal(older.includes('currentClip'),time.startsWith('2026-12-29'))
+  assert(!app.innerHTML.includes('pendingClip'))
+ }
+}

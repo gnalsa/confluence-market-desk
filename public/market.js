@@ -101,7 +101,14 @@ ${spot&&a.side===1&&!pending?'':spot&&a.side===1?'<p>Estimate a hypothetical cas
 tvStudy($("ideaTV"),[sym],viewInterval)
 }
 function sizePlan(){let a=current,v=$('budget').valueAsNumber,qty=Math.floor(v/a.entry*1e6)/1e6;$('estimate').innerHTML=Number.isFinite(qty)&&qty>0?fact('Estimated units',qty.toFixed(6))+fact('Loss at stop',cash(qty*(a.entry-a.stop)))+fact('Gain at target',cash(qty*(a.target-a.entry))):'<small>Enter a positive budget large enough for one millionth of a unit.</small>'}
-function research(){let s=feed.sources;$('app').innerHTML=`<h1>Research desk</h1><p class=dim>Market data, primary releases and selected videos. Commentary is our own. Video topics are based on published titles and descriptions.</p><div class="sourcegrid space">${s.macro.map(([d,n,m,u])=>`<div class="panel pad note"><small>${d} · Evidence</small><h2>${n}</h2><p>${m}</p>${link(u,'View source')}</div>`).join('')}</div><h2 class=space>Last 30 days</h2><div class="sourcegrid">${s.items.map(([d,c,id,n,m,t])=>`<div class="panel pad note"><small>${d} · @${c}</small><h3>${n}</h3><p>${m}</p><div class="flex wrap">${link('https://www.youtube.com/watch?v='+id,'Watch source')}<button class=btn onclick="openIdea('${t}')">Compare ${t}</button></div></div>`).join('')}</div><h2>Channel directory</h2><div class="flex wrap space">${s.channels.map(c=>link('https://www.youtube.com/@'+c,'@'+c)).join('')}</div>`}
+function research(now=Date.now()){
+ const s=feed.sources,recent=[],earlier=[]
+ for(const item of s.items){
+  const date=Date.parse(item[0])
+  if(date<=now)(date>=now-30*86400000?recent:earlier).push(item)
+ }
+ const videos=rows=>`<div class="sourcegrid">${rows.map(([d,c,id,n,m,t])=>`<div class="panel pad note"><small>${d} · @${c}</small><h3>${n}</h3><p>${m}</p><div class="flex wrap">${link('https://www.youtube.com/watch?v='+id,'Watch source')}<button class=btn onclick="openIdea('${t}')">Compare ${t}</button></div></div>`).join('')}</div>`
+ $('app').innerHTML=`<h1>Research desk</h1><p class=dim>Market data, primary releases and selected videos. Commentary is our own. Video topics are based on published titles and descriptions.</p><div class="sourcegrid space">${s.macro.map(([d,n,m,u])=>`<div class="panel pad note"><small>${d} · Evidence</small><h2>${n}</h2><p>${m}</p>${link(u,'View source')}</div>`).join('')}</div><h2 class=space>Last 30 days</h2>${recent.length?videos(recent):'<p>No reviewed videos in this window.</p>'}${earlier.length?'<h2 class=space>Earlier sources</h2>'+videos(earlier):''}<h2>Channel directory</h2><div class="flex wrap space">${s.channels.map(c=>link('https://www.youtube.com/@'+c,'@'+c)).join('')}</div>`}
 function record(back){
  const interim=!back&&feed.followUp&&!feed.archived.length
  const rows=back?feed.journal:interim?feed.followUp.map(x=>({...feed.cards.find(a=>a.symbol===x.symbol),published:feed.published,...x})):feed.archived
