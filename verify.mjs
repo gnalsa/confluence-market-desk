@@ -94,15 +94,22 @@ console.log('Contract identity, ABI, holder snapshot and unknowns passed')
   assert.equal(row.close,card.close)
   for(const k of ['entry','trigger','target','stop'])assert.equal(detail.data[k],card[k])
   const item=feed.followUp?.find(x=>x.symbol===row.symbol)
-  if(!item){assert.equal(row.followUp,null);assert.equal(detail.data.followUp,null);continue}
+  if(!item){assert.equal(detail.data.reviewedValuation,null);assert.equal(row.followUp,null);assert.equal(detail.data.followUp,null);continue}
   const {symbol,...state}=item
   const expected={...state,hypothetical:true,through:item.status==='On hold'?null:(card.group==='Crypto'?feed.sources.followUp.cryptoThrough??feed.sources.followUp.through:feed.sources.followUp.through)}
   expected.reviewedClose=expected.through===null?null:feed.sources.followUp.bars[symbol].find(bar=>bar[0]===expected.through)[4]
+  const metrics=feed.sources.followUp.metrics?.[symbol]
+  const valuation=card.group==='Stocks'&&expected.through&&metrics?{through:expected.through,stats:metrics}:null
+  assert.deepEqual(detail.data.stats,card.stats)
+  assert.deepEqual(detail.data.reviewedValuation,valuation)
   assert.equal(detail.data.close,card.close)
   assert.deepEqual(row.followUp,expected)
   assert.deepEqual(detail.data.followUp,expected)
   const result=await call('tools/call',{name:'idea',arguments:{symbol}})
-  assert.deepEqual(JSON.parse(result.result.content[0].text).data.followUp,expected)
+  const idea=JSON.parse(result.result.content[0].text).data
+  assert.deepEqual(idea.followUp,expected)
+  assert.deepEqual(idea.reviewedValuation,valuation)
+  assert.deepEqual(idea.stats,card.stats)
  }
  console.log('Frozen levels and dated agent status passed',listing.data.length)
 }

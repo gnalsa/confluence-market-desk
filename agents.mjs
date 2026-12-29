@@ -25,7 +25,11 @@ async function research(name,args){
  if(name==='markets')return {...meta,data:d.cards.map(card=>summary(card,d)).filter(x=>(!group||group===x.group)&&(!direction||direction===x.direction)).slice(0,limit)}
  if(name==='idea'&&a){
   const {trigger,entry,stop,target,venue,note,url,stats}=a
-  return {...meta,data:{...summary(a,d),trigger,entry,stop,target,venue,note,url,stats}}
+  const snapshot=summary(a,d),evidence=d.sources.followUp
+  const metrics=evidence?.metrics?.[symbol]
+  const reviewedValuation=a.group==='Stocks'&&metrics&&evidence.through&&snapshot.followUp?.through===evidence.through
+   ? {through:evidence.through,stats:metrics} : null
+  return {...meta,data:{...snapshot,trigger,entry,stop,target,venue,note,url,stats,reviewedValuation}}
  }
  if(name==='candles'&&a){
   const weekly=interval==='1W'
