@@ -153,6 +153,21 @@ function checkStockSessions(cards,bars,asOf,through){
  assert.throws(()=>check([...dates,['2026-12-25']]),/Unexpected US stock session 2026-12-25/)
  assert.throws(()=>checkStockSessions(stocks,{AAA:dates,BBB:[dates[0],dates[2]]},'2026-12-22','2026-12-28'),/BBB missing stock session 2026-12-24/)
 }
+// Comparing two outputs from the same incomplete source cannot detect a lost field.
+// Check each supplied valuation against that stock's original metric names.
+function checkValuation(card,metrics){
+ if(metrics===undefined)return // no valuation update for this stock
+ for(const key of Object.keys(card.stats)){
+  const value=metrics?.[key]
+  assert(typeof value==='string'&&value.trim(),card.symbol+' missing reviewed metric '+key)
+ }
+}
+{
+ const stock={symbol:'TEST',stats:{'FCF Yield':'1.00%'}}
+ checkValuation(stock,{'FCF Yield':'n/a'})
+ for(const metrics of [{},{'FCF Yield':'  '},{'FCF Yield':null}])
+  assert.throws(()=>checkValuation(stock,metrics),/TEST missing reviewed metric FCF Yield/)
+}
 const follow=d.sources.followUp
 if(follow?.edition===d.asOf){
  checkStockSessions(d.cards,follow.bars,d.asOf,follow.through)
@@ -165,6 +180,7 @@ if(follow?.edition===d.asOf){
  assert.deepEqual(d.followUp.map(x=>x.symbol),d.cards.map(a=>a.symbol))
  for(const item of d.followUp){
   const plan=d.cards.find(a=>a.symbol===item.symbol)
+  if(plan.group==='Stocks')checkValuation(plan,follow.metrics?.[item.symbol])
   const bars=follow.bars[item.symbol]
   if(!bars){assert.equal(item.status,'On hold');continue}
   const cutoff=plan.group==='Crypto'?follow.cryptoThrough??follow.through:follow.through
