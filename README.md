@@ -30,6 +30,15 @@ Prioritize broken access or incorrect data, then stale feeds, evidence gaps and 
 
 Publish only tested in-scope changes to this same Site. Recheck affected paths and compare the indicator after deployment and at the next run. Revert only the offending change on a confirmed regression, preserving concurrent work. Mirror the allowlisted source archive plus .gitignore to the existing GitHub archive after checking the branch head and scanning for secrets. Never force push. Report unresolved failures and the next measurable improvement. Exclude private counts, raw logs and identities from public files.
 
+## Contributions from GitHub
+ChatGPT Sites hosts the site and is the only publisher. Changes reach it through pull requests merged into main.
+
+Contributors branch from the latest main, keep each change small, add a regression test where practical, and run node engine.mjs, node check.mjs, python3 archive.py, node build.mjs, node verify.mjs and node local-client/test.mjs. The build needs the MP4 and JPEG files that the public mirror omits. Add any new source file to the list in archive.py. Do not commit media, narration masters, hosting configuration, secrets or analytics. Do not edit past REVIEW.md entries. The publisher records the release.
+
+At the start of each run the publisher finds the newest commit on main that matches the Site source, imports everything after it with a three-way merge, and runs the release checks. After publishing it mirrors on top of the same head and confirms the imported changes are still there. On a conflict, a failed check or a protected change it keeps both versions and reports instead of publishing.
+
+Merging is not approval to change frozen plans, levels, publication dates, past observations, scoring rules, sign-in, admin access, analytics, payment or recovery routes, secrets, hosting, migrations or this process. Those need the owner's explicit approval.
+
 ## Social Feed
 Run `sh studio/run draft my-first-episode --symbol NQ` from the source directory. See [the LangGraph production guide](studio/NEWSROOM.md) for local AI, review gates and rendering.
 
