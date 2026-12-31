@@ -66,5 +66,40 @@ const followUp=evidence?.edition===end && evidence.published===published
    const bars=reviewBars(evidence,plan.symbol,published)
    return {symbol:plan.symbol,...(bars?.length?replay(plan,bars):{status:'On hold'})}
  }) : undefined
-fs.writeFileSync('public/ideas.json',JSON.stringify({asOf:end,published,from,rule:'range-v1',execution:false,cards,journal:journal.sort((a,b)=>b.date.localeCompare(a.date)),archived,sources,followUp}))
+// Daily ideas are a separate forward series with their own frozen files.
+// Reviewed interim closes extend a market's history here without advancing the common edition.
+export function marketRows(symbol){
+ const rows=history[symbol].rows,cut=rows.at(-1)[0]
+ return [...rows,...(sources.followUp?.bars?.[symbol]||[]).filter(r=>r[0]>cut)]
+}
+// Crypto days are UTC. Other sessions are dated in New York.
+export function sessionDate(time,group){
+ return group==='Crypto'?new Date(time).toISOString().slice(0,10):new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(time))
+}
+// Only bars that open after publication count, so an idea is never judged on prices it could have seen.
+export function laterBars(rows,publishedAt,group){
+ const cut=sessionDate(publishedAt,group)
+ return rows.filter(([date])=>date>cut)
+}
+export function dailyIdeas(){
+ const dir='research/daily'
+ if(!fs.existsSync(dir))return []
+ return fs.readdirSync(dir).filter(f=>/^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().flatMap(f=>{
+  const {publishedAt,rule,execution,ideas}=JSON.parse(fs.readFileSync(dir+'/'+f))
+  assert(publishedAt.slice(0,10)===f.slice(0,10)&&Date.parse(publishedAt)<=Date.now()&&rule==='range-v1'&&execution===false,f)
+  return ideas.map(idea=>{
+   const {symbol,date}=idea,[name,group,tv,,note]=markets[symbol],rows=marketRows(symbol),seen=rows.filter(r=>r[0]<=date)
+   assert(seen.at(-1)?.[0]===date&&date<=sessionDate(publishedAt,group),symbol+' '+date)
+   const p=signal(seen,symbol)
+   for(const k of ['side','setup','trigger','entry','stop','target'])assert.equal(p[k],idea[k],'Frozen daily idea changed: '+symbol+' '+date+' '+k)
+   assert.equal(seen.at(-1)[4],idea.close,'Signal close changed: '+symbol+' '+date)
+   const result=replay(idea,laterBars(rows,publishedAt,group)),last=rows.at(-1)
+   const live=['Waiting','Confirmed','Open'].includes(result.status)
+   return {id:symbol+'-'+date,name,group,tv,note,url:history[symbol].url,publishedAt,...idea,floor:p.floor,ceil:p.ceil,change:round(100*(idea.close/seen.at(-2)[4]-1)),rr:round((idea.target-idea.entry)/(idea.entry-idea.stop)),
+    ...result,latest:{date:last[0],close:last[4],prior:rows.at(-2)[4]},...(live?{bars:seen.slice(-31).map(r=>r.slice(0,5))}:{})}
+  })
+ })
+}
+const daily=dailyIdeas()
+fs.writeFileSync('public/ideas.json',JSON.stringify({asOf:end,published,from,rule:'range-v1',execution:false,cards,journal:journal.sort((a,b)=>b.date.localeCompare(a.date)),archived,sources,followUp,...(daily.length?{daily}:{})}))
 console.log(cards.length,journal.length)

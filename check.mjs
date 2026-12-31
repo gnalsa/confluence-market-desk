@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const prev=fs.readFileSync('public/ideas.json','utf8')
-const {replay,signal,reviewBars}=await import('./engine.mjs')
+const {replay,signal,reviewBars,laterBars}=await import('./engine.mjs')
 assert.equal(fs.readFileSync('public/ideas.json','utf8'),prev,'Run node engine.mjs before packaging')
 for(let f of ['app','market','subnets','dex'])execFileSync('node',['--check','public/'+f+'.js'])
 const d=JSON.parse(prev),p={side:1,entry:10,trigger:11,target:14,stop:8}
@@ -326,8 +326,8 @@ if(follow?.edition===d.asOf){
 // The dashboard describes price direction. It must not turn direction into results.
 {
  execFileSync('node',['--check','public/board.js'])
- const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board}')
- const {trackIdeas,scoreIdeas,board}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
+ const load=Function('color','pct','num','fmt','icon','chart','book',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board}')
+ const {trackIdeas,scoreIdeas,board}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'',()=>'',()=>'')
  const plan=(symbol,group,side,more={})=>({symbol,name:symbol,group,side,close:100,entry:100,stop:100-10*side,target:100+20*side,...more})
  const fixture={asOf:'2026-12-11',published:'2026-12-13',
   cards:[plan('UP','Stocks',1),plan('DOWN','Stocks',1),plan('SHORT','Stocks',-1),plan('COIN','Crypto',1),plan('HELD','Indices',1)],
@@ -351,6 +351,17 @@ if(follow?.edition===d.asOf){
   const html=board(data,quotes)
   assert(!/NaN|undefined|Infinity/.test(html))
  }
+ // A finished trade keeps its result, and both kinds stay visible.
+ const idea=(symbol,status,close,more={})=>({...plan(symbol,'Stocks',1),id:symbol+'-2026-12-14',date:'2026-12-14',publishedAt:'2026-12-15T00:30:00.000Z',setup:'Range breakout',rr:2,status,latest:{date:'2026-12-18',close,prior:close},...more})
+ const series={...fixture,daily:[idea('A','Stopped',130,{entered:'2026-12-16',resolved:'2026-12-17'}),idea('B','Target',80,{entered:'2026-12-16',resolved:'2026-12-17'}),idea('C','Waiting',101,{bars:[]})]}
+ const ds=scoreIdeas(trackIdeas(series))
+ assert(ds.losing.some(r=>r.id==='A-2026-12-14')&&ds.winning.some(r=>r.id==='B-2026-12-14'))
+ near(ds.losing.find(r=>r.daily).move,-10)
+ const page=board(series,{})
+ assert(page.includes("openDaily('A-2026-12-14')")&&page.includes('Newest trade ideas')&&!/NaN|undefined|Infinity/.test(page))
+ // Thirty days later only running ideas remain from the first edition.
+ const later=trackIdeas({...series,daily:[idea('C','Waiting',101,{publishedAt:'2027-01-20T00:30:00.000Z',latest:{date:'2027-01-20',close:101,prior:100}})]})
+ assert.deepEqual(later.map(r=>r.symbol),['C','UP','SHORT','COIN'])
  const real=scoreIdeas(trackIdeas(d))
  for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
 }
@@ -369,4 +380,23 @@ if(follow?.edition===d.asOf){
  calls=0
  await cachedQuotes(now,load);await cachedQuotes(now+30000,load)
  assert.equal(calls,3,'Visitors share one upstream read')
+}
+
+// Daily ideas: current closes only, one running idea per market, judged on later sessions.
+{
+ const {newIdeas}=await import('./daily.mjs')
+ const make=(end,n=12)=>Array.from({length:n},(_,i)=>[new Date(Date.parse(end)-(n-1-i)*86400000).toISOString().slice(0,10),10,12,9,11])
+ const markets={S:['','Stocks','','X',''],C:['','Crypto','','X',''],F:['','Indices','','X','']}
+ const now=Date.parse('2027-01-01T00:30Z') // Thursday evening in New York, just after the UTC day ends
+ const rows={S:make('2026-12-31'),C:make('2026-12-31'),F:make('2026-12-11')}
+ const run=(more={})=>newIdeas({markets,rows,running:new Set(),previous:{},now,...more})
+ assert.deepEqual(run().ideas.map(x=>x.symbol),['S','C'])
+ assert.equal(run().skipped.F,'No current reviewed close')
+ assert.deepEqual(run({running:new Set(['S'])}).ideas.map(x=>x.symbol),['C'])
+ assert.deepEqual(run({previous:{S:'2026-12-31'}}).ideas.map(x=>x.symbol),['C'])
+ assert.deepEqual(run({rows:{...rows,C:make('2027-01-01')}}).ideas.map(x=>x.symbol),['S'],'An unfinished UTC day cannot form an idea')
+ assert.deepEqual(run({rows:{...rows,C:make('2026-12-30')}}).ideas.map(x=>x.symbol),['S'])
+ const at='2027-01-01T00:30:00.000Z',days=[['2026-12-31'],['2027-01-01'],['2027-01-02']]
+ assert.deepEqual(laterBars(days,at,'Stocks').flat(),['2027-01-01','2027-01-02'])
+ assert.deepEqual(laterBars(days,at,'Crypto').flat(),['2027-01-02'],'The UTC day already under way is excluded')
 }
