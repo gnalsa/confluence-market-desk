@@ -358,5 +358,285 @@
     "why": "Percentages name the Dec 11 close and match the data, plans are labelled hypothetical, and the Bitcoin and Zcash setup lines now fit the chart they sit on."
    }
   }
+ },
+ {
+  "digest": "c88f361ae0c49374",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 1,
+    "why": "The first line names a specific result (Zcash hit stop and target in one candle), but the chart sits frozen on the pre-plan view for 3 to 4 seconds and shows none of it. The scoreboard opens on a lone counting number with no words."
+   },
+   "story": {
+    "score": 2,
+    "why": "Every plan video keeps one chart and runs context, setup, wrong if, outcome in that order with a single move in. The opening line gives away the result, but nothing after it jumps around."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Prices stay on the chart and the sentences are short, but several lines read like filled slots: 'The long needed one thing first. A daily close above the trigger,', 'and then a pullback back to it.', 'The stop is where the idea is wrong.' No line says why the level mattered."
+   },
+   "chart": {
+    "score": 1,
+    "why": "The chart looks like a real charting desk, but supply and demand boxes are never mentioned and at least one box has no name in BTC, ETH, GM, AMD, TSLA, NVDA and SPCX. In TSLA the target trades on the Dec 14 candle while the caption only says the close arrived; the target is ringed a candle late."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Every line is up long enough to read. But the first 7 to 11 seconds only add a line or two to a still chart, and in BTC 'The first candle went straight through the stop' stays up 8 seconds while ten later candles print."
+   },
+   "phone": {
+    "score": 1,
+    "why": "Captions are large and clear of the app buttons. On the chart, 'December open' prints over candles and against the price scale in SPCX, AMD, GM, NVDA and TSLA, 10-day labels float away from their lines in BTC and ETH, and the pushed-down Stop tag sits on the December open line in GM and ANT."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Openings differ, but the middle is one template: six of 13 say 'The first candle went straight through the stop. No trade.' and seven say 'Then it went to the target anyway.' ETH, DVN and BTC also close on the same two sentences."
+   },
+   "honest": {
+    "score": 1,
+    "why": "No trade is labelled plainly, misses are not dressed up as wins, and the hypothetical notice is always on screen. But in six of the eight videos that say how wide the stop had to be, a stop at the stated multiple is still hit before the target, and 'one normal day' does not hold for GOOGL or ACGL on most of the last ten days."
+   }
+  }
+ },
+ {
+  "digest": "444172fa365f4498",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "The opening line is on screen from the first frame and states a specific result, such as 'Zcash hit the stop and the target in the same candle.' The candles now draw in behind it, and the scoreboard opens on '19 trade ideas. Zero finished trades.' ACGL's opening is the vague one."
+   },
+   "story": {
+    "score": 2,
+    "why": "All 13 plan videos run context, setup, wrong if, outcome on one chart with one move in. The new 'how far it went first' step fills the gap between the stop and the target without breaking the order."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Prices stay on the chart and lines like 'If it takes out the stop, forget the long' sound natural. Others do not: 'It went the right way without coming back to fill first.', 'This is how far it went first.', 'It was already above the trigger, so it needed a new daily close there,'. No line says why the level mattered."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Cleaner, and most words land with their candle. But in GM the December open label sits on the stop's price from the setup to the end, away from its own line, and in BTC 'It kept falling first' is still up while price has rallied almost to the target. The demand or supply box is never mentioned."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read, the opening now moves, and the long wait between stop and target is broken by a marked low. The longest hold on one outcome line is about 6 to 7 seconds, with candles printing for part of it."
+   },
+   "phone": {
+    "score": 1,
+    "why": "Captions are large, break cleanly and clear the app buttons. On the chart a line still runs through a label: the 10-day high through 'December open' in BTC and ETH, and the 10-day low through 'Demand' in NVDA and TSLA. After the zoom 'December open' prints over candles or averages in most videos."
+   },
+   "variety": {
+    "score": 1,
+    "why": "There are more wordings, but they rotate together. ETH and BAC share five whole captions plus the same opening line, DVN and NVDA share five, and ANT, TSLA, DVN and NVDA all use the same trigger and stop lines."
+   },
+   "honest": {
+    "score": 2,
+    "why": "The stop-room and 'most days' lines now check out against the candles in every video that uses them, the TSLA target touch is admitted, and NO TRADE or NOT SCORED is plain with the hypothetical notice always on screen. ACGL's 'The stop did its job' is the one flattering line, because no trade was ever on."
+   }
+  }
+ },
+ {
+  "digest": "38976b2efb9fe55d",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'AMD ran to the target before it gave an entry', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. The weak spot is the end of ACGL, where the last two lines do not follow from each other."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Prices stay on the chart and most lines sound spoken, but AMD calls a box 'the last place buyers took over' when buyers last turned it from a lower low on Nov 25, and ACGL says 'It never got the close' over a chart that closed above the trigger on Dec 24. Lines like 'Holding through that took a stop more than five times as wide' are still stiff."
+   },
+   "chart": {
+    "score": 1,
+    "why": "The words arrive with the right candle, and boxes appear only when mentioned. But in the setup scene close level tags are pushed off their lines: in AMD the December open line ends at the Trigger tag and the Trigger line at the Entry tag, and BTC and GM do the same."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read, and the long recoveries now have their own line. The longest hold is 6.3 seconds, in ETH."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large, nothing is clipped, and level names no longer sit over candles. The NVDA and TSLA tags crowd the bottom corner but each one can still be read."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No two videos share more than three captions now, but 'then buy the pullback to the entry.' is in seven of them. The layout, scene order and chart moves are the same every time, so five in a row still feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and unfilled plans say 'No fill, no trade'. Nothing suggests real money or a real analyst."
+   }
+  }
+ },
+ {
+  "digest": "5b54d28268fccadd",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'General Motors broke this plan on day one, then hit the target', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. ACGL makes the point that the plan was already off in four of its last five lines."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines now sound spoken and prices stay on the chart, for example 'Now it's back above where the stop was.' One line is wrong: ANT ends on 'It's one trade' beside a NO TRADE tag."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Demand boxes now sit where the captions say, but BTC and ETH label a Dec 1 high as the 10-day high on Dec 13, when it is 12 candles back. ETH also shows 'It kept falling' while price rallies for about a second, and SPCX carries an unnamed dashed line from the setup on."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read and candles keep arriving. The longest hold is 6.3 seconds, in ETH."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large, nothing is clipped, and the setup tags are now thinned out enough to read. NVDA still stacks three tags in the bottom corner, each one readable."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No caption is in more than five videos and no two videos share more than three. The layout, scene order and chart moves are still identical, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
+   }
+  }
+ },
+ {
+  "digest": "cc6b32ece6f53ecb",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'Zcash hit the stop and the target in the same candle', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. ACGL still makes the point that the plan was off in four of its last five lines."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines sound spoken and prices stay on the chart, for example 'You'd have needed a stop more than five times as wide.' ANT now ends correctly on 'It's one idea.'"
+   },
+   "chart": {
+    "score": 1,
+    "why": "The trigger line now vanishes once the entry line arrives, so 'No close above it yet' and 'There's the close' point at nothing in seven videos. In ANT the Dec 14 close of 123.21 sits above the only nearby line, Entry 122.82, while the caption says there is no close above it."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read and no picture stays still for more than about four seconds. The longest single caption is 7.0 seconds, in ETH, with new candles drawing during it."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large, nothing is clipped, and the wrong-if scene is easier to read with one line fewer. The 10-day high and December open tags touch in BTC and ETH, but both can be read."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No caption is in more than four videos and no two videos share more than three. The layout, scene order and chart moves are still identical, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
+   }
+  }
+ },
+ {
+  "digest": "2c4b97145c0d406f",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'Zcash hit the stop and the target in the same candle', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. ACGL is tighter without the repeated closing line."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines sound spoken and prices stay on the chart, for example 'It came back. The plan doesn't get a second chance.' Every caption agrees with the candles."
+   },
+   "chart": {
+    "score": 1,
+    "why": "The trigger is now on the chart for every line about the close, so ANT's 'No close above it yet' reads correctly. But the entry line is hidden during 'Now let it come back' in four videos, and in ZEC price touches the trigger line there and seems to have come back without a fill."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read and no picture stays still for more than about four seconds. The longest single caption is 7.0 seconds, in ETH, with new candles drawing during it."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large, nothing is clipped, and BTC and ETH no longer stack the 10-day high on the December open. Tags overlap only while they fade, for well under a second."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No caption is in more than four videos and no two videos share more than three. The layout, scene order and chart moves are still identical, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
+   }
+  }
+ },
+ {
+  "digest": "b61eb627323888fb",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'Tesla went the right way without a fill', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. In ZEC the close, the bounce to the entry and the fill now follow each other on the chart."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines sound spoken and prices stay on the chart, for example 'There's the close. Now let it come back.' Every caption agrees with the candles."
+   },
+   "chart": {
+    "score": 1,
+    "why": "The words arrive with the deciding candle and the entry now shows while price comes back to it. But the December open stays drawn to the end in 12 of 13 plan videos after its only mention in the context, and NVDA's demand box can barely be seen while the caption is about it."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read and no picture stays still for more than about four seconds. The longest single caption is 7.0 seconds, in ETH, with new candles drawing during it."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large and nothing is clipped. When the trigger gives way to the entry, the two tags overlap only while they fade, for under half a second."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No caption is in more than four videos and no two videos share more than three. The layout, scene order and chart moves are still identical, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
+   }
+  }
  }
 ]

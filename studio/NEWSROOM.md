@@ -1,6 +1,6 @@
 # Trade idea stories
 
-public/reels.js turns public/ideas.json into 1080x1920 stories of about 17 seconds. The feed page and the exporter share the same drawing code. Stories use the frozen plan, the reviewed daily closes and the engine status. They never set a status, change a level or fill a missing bar. Ideas on hold appear only as a count on the scoreboard. A candle appears whole because daily data does not show the path inside the day. The sound is synthesized and there is no narration, so no paid voice is used.
+public/reels.js turns public/ideas.json into 1080x1920 stories of about 40 seconds, silent unless a voice was recorded. The feed page and the exporter share the same drawing code. Stories use the frozen plan, the reviewed daily closes and the engine status. They never set a status, change a level or fill a missing bar. Ideas on hold appear only as a count on the scoreboard. A candle appears whole because daily data does not show the path inside the day. There is no music, no sound effects and no narration, so no paid voice is used.
 
     node studio/reels.mjs ~/Desktop/brm-stories
     node studio/reels.mjs ~/Desktop/brm-stories scoreboard nvda-plan

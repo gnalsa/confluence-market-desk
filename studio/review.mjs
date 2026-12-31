@@ -12,13 +12,13 @@ export const digest=r=>createHash('sha256').update(JSON.stringify(r)).digest('he
 const STEP={'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5},RANK=['15m','1H','4H','1D','1W'],FIELD={open:1,high:2,low:3,close:4,volume:5}
 // Eight questions, 0 to 2 each. Any zero fails. So does a total under 13.
 export const CARD={
- voice:'Read it aloud. Would a trader with years at the screen say it this way to another trader?',
+ voice:'Read it aloud. Would a trader with years at the screen say it this way, with levels named and prices left on the chart?',
  topdown:'Does the higher timeframe come first, and does it change how the lower one is read?',
  thesis:'Is there one idea, stated early, that every beat serves?',
  tape:'Does it read what candles did at a level, not list prices or indicators?',
  timing:'Does the clock matter: a session open, a candle close, a weekly level?',
  risk:'Is it clear what proves the read wrong, and what would make standing aside right?',
- picture:'Does the chart point at each thing as it is said, and stay readable on a phone?',
+ picture:'Is the chart clean, does it point at each thing as it is said, and does it stay put long enough to follow on a phone?',
  specific:'Swap in another ticker. Does the script fall apart? It should.'
 }
 export const STALE=/\b(let'?s dive|dive in|buckle up|in conclusion|in summary|it'?s important to note|it'?s worth noting|as we can see|as you can see|key takeaway|game.?changer|navigate|landscape|delve|crucial|robust|leverage the|stay tuned|smash that|not just .{1,30} but|remember,|in today'?s video|welcome back|without further ado|only time will tell|exciting|to the moon)\b/i
@@ -55,7 +55,7 @@ export function check(r,now=Date.now()){
    no(text.includes(plain(c.says)),'Claim is not in the script: '+c.says)
    const p=c.price&&value(c.price),b=c.at&&bar(c.tf,c.at),rows=c.tf&&r.bars[c.tf].filter(b=>(!c.from||b[0]>=Date.parse(c.from))&&(!c.to||b[0]<=Date.parse(c.to)))
    if(c.at&&!b){bad.push('No candle for claim: '+c.says);continue}
-   const ok={span:()=>Math.floor((Date.parse(c.to)-Date.parse(c.from))/36e5)===c.hours,openBelow:()=>b[1]<p,openAbove:()=>b[1]>p,rising:()=>pick(c).every((x,i,a)=>!i||x>a[i-1]),near:()=>Math.max(...pick(c))-Math.min(...pick(c))<=c.within,closeAbove:()=>b[4]>p,closeBelow:()=>b[4]<p,highAbove:()=>b[2]>p,highBelow:()=>b[2]<p,lowBelow:()=>b[3]<p,
+   const ok={apart:()=>{const x=value(c.a)-value(c.b);return x>=c.min&&x<=c.max},span:()=>Math.floor((Date.parse(c.to)-Date.parse(c.from))/36e5)===c.hours,openBelow:()=>b[1]<p,openAbove:()=>b[1]>p,rising:()=>pick(c).every((x,i,a)=>!i||x>a[i-1]),near:()=>Math.max(...pick(c))-Math.min(...pick(c))<=c.within,closeAbove:()=>b[4]>p,closeBelow:()=>b[4]<p,highAbove:()=>b[2]>p,highBelow:()=>b[2]<p,lowBelow:()=>b[3]<p,
     closesAbove:()=>rows.filter(b=>b[4]>p).length===c.count,closesBelow:()=>rows.filter(b=>b[4]<p).length===c.count,topVolume:()=>rows.every(x=>x===b||x[5]<b[5])}[c.test]
    no(ok?.(),'Claim fails on the candles: '+c.says)
   }
@@ -73,6 +73,9 @@ export function check(r,now=Date.now()){
   const sent=text.match(/[^.?!]+[.?!]/g).map(s=>s.trim()),n=sent.map(s=>s.split(/\s+/).length),mean=n.reduce((a,b)=>a+b)/n.length,sd=Math.sqrt(n.reduce((a,b)=>a+(b-mean)**2,0)/n.length)
   no(sd>=3,'Sentences are all the same length');no(Math.max(...n)<=26,'A sentence is too long to say')
   const open=sent.map(s=>s.split(' ').slice(0,2).join(' ').toLowerCase());no(open.every((o,i)=>!i||o!==open[i-1]),'Two sentences in a row open the same way')
+  // Prices belong on the chart. Two spoken ones is the most a listener can hold.
+  no((all.match(/\d[\d,]*\d{3}/g)||[]).length<=2,'More than two prices are read out. Point at the level by name and leave the price on the chart')
+  no(r.beats.length<=5,'More than five scenes. Stay on one chart longer')
   const words=text.split(/\s+/).length;no(words>=90&&words<=260,'Script is '+words+' words. Keep it between 90 and 260')
   for(const s of lines)no(s.split(/\s+/).length<=14,'Caption is too long: '+s)
   // A recording belongs to these exact words.

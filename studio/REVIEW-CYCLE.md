@@ -10,7 +10,7 @@ The style is a seasoned trader's. The site does not say or imply that a chartere
 
 ## The four gates
 1. **Evidence.** `node studio/tape.mjs BTC evidence.json` collects closed 15 minute, 1 hour, 4 hour, daily and weekly candles from one venue, then lists swings, prior day and week levels, and every raid or close through them. Gaps are reported, never filled.
-2. **Checks.** Write studio/reads/ID.json, then `node studio/review.mjs check ID`. Every price must trace to a candle. Every claim about what price did is tested. It also rejects unfinished candles, a trigger shown before its higher timeframe, a missing invalidation level, no key time, stock phrases, promises, claimed credentials and flat sentence rhythm.
+2. **Checks.** Write studio/reads/ID.json, then `node studio/review.mjs check ID`. Every price must trace to a candle. Every claim about what price did is tested. It also rejects unfinished candles, a trigger shown before its higher timeframe, a missing invalidation level, no key time, stock phrases, promises, claimed credentials, flat sentence rhythm, more than two prices read aloud and more than five scenes.
 3. **Editorial review.** Somebody who did not write it watches the draft and scores eight questions from 0 to 2, with reasons. It needs 13 of 16 and no zero. The questions are in studio/review.mjs. Record it with `node studio/review.mjs score ID scores.json`. State whether the reviewer is a person or an AI.
 4. **Owner approval.** The owner watches the draft. Only after they say yes, run `node studio/review.mjs approve ID DIGEST`. Never record an approval the owner did not give.
 
@@ -30,7 +30,9 @@ Keep the raw take private. Compare a fresh transcription with the script, then s
 
 These stay automatic. No one approves each video.
 
-1. **Every day, on every video.** node check.mjs runs `node studio/stories.mjs check`. It redraws each video and fails on text that is too small, off the safe area, colliding or gone too soon to read, on more than five seconds with nothing new, on stock phrases and promises, and on more than two videos with the same opening or closing line. It also draws all eight possible outcomes, including the ones not in today's feed.
+Each one tells a single idea in the same order: context, setup, what proves it wrong, what happened. Captions are full sentences without prices, and always sit in the same place.
+
+1. **Every day, on every video.** node check.mjs runs `node studio/stories.mjs check`. It redraws each video and fails on text that is too small, off the safe area, colliding or gone too soon to read, on a price inside a caption, on any statement the candles do not support, on more than five seconds with nothing new, on stock phrases and promises, and on more than two videos with the same opening or closing line. It also draws all eight possible outcomes, including the ones not in today's feed.
 2. **After any change to public/reels.js.** The review is tied to that file. Run `node studio/stories.mjs sheet DIR` for review copies. Somebody who did not make the change scores the eight questions in studio/stories.mjs from 0 to 2 and checks the statements against the candles. It needs 13 of 16 and no zero. Record it with `node studio/stories.mjs score SCORES.json`. Until it passes, node check.mjs fails.
 3. **Once a week, or after new outcomes appear.** Repeat step 2 on the current feed even when nothing changed, because new data can make old wording repetitive or wrong. Turn each fault into a check where that is possible.
 
@@ -38,13 +40,18 @@ Failed reviews stay in studio/stories.review.json.
 
 # The chart
 
-Reads and trade idea videos share one chart, `chart()` in public/reels.js. It follows a desktop charting layout and is never a bare candle chart:
+Reads and trade idea videos share one chart, `chart()` in public/reels.js. It follows a desktop charting layout and stays clean. If something is on the chart, the video should be talking about it.
 
-- **Studies.** EMA 8 and 34, SMA 50 and 200, Bollinger Bands (20,2), volume and the TD Sequential setup count from 1 to 9. The 13 countdown is not drawn.
-- **Drawings.** The nearest supply box and demand box that no candle has closed through, and at most one trendline. They come from confirmed swings by a fixed rule in `drawings()`. On a trade idea they use only candles from before the plan was published. On a read they use only candles already on screen when the scene opens.
-- **Prior day high and low, and the New York session range,** on 1 hour and 15 minute charts only. The session range is 15 minute only.
-- Candles fill most of the chart. A study that is off the price scale stays off it, and its name is dimmed.
+- **Studies.** Bollinger Bands (20,2), EMA 34 and SMA 200. Nothing else.
+- **Levels.** The ones the script names, the month's open, and the plan's trigger, entry, stop and target. Prices are read off the chart. They are not read out.
+- **Supply and demand.** From a fixed rule in `drawings()`: the nearest swing that no candle has closed through. A trade idea draws the box only when price is back at it, and the caption says so. It uses only candles from before the plan was published. A read shows boxes only where its script sets `boxes`.
+- **Volume** appears only in a scene that talks about it.
+- **Movement.** A trade idea keeps one chart in one place and moves in once, when the setup starts.
 
-A study that lacks enough real candles is left out. It is never started early or filled. `node studio/depth.mjs` refreshes the year of daily candles in public/depth.json, and leaves out a symbol whose closes do not match the published feed. Run it with each new edition. If the file no longer overlaps the edition, the long averages disappear and the videos still work. A read carries its own earlier closes in `warm`, and every missing one is named in `warmGaps`.
+A study that lacks enough real candles is left out. It is never started early or filled. `node studio/depth.mjs` refreshes the year of daily candles in public/depth.json, and leaves out a symbol whose closes do not match the published feed. Run it with each new edition. If the file no longer overlaps the edition, the 200-day average disappears and the videos still work. A read carries its own earlier closes in `warm`, and every missing one is named in `warmGaps`.
 
 Colors, line weights and shading live in the `CHART` constant.
+
+# Sound
+
+A recorded voice or nothing. There is no music and there are no sound effects.

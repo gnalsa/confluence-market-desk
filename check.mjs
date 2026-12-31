@@ -73,7 +73,9 @@ execFileSync('node',['--check','public/social.js'])
   const broken=(f,re)=>assert(check(edit(f)).some(x=>re.test(x)),String(re))
   const first=c=>c.beats[0].say
   broken(c=>{first(c)[0]='It is sitting at 12,345 now.'},/Untraced number/)
-  broken(c=>{c.facts[0][1]=[c.facts[0][1][0],c.facts[0][1][1],'volume']},/does not match its candle/)
+  broken(c=>{c.facts.push(['12,345',Object.values(c.levels)[0].ref])},/does not match its candle/)
+  broken(c=>{first(c)[0]='From 50,000 to 51,000 to 52,000.'},/More than two prices/)
+  broken(c=>{c.beats.push(c.beats[0],c.beats[0],c.beats[0])},/More than five scenes/)
   broken(c=>{const x=c.claims.find(x=>x.test==='closeBelow');x.test='closeAbove'},/Claim fails/)
   broken(c=>{first(c)[0]='Let’s dive in.'},/Stock phrase/)
   broken(c=>{first(c)[0]='As a CMT, I like it.'},/credential/)
@@ -105,7 +107,7 @@ execFileSync('node',['--check','public/social.js'])
   const stories=kit.build(f,reads,depth)
   assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
   for(const a of stories){
-   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:30)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
+   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:51)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
    for(let t=0;t<=a.seconds;t+=.4)kit.draw(ink(),a,t)
   }
   return stories
@@ -127,7 +129,7 @@ execFileSync('node',['--check','public/social.js'])
  const fresh=review({...d,followUp:undefined,sources:{...d.sources,followUp:undefined}})
  assert(fresh.length===d.cards.length&&fresh.every(a=>a.type==='plan'&&a.n===0))
  // Every engine outcome has a story, including those absent from today's feed.
- const plan={...d.cards[0],symbol:'TEST',group:'Stocks',side:1,entry:10,trigger:11,target:14,stop:8,close:10.5,bars:[[d.asOf,10,11,9,10.5,1]]}
+ const plan={...d.cards[0],symbol:'TEST',group:'Stocks',side:1,entry:10,trigger:11,target:14,stop:8,floor:9,ceil:11,close:10.5,bars:[[d.asOf,10,11,9,10.5,1]]}
  const next=i=>new Date(Date.parse(d.published)+i*86400000).toISOString().slice(0,10)
  for(const [outcome,rows] of Object.entries({Waiting:[[10,10.8,9,10.5]],Confirmed:[[10.5,13,10.4,12]],Open:[[10.5,13,10.4,12],[12,12,9,11]],Target:[[10.5,13,10.4,12],[12,12,9,11],[11,15,9,14]],Stopped:[[10.5,13,10.4,12],[12,12,9,11],[11,12,7,8]],Missed:[[10.5,13,10.4,12],[13,15,11,14]],Ambiguous:[[10.5,13,10.4,12],[12,12,7,8]],Invalidated:[[9,10,7,9]]})){
   const bars=rows.map((r,i)=>[next(i+1),...r,1]),state=replay(plan,bars)
@@ -140,27 +142,24 @@ execFileSync('node',['--check','public/social.js'])
  // The studies are arithmetic on closes, and nothing drawn before a plan uses a later candle.
  {
   const rows=Array.from({length:260},(_,i)=>{const c=100+20*Math.sin(i/9)+i*.1;return ['d'+i,c-1,c+2,c-3,c,1]}),s=kit.studies(rows),c=rows.map(r=>r[4]),mean=(n,i)=>c.slice(i-n+1,i+1).reduce((p,q)=>p+q)/n,near=(p,q)=>assert(Math.abs(p-q)<1e-6)
-  near(s.sma50[120],mean(50,120));near(s.sma200[199],mean(200,199));assert(s.sma200[198]===null&&s.ema34[32]===null)
-  near(s.ema8[90],s.ema8[89]+(c[90]-s.ema8[89])*2/9);near((s.up[70]+s.low[70])/2,mean(20,70));near(s.up[70]-mean(20,70),2*Math.sqrt(c.slice(51,71).reduce((p,v)=>p+(v-mean(20,70))**2,0)/20))
-  const td=v=>kit.studies(v.map(x=>['',x,x,x,x])).td,down=[10,11,12,13,14,15,...Array.from({length:14},(_,i)=>9-i)]
-  assert.deepEqual(td(down).slice(6),[-1,-2,-3,-4,-5,-6,-7,-8,-9,0,0,0,0,0])
+  near(s.sma200[199],mean(200,199));assert(s.sma200[198]===null&&s.ema34[32]===null)
+  near(s.ema34[90],s.ema34[89]+(c[90]-s.ema34[89])*2/35);near((s.up[70]+s.low[70])/2,mean(20,70));near(s.up[70]-mean(20,70),2*Math.sqrt(c.slice(51,71).reduce((p,v)=>p+(v-mean(20,70))**2,0)/20))
   for(const n of [40,90,160]){const other=[...rows.slice(0,n+1),...rows.slice(n+1).map(r=>[r[0],500,900,1,500,1])],strip=x=>JSON.stringify(x);assert.equal(strip(kit.drawings(rows,n)),strip(kit.drawings(other,n)));assert.deepEqual(kit.studies(rows.slice(0,n)).ema34,kit.studies(rows).ema34.slice(0,n))}
-  for(const a of plans)if(a.n)assert(a.studies.ema8.length===a.rows.length&&['supply','demand'].every(z=>!a.drawings[z]||a.drawings[z].i+3<a.past.length))
+  for(const a of plans)if(a.n)assert(a.studies.ema34.length===a.rows.length&&['supply','demand'].every(z=>!a.drawings[z]||a.drawings[z].i+3<a.past.length))
   for(const [symbol,x] of Object.entries(depth.series)){const card=d.cards.find(c=>c.symbol===symbol);if(!card)continue;for(const b of card.bars){const r=x.rows.find(r=>r[0]===b[0]);assert(!r||Math.abs(b[4]/r[4]-1)<.003,symbol+' depth disagrees on '+b[0])}}
  }
  // The production review covers timing, layout, wording and variety. A change to the drawing code needs a new review.
  assert.deepEqual([...inspectFeed(stories),...stories.flatMap(inspect),...fresh.flatMap(inspect)],[])
  {
-  const a=plans.find(a=>a.calls.length>2),find=(f,re)=>{const c=structuredClone(a);f(c);assert(inspect(c).some(x=>re.test(x)),String(re))}
-  find(c=>{c.lesson='Short start. '+'This closing line runs on far past the space it was given. '.repeat(4)},/collides/)
-  find(c=>{c.times=c.times.map((x,i)=>c.t2+i*.05)},/too short to read/)
+  const a=plans.find(a=>a.calls.length>1),find=(f,re)=>{const c=structuredClone(a);f(c);assert(inspect(c).some(x=>re.test(x)),String(re)+' '+inspect(c))}
+  find(c=>{c.caps[0].s='This line runs on far past the space it was given. '.repeat(4)},/past two lines/)
+  find(c=>{c.caps=c.caps.map((x,i)=>({...x,t:i*.4}))},/too short to read/)
   find(c=>{c.seconds+=12},/Nothing new/)
-  find(c=>{c.calls[0].s='Dec 1: 1.00 trades. That was the target.'},/did not trade there/)
-  find(c=>{c.calls[0].s='Dec 1: 1.00 trades. That was the target.'},/Wrong date/)
-  find(c=>{c.calls[0].s='Now it trades 1.00.'},/Says now/)
-  find(c=>{c.lesson='It fell first. The target came 5 days later.'},/Later than what/)
-  find(c=>{c.lesson='It fell first. The target came 99 days after the stop.'},/Wrong count/)
-  find(c=>{c.calls[0].s='Let’s dive in.'.replace('’',"'")},/Stock phrase/)
+  find(c=>{c.caps[0].s='The stop is 123.88.'},/Number in a caption/)
+  find(c=>{c.calls[0].does='target';c.calls[0].i=0;c.card.target=c.card.side*1e9},/candles say otherwise/)
+  find(c=>{c.caps[1].s='Let’s dive in.'.replace('’',"'")},/Stock phrase/)
+  // No music and no effects: without a recording, a video is silent.
+  assert(stories.every(a=>kit.sound(a,8000).every(v=>v===0)))
   assert(inspectFeed([a,a,a]).length>=2)
  }
  assert(passed().passed,'public/reels.js changed. Run the production review in studio/REVIEW-CYCLE.md')
