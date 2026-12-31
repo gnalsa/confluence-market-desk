@@ -53,6 +53,50 @@ assert.equal(partial.map.size,1)
 assert(partial.path)
 console.log(health(d))
 execFileSync('node',['--check','public/social.js'])
+// Stories restate the engine. They cannot invent a status, a level or a number.
+{
+ execFileSync('node',['--check','public/reels.js']);execFileSync('node',['--check','studio/reels.mjs'])
+ const kit=Function(fs.readFileSync('public/reels.js','utf8')+'\nreturn reelKit()')()
+ // Drawing a missing value would put NaN or undefined on screen.
+ const ink=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>{
+  for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
+  return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
+ },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
+ const review=f=>{
+  const stories=kit.build(f)
+  assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
+  for(const a of stories){
+   assert(a.seconds>5&&a.seconds<30&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
+   for(let t=0;t<=a.seconds;t+=.4)kit.draw(ink(),a,t)
+  }
+  return stories
+ }
+ const stories=review(d),plans=stories.filter(a=>a.type==='plan')
+ assert.equal(plans.length,d.cards.length-(d.followUp?.filter(x=>x.status==='On hold').length??0))
+ for(const a of plans){
+  const card=d.cards.find(x=>x.symbol===a.card.symbol),state=d.followUp?.find(x=>x.symbol===a.card.symbol)
+  assert.equal(a.card,card);assert.equal(a.status,state?.status??'Waiting')
+  if(state?.resolved)assert.equal(a.bars[a.at][0],state.resolved)
+  if(state?.entered)assert.equal(a.bars[a.into][0],state.entered)
+  assert(a.bars.every(b=>b[0]>d.published))
+  if(a.n)assert.equal(a.close,d.sources.followUp.bars[card.symbol].find(b=>b[0]===a.through)[4])
+ }
+ const score=stories.find(a=>a.type==='score')
+ if(score)assert.equal(score.groups.reduce((n,g)=>n+g.names.length,0),d.cards.length)
+ // A new edition has no later candles yet.
+ const fresh=review({...d,followUp:undefined,sources:{...d.sources,followUp:undefined}})
+ assert(fresh.length===d.cards.length&&fresh.every(a=>a.type==='plan'&&a.n===0))
+ // Every engine outcome has a story, including those absent from today's feed.
+ const plan={...d.cards[0],symbol:'TEST',group:'Stocks',side:1,entry:10,trigger:11,target:14,stop:8,close:10.5,bars:[[d.asOf,10,11,9,10.5,1]]}
+ const next=i=>new Date(Date.parse(d.published)+i*86400000).toISOString().slice(0,10)
+ for(const [outcome,rows] of Object.entries({Waiting:[[10,10.8,9,10.5]],Confirmed:[[10.5,13,10.4,12]],Open:[[10.5,13,10.4,12],[12,12,9,11]],Target:[[10.5,13,10.4,12],[12,12,9,11],[11,15,9,14]],Stopped:[[10.5,13,10.4,12],[12,12,9,11],[11,12,7,8]],Missed:[[10.5,13,10.4,12],[13,15,11,14]],Ambiguous:[[10.5,13,10.4,12],[12,12,7,8]],Invalidated:[[9,10,7,9]]})){
+  const bars=rows.map((r,i)=>[next(i+1),...r,1]),state=replay(plan,bars)
+  assert.equal(state.status,outcome)
+  const followUp={edition:d.asOf,published:d.published,through:bars.at(-1)[0],bars:{TEST:bars}}
+  const [a]=review({...d,cards:[plan],followUp:[{symbol:'TEST',...state}],sources:{...d.sources,followUp}})
+  assert.equal(a.status,outcome)
+ }
+}
 const episodes=JSON.parse(fs.readFileSync('public/episodes.json'))
 assert(episodes.some(x=>x.wide&&x.seconds>=240)&&episodes.some(x=>!x.wide&&x.seconds<60))
 for(const e of episodes){
