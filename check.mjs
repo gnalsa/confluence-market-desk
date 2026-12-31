@@ -303,3 +303,22 @@ if(follow?.edition===d.asOf){
   assert(!app.innerHTML.includes('pendingClip'))
  }
 }
+
+// Internal gaps must be distinguished from short history without producing a setup.
+{
+ const src=fs.readFileSync('public/subnets.js','utf8')
+ const hourly=Function('get','day',src.split("if(typeof window")[0]+
+  src.slice(src.indexOf(' const cache=new Map()'),src.indexOf(' function fillCards()'))+'\nreturn hourStudy')
+ const end=Date.parse('2026-12-31'),step=3600000
+ const rows=Array.from({length:24},(_,i)=>({time:new Date(end-(24-i)*step).toISOString(),open_tao:2,high_tao:3,low_tao:1,close_tao:2}))
+ const render=prices=>hourly(async()=>({currency:'tao',_embedded:{prices}}),24*step)(64,end,true)
+ const gap=rows.filter((_,i)=>i!==7&&i!==8)
+ assert.equal(study(gap,step,end),null)
+ const message=await render(gap.slice().reverse())
+ assert.match(message,/2 missing hourly candles/)
+ assert.match(message,/2026-12-30 07:00 UTC/)
+ assert.match(message,/2026-12-30 08:00 UTC/)
+ assert(!message.includes('2R'))
+ await assert.rejects(render(rows.slice(-8)))
+ assert.equal(study(rows,step,end).bars.length,24)
+}

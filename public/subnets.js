@@ -40,11 +40,25 @@ if(typeof window!=='undefined')(()=>{
  const value=(n,d=2)=>asNum(n)==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:d})
  const px=n=>value(n,8),date=t=>new Date(t).toISOString().slice(0,10)
  const cache=new Map()
+ class SubnetHourlyGap extends Error {}
+ function checkSubnetHours(rows,end){
+  const hour=3600000
+  const times=[...new Set(rows.map(r=>Date.parse(r.time)).filter(t=>t>=end-80*hour&&t<end&&t%hour===0))].sort((a,b)=>a-b)
+  if(times.length<2)return
+  const seen=new Set(times),missing=[]
+  for(let t=times[0]+hour;t<times.at(-1);t+=hour)if(!seen.has(t))missing.push(t)
+  if(!missing.length)return
+  const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC'
+  const count=missing.length
+  const dates=missing.slice(0,2).map(stamp).join(', ')+(count>2?' and '+(count-2)+' more':'')
+  throw new SubnetHourlyGap('Hourly setup unavailable · '+count+' missing hourly candle'+(count===1?'':'s')+' · '+dates)
+ }
  async function historyFor(n,key,step,end){
  const id=[n,key,end].join('/')
  if(!cache.has(id)){
  const req=get('bittensor/subnets/'+n+'/prices?interval='+key+'&start='+new Date(end-(key==="1d"?200:80)*step).toISOString()+'&end='+new Date(end).toISOString()).then(d=>{
  const study=d.currency==='tao'&&subnetStudy(d._embedded.prices,step,end)
+ if(!study&&key==='1h'&&d.currency==='tao')checkSubnetHours(d._embedded.prices,end)
  if(!study)throw Error()
  return study
  }).catch(e=>{cache.delete(id);throw e})
@@ -54,7 +68,11 @@ if(typeof window!=='undefined')(()=>{
  }
  async function hourStudy(n,end,expanded){
  const mid=Math.floor(end/day)*day
- const [h,d]=await Promise.all([historyFor(n,'1h',3600000,end),historyFor(n,'1d',day,mid).catch(()=>null)])
+ const [h,d]=await Promise.all([historyFor(n,'1h',3600000,end).catch(e=>{
+  if(e instanceof SubnetHourlyGap)return e
+  throw e
+ }),historyFor(n,'1d',day,mid).catch(()=>null)])
+ if(h instanceof SubnetHourlyGap)return '<p class=dim>'+h.message+'</p>'
  return tokenView(h.bars,'1H','SN'+n,'TAO')+structureView(contextFor(h.bars,d?.bars||[],end),expanded,'TAO per alpha')
  }
  function fillCards(){
