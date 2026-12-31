@@ -81,6 +81,15 @@ try{
 }finally{globalThis.fetch=orig}
 console.log('Contract identity, ABI, holder snapshot and unknowns passed')
 
+// A provider outage leaves the dashboard on reviewed closes.
+try{
+ globalThis.fetch=async()=>{throw Error('offline')}
+ const quotes=await go('/api/quotes')
+ assert.equal(quotes.status,200)
+ assert.deepEqual(await quotes.json().then(q=>[q.execution,q.quotes,q.unavailable]),[false,{},['BTC','ETH','ZEC']])
+ assert.equal((await go('/board.js')).status,200)
+}finally{globalThis.fetch=orig}
+
 // Agent summaries must keep frozen prices distinct from dated, hypothetical updates.
 {
  const feed=JSON.parse(fs.readFileSync('public/ideas.json'))

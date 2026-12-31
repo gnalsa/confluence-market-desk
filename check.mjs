@@ -322,3 +322,51 @@ if(follow?.edition===d.asOf){
  await assert.rejects(render(rows.slice(-8)))
  assert.equal(study(rows,step,end).bars.length,24)
 }
+
+// The dashboard describes price direction. It must not turn direction into results.
+{
+ execFileSync('node',['--check','public/board.js'])
+ const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board}')
+ const {trackIdeas,scoreIdeas,board}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
+ const plan=(symbol,group,side,more={})=>({symbol,name:symbol,group,side,close:100,entry:100,stop:100-10*side,target:100+20*side,...more})
+ const fixture={asOf:'2026-12-11',published:'2026-12-13',
+  cards:[plan('UP','Stocks',1),plan('DOWN','Stocks',1),plan('SHORT','Stocks',-1),plan('COIN','Crypto',1),plan('HELD','Indices',1)],
+  followUp:[{symbol:'UP',status:'Open',entered:'2026-12-14'},{symbol:'DOWN',status:'Invalidated',resolved:'2026-12-14'},{symbol:'SHORT',status:'Waiting'},{symbol:'COIN',status:'Waiting'},{symbol:'HELD',status:'On hold'}],
+  sources:{followUp:{through:'2026-12-14',cryptoThrough:'2026-12-14',bars:{
+   UP:[['2026-12-14',100,106,99,105]],DOWN:[['2026-12-14',100,101,88,90]],SHORT:[['2026-12-14',100,111,99,110]],
+   COIN:[['2026-12-12',100,130,99,120],['2026-12-13',120,201,119,200],['2026-12-14',200,201,150,190]]}}}}
+ const rows=trackIdeas(fixture),by=Object.fromEntries(rows.map(r=>[r.symbol,r])),near=(a,b)=>assert(Math.abs(a-b)<1e-9,a+' '+b)
+ near(by.UP.move,5);near(by.UP.r,.5);near(by.DOWN.move,-10);near(by.SHORT.move,-10)
+ near(by.COIN.move,-5) // from the publication day's close, not the edition close
+ assert.equal(by.HELD.move,null)
+ assert.equal(by.DOWN.r,null,'An idea that never entered has no R')
+ const score=scoreIdeas(rows)
+ assert.deepEqual([score.winning.length,score.losing.length,score.held.length],[1,3,1])
+ const late={COIN:{close:220,closed:'2026-12-15T05:00:00.000Z',interval:'1H',source:'Test'},UP:{close:1,closed:'2026-12-15T05:00:00.000Z',interval:'1H',source:'Test'}}
+ const live=trackIdeas(fixture,late)
+ near(live[3].move,10);near(live[0].move,5) // only crypto takes an hourly candle
+ assert.deepEqual(live.map(r=>r.status),rows.map(r=>r.status),'A live candle cannot change a plan result')
+ near(trackIdeas(fixture,{COIN:{...late.COIN,closed:'2026-12-14T20:00:00.000Z'}})[3].move,-5)
+ for(const [data,quotes] of [[fixture,late],[d,{}],[{...fixture,followUp:undefined},{}]]){
+  const html=board(data,quotes)
+  assert(!/NaN|undefined|Infinity/.test(html))
+ }
+ const real=scoreIdeas(trackIdeas(d))
+ for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
+}
+// Current candles must be closed, recent and valid, or reported as unavailable.
+{
+ const {closedCandle,latestQuotes,cachedQuotes}=await import('./quotes.mjs')
+ const hour=3600000,now=Date.parse('2026-12-31T20:10Z'),open=Date.parse('2026-12-31T19:00Z'),same=r=>r
+ assert.deepEqual(closedCandle([[open+hour,9,7,8],[open,6,4,5],[open-hour,3,1,2]],same,now),{close:5,closed:'2026-12-31T20:00:00.000Z'})
+ assert.equal(closedCandle([[open-5*hour,6,4,5]],same,now),null)
+ assert.equal(closedCandle([[open,4,6,5]],same,now),null)
+ let calls=0
+ const load=async url=>{calls++;if(url.includes('ZEC'))throw Error('offline');return {ok:true,json:async()=>url.includes('bitfinex')?[[open,10,12,13,9,1]]:[[open,'10','13','9','12','1']]}}
+ const out=await latestQuotes(load,now)
+ assert.equal(out.quotes.BTC.close,12);assert.equal(out.quotes.ETH.close,12)
+ assert.deepEqual(out.unavailable,['ZEC'])
+ calls=0
+ await cachedQuotes(now,load);await cachedQuotes(now+30000,load)
+ assert.equal(calls,3,'Visitors share one upstream read')
+}
