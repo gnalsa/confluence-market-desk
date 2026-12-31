@@ -5,7 +5,8 @@ client=['local-client/'+n for n in ['README.md','package.json','catalog.mjs','ap
 paths+=client+['agents.mjs','public/structure.js','public/agents.html']
 with ZipFile('public/brm-mac.zip','w',compression=ZIP_DEFLATED) as z:
  for name in client:z.write(name)
-with ZipFile('public/source.zip','w',compression=ZIP_DEFLATED) as z:
+Path('public/source.zip').unlink(missing_ok=True)
+with ZipFile('source.zip','w',compression=ZIP_DEFLATED) as z:
  for name in paths+sorted(map(str,Path('research/editions').glob('????-??-??.json'))):
   assert Path(name).resolve().is_relative_to(Path.cwd())
   z.write(name)

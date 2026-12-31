@@ -7,3 +7,4 @@ __pycache__/
 
 .studio-runs/
 .venv/
+/source.zip
