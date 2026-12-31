@@ -100,7 +100,7 @@ execFileSync('node',['--check','public/social.js'])
   for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
   return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
  },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
- const {readAll}=await import('./studio/review.mjs')
+ const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed}=await import('./studio/stories.mjs')
  const review=(f,reads=[])=>{
   const stories=kit.build(f,reads)
   assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
@@ -135,7 +135,20 @@ execFileSync('node',['--check','public/social.js'])
   const followUp={edition:d.asOf,published:d.published,through:bars.at(-1)[0],bars:{TEST:bars}}
   const [a]=review({...d,cards:[plan],followUp:[{symbol:'TEST',...state}],sources:{...d.sources,followUp}})
   assert.equal(a.status,outcome)
+  assert.deepEqual(inspect(a),[],outcome)
  }
+ // The production review covers timing, layout, wording and variety. A change to the drawing code needs a new review.
+ assert.deepEqual([...inspectFeed(stories),...stories.flatMap(inspect),...fresh.flatMap(inspect)],[])
+ {
+  const a=plans.find(a=>a.calls.length>2),find=(f,re)=>{const c=structuredClone(a);f(c);assert(inspect(c).some(x=>re.test(x)),String(re))}
+  find(c=>{c.lesson='Short start. '+'This closing line runs on far past the space it was given. '.repeat(4)},/collides/)
+  find(c=>{c.times=c.times.map((x,i)=>c.t2+i*.05)},/too short to read/)
+  find(c=>{c.seconds+=12},/Nothing new/)
+  const gap=structuredClone(a);gap.calls[0].s='Now it trades 1.00. That was the target.';assert(inspect(gap).some(x=>/did not trade there/.test(x)))
+  find(c=>{c.calls[0].s='Let’s dive in.'.replace('’',"'")},/Stock phrase/)
+  assert(inspectFeed([a,a,a]).length>=2)
+ }
+ assert(passed().passed,'public/reels.js changed. Run the production review in studio/REVIEW-CYCLE.md')
 }
 const episodes=JSON.parse(fs.readFileSync('public/episodes.json'))
 assert(episodes.some(x=>x.wide&&x.seconds>=240)&&episodes.some(x=>!x.wide&&x.seconds<60))

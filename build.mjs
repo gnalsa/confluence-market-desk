@@ -12,6 +12,7 @@ for(let name of ['contracts.json','contracts.js','agents.html','brm-mac.zip','st
  const type={html:'text/html; charset=utf-8',css:'text/css',js:'application/javascript',zip:'application/zip',json:'application/json'}[name.split('.').pop()]
  files[name]=[type,fs.readFileSync('public/'+name,name.endsWith('.zip')?'base64':'utf8')]
 }
+for(const {voice} of JSON.parse(read('public/reads.json')))if(voice)files[voice.file]=['audio/mp4',fs.readFileSync('public/'+voice.file,'base64')]
 files['index.css']=['text/css',read('public/index.html').split('<style>')[1].split('</style>')[0]+read('public/market.css')]
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true})
 if(fs.existsSync('.openai/hosting.json'))fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')

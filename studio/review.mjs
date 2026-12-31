@@ -21,9 +21,9 @@ export const CARD={
  picture:'Does the chart point at each thing as it is said, and stay readable on a phone?',
  specific:'Swap in another ticker. Does the script fall apart? It should.'
 }
-const STALE=/\b(let'?s dive|dive in|buckle up|in conclusion|in summary|it'?s important to note|it'?s worth noting|as we can see|as you can see|key takeaway|game.?changer|navigate|landscape|delve|crucial|robust|leverage the|stay tuned|smash that|not just .{1,30} but|remember,|in today'?s video|welcome back|without further ado|only time will tell|exciting|to the moon)\b/i
-const PROMISE=/\b(guarantee[ds]?|can'?t lose|risk.?free|easy money|free money|will (?:definitely|certainly|surely)|sure thing|100%|buy now|sell now)\b/i
-const PERSONA=/\b(CMT|CFA|certified|chartered|licensed|as an expert|years of experience|my (?:clients|fund|desk|account|position|students)|I(?:'m| am) (?:long|short)|I (?:bought|sold|trade[sd]?))\b/i
+export const STALE=/\b(let'?s dive|dive in|buckle up|in conclusion|in summary|it'?s important to note|it'?s worth noting|as we can see|as you can see|key takeaway|game.?changer|navigate|landscape|delve|crucial|robust|leverage the|stay tuned|smash that|not just .{1,30} but|remember,|in today'?s video|welcome back|without further ado|only time will tell|exciting|to the moon)\b/i
+export const PROMISE=/\b(guarantee[ds]?|can'?t lose|risk.?free|easy money|free money|will (?:definitely|certainly|surely)|sure thing|100%|buy now|sell now)\b/i
+export const PERSONA=/\b(CMT|CFA|certified|chartered|licensed|as an expert|years of experience|my (?:clients|fund|desk|account|position|students)|I(?:'m| am) (?:long|short)|I (?:bought|sold|trade[sd]?))\b/i
 export function check(r,now=Date.now()){
  const bad=[],no=(ok,msg)=>{if(!ok)bad.push(msg)},plain=s=>s.replaceAll('’',"'")
  const bar=(tf,t)=>r.bars[tf]?.find(b=>b[0]===Date.parse(t))
@@ -68,6 +68,12 @@ export function check(r,now=Date.now()){
   const open=sent.map(s=>s.split(' ').slice(0,2).join(' ').toLowerCase());no(open.every((o,i)=>!i||o!==open[i-1]),'Two sentences in a row open the same way')
   const words=text.split(/\s+/).length;no(words>=90&&words<=260,'Script is '+words+' words. Keep it between 90 and 260')
   for(const s of lines)no(s.split(/\s+/).length<=14,'Caption is too long: '+s)
+  // A recording belongs to these exact words.
+  if(r.voice){
+   const w=r.voice.words;no(/^[a-z0-9-]+\.m4a$/.test(r.voice.file)&&/^[0-9a-f]{64}$/.test(r.voice.sha256)&&/\bAI\b/.test(r.voice.by),'Name the recording, its hash and that the voice is AI')
+   no(w.length===lines.length&&lines.every((s,i)=>w[i].length===s.split(' ').length),'Voice timing does not match the script')
+   const flat=w.flat();no(flat.every((x,i)=>x>=0&&(!i||x>flat[i-1]))&&flat.at(-1)<r.voice.seconds,'Voice timing runs backwards')
+  }
   for(const [i,b] of r.beats.entries())for(const l of Object.keys(b.levels))no(r.levels[l],'Unknown level in beat '+i)
  }catch(e){bad.push(e.message)}
  return bad

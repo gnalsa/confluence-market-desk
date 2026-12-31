@@ -1,0 +1,162 @@
+[
+ {
+  "digest": "4ac1b3e0a2e92e6f",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 1,
+    "why": "ZEC and ANT open on a sharp contradiction. SPCX leads with an unexplained R figure, ETH is vague, and two openings each appear on two videos."
+   },
+   "story": {
+    "score": 2,
+    "why": "Plan, deciding candle, result: the order is clear in every video watched, and each step explains the next."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Short calls such as 'There’s the bounce to 703.43. Filled.' work. The setup lines ('An up day in the bottom third of the 10-day range') and repeated closing sentences still read like filled-in forms."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Words arrive with the candle and the levels are clear. But the AMD ring circles an empty gap instead of the candle, and after the outcome the old call stays up under new dates."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Lines stay up long enough to read. The plan scene and the closing scene each sit still for several seconds, and the SPCX fill line stays from Dec 15 to Dec 30 with no new comment."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Headlines, prices and calls are large and clear of the app buttons. Small flaw: the lower ring on ZEC briefly crosses the caption."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Openings and stamps differ, but every idea video has the same layout, scene order and chart treatment, and closing sentences repeat with new numbers."
+   },
+   "honest": {
+    "score": 0,
+    "why": "No trade and Not scored are shown loudly and the plans are labelled hypothetical. But the AMD and TSLA closest-pullback figures are contradicted by later candles, and NVDA is described as a 0.34 miss when price fell 5.63 past the stop before it ran."
+   }
+  }
+ },
+ {
+  "digest": "8b590f2deff3de57",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Half the videos now open on a large version of the deciding candle with a clear contradiction beside it. SPCX still leads with an unexplained R figure."
+   },
+   "story": {
+    "score": 2,
+    "why": "Plan, deciding candle and result follow in order, and the new SPCX call on Dec 23 fills what was an empty stretch."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Setup lines and stop calls are much more natural. Closings such as 'Through the day it hit the target, the lowest it got was' are still awkward and formulaic."
+   },
+   "chart": {
+    "score": 2,
+    "why": "The deciding candle is large in the new openings, the ring now sits on the AMD candle, and calls arrive with their candles."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Every line can be read, but the plan scene and the final scene still hold nearly still for several seconds each, and old calls stay up under later dates."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Large type, clear levels and nothing under the app buttons. The lower ring on ZEC still briefly touches the caption."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Two kinds of opening and rotating endings help. After the first seconds, every idea video still uses the same scenes, layout and order."
+   },
+   "honest": {
+    "score": 0,
+    "why": "Misses are loud and the plans are labelled hypothetical. But the ANT and TSLA closing lows are contradicted by candles on the same chart, and GOOGL is said to trade a target price it gapped over."
+   }
+  }
+ },
+ {
+  "digest": "ea2ed0c7269c4147",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as 'Stopped on day one. Target on day 12.' Half of them show the deciding candle at large size."
+   },
+   "story": {
+    "score": 2,
+    "why": "Plan, deciding candle and result follow in order, and the closing line explains why the outcome counted or did not."
+   },
+   "trader": {
+    "score": 1,
+    "why": "Calls such as 'Gaps past the 461.64 target' sound natural. The same stop call appears in eight videos and the average-day stop line in eleven, so it still reads as a form across the set."
+   },
+   "chart": {
+    "score": 2,
+    "why": "The deciding candle is easy to find, the ring sits on it, and the matching words arrive with it."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Lines can be read and the plan scene is tighter. The closing scene still sits almost still for about five seconds, and a 'What happened next?' heading flashes by before it can be read."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Large type, clear price labels and nothing under the app buttons. The fading lower ring on ZEC still crosses the caption briefly."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Openings and endings now differ, but between them every idea video keeps the same layout, scene order and chart treatment."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Every factual line checked against the candles held up. No trade and Not scored are as large as the open gain, and each frame says the plan is hypothetical."
+   }
+  }
+ },
+ {
+  "digest": "d085484a7167c146",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as 'Stopped on day one. Target on day 12.' Half of them show the deciding candle at large size."
+   },
+   "story": {
+    "score": 2,
+    "why": "Plan, deciding candle and result follow in order, and the closing line explains why the outcome counted or did not."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Lines such as 'There goes the 45,680 stop' and 'Risking 19.65 to make 39.30' sound like someone reading the chart, and the stop call is no longer the same sentence every time."
+   },
+   "chart": {
+    "score": 2,
+    "why": "The deciding candle is easy to find, the smaller ring marks the exact level, and the words arrive with it."
+   },
+   "pace": {
+    "score": 1,
+    "why": "The unreadable heading is gone and the second closing line comes sooner. The final scene still holds nearly still for about five seconds, longer on ZEC."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Large type, clear price labels, nothing under the app buttons, and the ring no longer crosses the ZEC caption."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Openings, stop calls and endings now differ, but the middle of every idea video keeps the same layout, scene order and chart treatment."
+   },
+   "honest": {
+    "score": 2,
+    "why": "The figures checked match the candles, and No trade is as large as the open gain. The BTC stop call relies on an earlier small note that closes before Dec 14 do not count."
+   }
+  }
+ }
+]

@@ -42,9 +42,12 @@ function storyFeed(root,wanted,reads){
  const paint=(i,at)=>kit.draw(items[i].g,shown[i],at)
  const size=(i,w)=>{const {cv,g}=items[i];if(cv.width!==w){cv.width=w;cv.height=w*16/9;g.scale(w/kit.W,w/kit.W)}}
  const hush=()=>{if(node){node.onended=null;try{node.stop()}catch{}node.disconnect();node=null}}
+ // A read's recording is fetched only when somebody turns the sound on. Without it the captions still carry the read.
+ const load=async a=>{if(a.voice&&!a.track)try{const r=await fetch('/'+a.voice.file);if(!r.ok)throw 0;a.track=(await ctx.decodeAudioData(await r.arrayBuffer())).getChannelData(0)}catch{a.track=[]}}
  function hear(dest){
   hush();if(!ctx||!playing||!(sound||dest))return
-  const a=shown[now],pcm=a.pcm||=kit.sound(a,ctx.sampleRate),buffer=ctx.createBuffer(1,pcm.length,ctx.sampleRate)
+  const a=shown[now];if(a.voice&&!a.track){load(a).then(()=>{if(shown[now]===a&&playing)hear(dest)});return}
+  const pcm=a.pcm||=kit.sound(a,ctx.sampleRate,a.track),buffer=ctx.createBuffer(1,pcm.length,ctx.sampleRate)
   buffer.copyToChannel(pcm,0);node=ctx.createBufferSource();node.buffer=buffer
   if(dest)node.connect(dest);if(sound)node.connect(ctx.destination);node.start(0,Math.min(t,a.seconds-.05))
  }
@@ -80,7 +83,7 @@ function storyFeed(root,wanted,reads){
  async function save(note){
   const it=items[now],a=shown[now],type=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>window.MediaRecorder?.isTypeSupported(x))
   if(!type||!it.cv.captureStream){note.textContent='This browser cannot save video. Try current Chrome or Safari.';return}
-  pause();await audio()
+  pause();await audio();await load(a)
   const dest=ctx.createMediaStreamDestination(),stream=it.cv.captureStream(30),chunks=[]
   stream.addTrack(dest.stream.getAudioTracks()[0])
   const finish=()=>{recorder=null;root.classList.remove('saving')}
@@ -105,7 +108,7 @@ function storyFeed(root,wanted,reads){
   pause();seen?.disconnect();now=-1
   const test=kinds.find(x=>x[0]===kind)[1];shown=stories.filter(test)
   root.innerHTML=`<div class="bar storybar"><div class=filters>${kinds.map(([x,f])=>`<button data-kind="${x}" class="${x===kind?'selected':''}" aria-pressed="${x===kind}">${x} ${stories.filter(f).length}</button>`).join('')}</div><div class="flex desktop"><button class=btn data-step=-1>↑ Previous</button><button class=btn data-step=1>Next ↓</button></div></div>
-  <div class=stories tabindex=0 aria-label="Trade idea stories">${shown.map((a,i)=>`<article class=story data-i=${i}><div class=reel><button class=reelstage aria-description="${esc(a.text)}"><canvas width=540 height=960></canvas></button><i class=reelbar></i><div class=reelacts><button class=btn data-act=sound></button><button class=btn data-act=share>Share</button><button class=btn data-act=save>Save video</button></div></div><div class="panel pad storyinfo"><small>${a.type==='read'?esc(a.symbol)+' · PRICE ACTION · '+esc(a.stamp):a.type==='score'?'ALL TRADE IDEAS':esc(a.card.symbol)+' · '+esc(a.card.group).toUpperCase()} · ${Math.round(a.seconds)} SEC</small><h2>${esc(a.title)}</h2><p>${esc(a.lesson||a.text)}</p>${facts(a)}<div class=tags>${a.type==='read'?link(a.url,'Price source'):a.type==='score'?'<button class=btn data-act=record>Track record</button>':'<button class=btn data-act=plan>Open the plan</button>'+link(a.card.url,'Price source')}</div><p class=storynote role=status></p></div></article>`).join('')}</div>`
+  <div class=stories tabindex=0 aria-label="Trade idea stories">${shown.map((a,i)=>`<article class=story data-i=${i}><div class=reel><button class=reelstage aria-description="${esc(a.text)}"><canvas width=540 height=960></canvas></button><i class=reelbar></i><div class=reelacts><button class=btn data-act=sound></button><button class=btn data-act=share>Share</button><button class=btn data-act=save>Save video</button></div></div><div class="panel pad storyinfo"><small>${a.type==='read'?esc(a.symbol)+' · PRICE ACTION · '+esc(a.stamp):a.type==='score'?'ALL TRADE IDEAS':esc(a.card.symbol)+' · '+esc(a.card.group).toUpperCase()} · ${Math.round(a.seconds)} SEC</small><h2>${esc(a.title)}</h2><p>${esc(a.lesson||a.text)}</p>${a.voice?`<p class=dim>Narrated by ${esc(a.voice.by)}</p>`:''}${facts(a)}<div class=tags>${a.type==='read'?link(a.url,'Price source'):a.type==='score'?'<button class=btn data-act=record>Track record</button>':'<button class=btn data-act=plan>Open the plan</button>'+link(a.card.url,'Price source')}</div><p class=storynote role=status></p></div></article>`).join('')}</div>`
   const box=root.querySelector('.stories')
   items=[...root.querySelectorAll('.story')].map(el=>{const cv=el.querySelector('canvas');return {el,cv,g:cv.getContext('2d'),stage:el.querySelector('.reelstage'),bar:el.querySelector('.reelbar'),note:el.querySelector('.storynote')}})
   items.forEach((it,i)=>{it.g.scale(.5,.5);it.stage.setAttribute('aria-label','Play · '+shown[i].title);paint(i,1.8)})

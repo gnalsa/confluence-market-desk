@@ -43,7 +43,7 @@ export default {async fetch(req,env){
  const key=path==='/'?'index.html':path.slice(1)
  if(!Object.hasOwn(files,key))return send('Not found',404)
  const [mime,value]=files[key]
- if(mime==='image/jpeg'||mime==='video/mp4'){
+ if(mime==='image/jpeg'||mime==='video/mp4'||mime==='audio/mp4'){
  const raw=atob(value),size=raw.length,bytes=new Uint8Array(size)
  for(let i=0;i<size;i++)bytes[i]=raw.charCodeAt(i)
  const h={...headers,'Content-Type':mime,'Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600'}

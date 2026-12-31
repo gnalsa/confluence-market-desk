@@ -16,22 +16,82 @@ const signed=(n,d=1)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d)
 const plural=(n,s)=>n+' '+s+(n===1?'':'s')
 
 // ---- Stories ------------------------------------------------------------
-const LABEL={Invalidated:'STOP HIT FIRST',Missed:'TARGET, NO ENTRY',Ambiguous:'TOO CLOSE TO CALL',Stopped:'STOPPED OUT',Target:'TARGET HIT'}
-const GROUPS=[['Target','Hit the target'],['Stopped','Stopped out'],['Open','Entered, still open'],['Confirmed','Confirmed, no entry'],['Waiting','Still waiting'],['Missed','Ran without an entry'],['Ambiguous','Too close to call'],['Invalidated','Stop hit before entry'],['On hold','On hold, no score']]
+const LABEL={Invalidated:'STOP HIT FIRST',Missed:'TARGET, NO ENTRY',Ambiguous:'ORDER UNKNOWN',Stopped:'STOPPED OUT',Target:'TARGET HIT'}
+const GROUPS=[['Target','Hit the target'],['Stopped','Stopped out'],['Open','Entered, still open'],['Confirmed','Confirmed, no entry'],['Waiting','Still waiting'],['Missed','Ran without an entry'],['Ambiguous','Order unknown'],['Invalidated','Stop hit before entry'],['On hold','On hold, no score']]
+// What the last candle before the plan did, in the terms the rules use.
+function setupLine(card){
+ const [,o,,l,c]=card.bars.at(-1),{floor,ceil}=card
+ const L=card.side>0,third=(c-floor)/(ceil-floor)
+ if(l<floor&&c>floor)return `It broke the 10-day low at ${price(floor)} and closed back above it.`
+ if(c<floor)return `It closed under the 10-day low at ${price(floor)}.${L?' A long needs a reclaim.':''}`
+ if(c>ceil)return `It closed over the 10-day high at ${price(ceil)}.${L?'':' A short needs a failure.'}`
+ if(third<1/3)return L?`Sold off from ${price(ceil)}. Buyers need to take back ${price(card.trigger)}.`:'Near the bottom of its 10-day range.'
+ if(third>2/3)return L?'Holding near the top of its 10-day range.':`Bounced from ${price(floor)}. Sellers need to take out ${price(card.trigger)}.`
+ return `Stuck mid-range, between ${price(floor)} and ${price(ceil)}.`
+}
+// Hooks are ordered from the most specific fact to the least. The feed takes the first one it has not used.
+// Calls are what a trader would say as that candle prints. Every number is a published level or a candle.
 function words(a){
- const {k,status,n,at,card}=a,verb=k>0?'long':'short',ran=k*(a.close-card.target)>0,back=k*(a.close-card.entry)>0
- const when=at<0?'':short(a.bars[at][0]),span=plural(at+1,a.crypto?'day':'session')
- if(!n)return {hook:['The plan','is set.'],lesson:'No completed candle since publication yet.'}
- if(status==='Invalidated')return {
-  hook:ran?['Stopped first.','Then it ran.']:back?['Stopped first.','Then it turned.']:['Wrong, and','wrong fast.'],
-  lesson:ran?`The ${verb} idea died in ${span}. Price later passed the old target without a trade.`:back?`The ${verb} idea died in ${span}. Price has since recovered. No trade was ever entered.`:`The stop level traded on ${when}, before any entry. No trade.`}
- if(status==='Missed')return {hook:['Right call.','No trade.'],lesson:`Price reached the target on ${when} without returning to the entry. A miss counts as a miss.`}
- if(status==='Ambiguous')return {hook:['Stop or target?','Both. Same day.'],lesson:a.entered?`On ${when} one daily candle touched both exits. Daily data cannot say which came first, so it stays unscored.`:`On ${when} one daily candle touched the entry and an exit. The order is unknown, so it stays unscored.`}
- if(status==='Target')return {hook:['The plan','played out.'],lesson:`Entry, then target on ${when}. Before fees and slippage.`}
- if(status==='Stopped')return {hook:['Entered.','Lost 1R.'],lesson:`Entry, then stop on ${when}. Before fees and slippage.`}
- if(status==='Open')return {hook:['Still in play.',signed(a.r,2)+'R so far.'],lesson:`Hypothetical entry ${short(a.entered)}. Neither the stop nor the target has traded.`}
- if(status==='Confirmed')return {hook:['It broke out.','No entry yet.'],lesson:'Waiting for price to come back to the entry.'}
- return {hook:['Still waiting','for the trigger.'],lesson:`No daily close ${k>0?'above':'below'} the trigger yet.`}
+ const {k,status,n,at,card,bars}=a,L=k>0,verb=L?'long':'short',over=L?'above':'below',P=price
+ const risk=Math.abs(card.entry-card.stop),day=card.bars.slice(-10).reduce((s,b)=>s+b[2]-b[3],0)/Math.min(10,card.bars.length),room=risk/day
+ const swing=L?'pullback':'bounce'
+ const far=b=>L?b[2]:b[3],near=b=>L?b[3]:b[2],when=at<0?'':short(bars[at][0]),b=bars[at],calls=[]
+ const gapOf=v=>v>=100?Math.round(v).toLocaleString('en-US'):price(v)
+ const plan=[setupLine(card),room<.6?`The stop is only ${room.toFixed(1)} of an average day away.`:room>1.2?`The stop is ${room.toFixed(1)} average days away.`:`Risking ${gapOf(risk)} to make ${gapOf(Math.abs(card.target-card.entry))}.`]
+ // Crypto trades between the last chart candle and publication. Those closes never counted.
+ if(a.past.some(b=>b[0]>a.asOf&&k*(b[4]-card.trigger)>0))plan[1]=`Only closes after ${short(a.published)} count.`
+ if(!n)return {plan,calls,result:'No candles yet',hooks:[[`${L?'Long':'Short'} ${over}`,P(card.trigger)+'.'],['Levels are set.','Now it has to trade.']],lesson:'No completed candle since publication yet.'}
+ const conf=a.confirmed?bars.findIndex(b=>b[0]===a.confirmed):-1
+ if(conf!==0&&at!==0)calls.push({i:0,s:`Needs a daily close ${over} ${P(card.trigger)}.`})
+ if(conf>=0&&conf!==at)calls.push({i:conf,s:`Closes ${over} ${P(card.trigger)}. Now it has to come back to ${P(card.entry)}.`})
+ if(a.into>=0&&a.into!==at)calls.push({i:a.into,s:`There’s the ${swing} to ${P(card.entry)}. Filled.`})
+ const say=(s,alts)=>calls.push({i:at,s,...(alts?{alts:[s,...alts]}:{})}),later=f=>bars.findIndex((b,i)=>i>at&&f(b))
+ let hooks,lesson,result,endings
+ if(status==='Invalidated'){
+  const past=Math.abs(near(b)-card.stop),gap=k*(b[1]-card.stop)<=0
+  say(`${gap?'Opens through':'Takes out'} the ${P(card.stop)} stop before ${conf>=0?`the ${swing}`:`a close ${over} ${P(card.trigger)}`}. No trade.`,!gap&&conf<0?[`There goes the ${P(card.stop)} stop. No close ${over} ${P(card.trigger)}, so no trade.`,`The ${P(card.stop)} stop gives way. Without a close ${over} ${P(card.trigger)} there is no trade.`]:null)
+  const hit=later(b=>k*(far(b)-card.target)>=0),back=k*(a.close-card.entry)>0
+  if(hit>0)calls.push({i:hit,s:`Now it ${k*(near(bars[hit])-card.target)>0?'gaps past':'trades'} ${P(card.target)}. That was the target.`})
+  // The stop day is often not the extreme. Say how far it really went before it turned.
+  const low=(L?Math.min:Math.max)(...bars.slice(at,hit>0?hit+1:n).map(near)),deeper=k*(near(b)-low)>0,much=k*(near(b)-low)>risk*.5
+  const span=(i,j)=>plural(j-i,a.crypto?'day':'session')+' later'
+  const cause=deeper?`It broke the stop by ${gapOf(past)} on ${when}, then ${L?'fell':'ran'} to ${P(low)}.`:past<risk*.15?`The ${L?'low':'high'} took the stop by ${gapOf(past)} on ${when}. That was the extreme.`:past>=risk?`It went ${gapOf(past)} past the stop on ${when}, more than the whole risk.`:room<.6?`The stop was ${gapOf(risk)} wide and an average day covers ${gapOf(day)}.`:`The ${L?'low':'high'} went ${gapOf(past)} past the stop on ${when}.`
+  hooks=hit>0?[...(past<risk*.15&&!deeper?[[`Stopped by ${gapOf(past)}.`,'Then it ran.']]:[]),...(room<.5&&!much?[['The stop was tight.','The move was not.']]:[]),...(much?[[`Stopped. ${L?'Fell further.':'Squeezed more.'}`,'Then it ran.']]:[]),...(past>=risk?[['Flushed the stop.','Then hit the target.']]:[]),...(at===0?[['Stopped on day one.',`Target on day ${hit+1}.`]]:[]),['Right direction.','No trade.'],['Stop first.','Target second.']]
+   :back?[...(room<.5?[['A stop inside','one normal day.']]:[]),...(past>=risk?[['One hard flush,','then the turn.']]:[]),['Shaken out',at===0?'on day one.':'before the turn.'],['The level broke.','The idea came back.']]
+   :[['Wrong, and','wrong fast.'],['The level broke.','So did the idea.']]
+  const late=[`The target came ${span(at,hit)}, too late to count.`,`Then the target, ${span(at,hit)}. Right idea, wrong order.`,`It hit the target ${span(at,hit)} with nobody in.`]
+  if(hit>0)endings=late.map(s=>cause+' '+s)
+  lesson=cause+(hit>0?' '+late[0]:back?` It has recovered since, but the ${verb} was already off.`:' No trade was entered.')
+  result='No trade'
+ }else if(status==='Missed'){
+  const wait=bars.slice(conf+1),best=wait.length?(L?Math.min:Math.max)(...wait.map(near)):null
+  say(k*(near(b)-card.target)>0?`Gaps past the ${P(card.target)} target. No ${swing} to ${P(card.entry)}.`:`Tags the ${P(card.target)} target. No ${swing} to ${P(card.entry)} first.`)
+  hooks=[...(at-conf===1?[['Confirmed one day.','Gone the next.']]:[]),['Target hit.','No fill.'],['Good read.','Zero dollars.'],['It never','came back.']]
+  lesson=`The plan needed a ${swing} to ${P(card.entry)}. ${k*(near(b)-card.target)>0&&at?`It closed at ${P(bars[at-1][4])} and gapped away the next day.`:k*(best-card.entry)>0?`After the ${short(a.confirmed)} close, the ${L?'lowest':'highest'} it got was ${P(best)}.`:'It only came back after the target had traded.'}`
+  result='No trade'
+ }else if(status==='Ambiguous'){
+  say(`${P(b[3])} to ${P(b[2])} in one candle. ${a.entered?'Stop and target both trade.':'Entry and exit both trade.'}`)
+  hooks=[a.entered?['Stop or target?','Both. Same day.']:['Filled or not?','One candle hides it.']]
+  lesson=(a.entered?`On ${when} one daily candle covered both exits.`:`On ${when} one daily candle covered the entry and an exit.`)+' It can’t show which came first, so it doesn’t count as a win or a loss.'
+  result='Not scored'
+ }else if(status==='Target'||status==='Stopped'){
+  const won=status==='Target';say(won?`Trades ${P(card.target)}. That’s the target.`:`Trades through ${P(card.stop)}. That’s the stop.`)
+  hooks=won?[[L?'Pullback, fill,':'Bounce, fill,','target.'],['The plan paid.',signed(card.rr,1)+'R.']]:[['Filled.','Then stopped.'],['That one lost.','−1R.']]
+  lesson=`Filled ${short(a.entered)}, ${won?'target':'stop'} ${when}. ${won?signed(card.rr,1):'−1.0'}R before fees and slippage.`;result=(won?signed(card.rr,1):'−1.0')+'R'
+ }else if(status==='Open'){
+  const held=bars.slice(a.into),R=v=>signed(k*(v-card.entry)/risk,1)+'R'
+  const run=held.slice(1),top=run.length?(L?Math.max:Math.min)(...run.map(far)):null
+  if(top!=null&&k*(top-card.entry)>0)calls.push({i:a.into+1+run.findIndex(b=>far(b)===top),s:`${P(top)}. Best price so far, still short of ${P(card.target)}.`})
+  hooks=[['Filled at '+P(card.entry)+'.','Now '+P(a.close)+'.'],['Still in it.',signed(a.r,2)+'R so far.']]
+  lesson=`Since the ${short(a.entered)} fill it got as far as ${R((L?Math.max:Math.min)(...held.slice(1).map(far),a.close))}. ${P(card.stop)} and ${P(card.target)} are both still live.`;result=signed(a.r,2)+'R open'
+ }else if(status==='Confirmed'){hooks=[['It broke out.','Now it has to pull back.'],['Triggered.','Not filled.']];lesson=`It closed ${over} ${P(card.trigger)} on ${short(a.confirmed)}. No fill until it trades ${P(card.entry)}.`;result='Not filled'
+ }else{hooks=[['No close '+over,P(card.trigger)+' yet.'],['Still waiting','for the close.']];lesson=`${n} ${a.crypto?'daily candles':'sessions'} in, and none has closed ${over} ${P(card.trigger)}.`;result='Waiting'}
+ return {plan,calls,hooks,lesson,result,endings}
+}
+function finish(a){
+ const {card,k}=a
+ a.seconds=a.t3+(a.n?.9+a.lesson.split(' ').length/4.2:2)
+ a.text=`${card.name} (${card.symbol}). ${k>0?'Long':'Short'} plan published ${short(a.published)}: trigger ${price(card.trigger)}, entry ${price(card.entry)}, stop ${price(card.stop)}, target ${price(card.target)}. ${a.n?`Close on ${short(a.through)}: ${price(a.close)}, ${signed(a.move)}% since the plan’s ${price(card.close)} close. `:''}${a.lesson}`
 }
 function build(feed,reads=[]){
  const review=feed.sources?.followUp,stories=[]
@@ -45,19 +105,24 @@ function build(feed,reads=[]){
   const past=[...card.bars,...after.filter(b=>b[0]>feed.asOf&&b[0]<=feed.published)].slice(-12)
   const status=n&&state?state.status:'Waiting',k=card.side,close=n?bars[n-1][4]:card.close
   const a={id:card.symbol.toLowerCase()+'-plan',type:'plan',card,crypto,k,status,past,bars,n,close,
-   through:n?bars[n-1][0]:feed.asOf,published:feed.published,entered:state?.entered??null,
+   through:n?bars[n-1][0]:feed.asOf,published:feed.published,asOf:feed.asOf,entered:state?.entered??null,confirmed:state?.confirmed??null,
    at:state?.resolved?bars.findIndex(b=>b[0]===state.resolved):-1,
    move:100*(close/card.close-1),r:k*(close-card.entry)/Math.abs(card.entry-card.stop)}
   a.into=a.entered?bars.findIndex(b=>b[0]===a.entered):-1
   Object.assign(a,words(a))
-  a.step=n?clamp(5/n,.26,.7):0
-  a.t1=2.5;a.t2=5.9;a.t3=a.t2+(n?n*a.step+(a.at>=0?1.3:0)+.5:0);a.seconds=a.t3+(n?4.4:2)
-  a.title=card.name+': '+a.hook.join(' ')
-  a.text=`${card.name} (${card.symbol}). ${k>0?'Long':'Short'} plan published ${short(feed.published)}: trigger ${price(card.trigger)}, entry ${price(card.entry)}, stop ${price(card.stop)}, target ${price(card.target)}. ${n?`Close on ${short(a.through)}: ${price(close)}, ${signed(a.move)}% since the plan’s ${price(card.close)} close. `:''}${a.lesson}`
+  a.calls.sort((x,y)=>x.i-y.i)
+  // Candles pause long enough for each call to be read.
+  a.step=n?clamp(4/n,.2,.5):0;a.t1=2.4;a.t2=a.t1+Math.max(3.4,1.4+Math.max(...a.plan.map(s=>s.split(' ').length))/4);a.times=[];let at=a.t2+.25
+  for(let i=0;i<n;i++){a.times.push(at);const c=a.calls.find(c=>c.i===i);at+=a.step+(c?Math.max(0,.5+c.s.split(' ').length/3.8-a.step):0)}
+  a.t3=n?at+.3:a.t2
   stories.push(a)
  }
  const rank={Target:0,Stopped:0,Open:1,Ambiguous:2,Missed:3,Invalidated:4}
+ // Rank first, then give each video its own opening.
  stories.sort((a,b)=>(rank[a.status]??5)-(rank[b.status]??5)||Math.abs(b.move)-Math.abs(a.move))
+ const used=[];let turn=0,said=0
+ for(const a of stories){a.hook=a.hooks.find(h=>!used.includes(h.join(' ')))||a.hooks.reduce((x,y)=>used.filter(u=>u===y.join(' ')).length<used.filter(u=>u===x.join(' ')).length?y:x);used.push(a.hook.join(' '));a.cold=a.at>=0&&used.length%2===0;if(a.endings){a.lesson=a.endings[turn%a.endings.length];turn++}
+  const stopped=a.calls.find(c=>c.alts);if(stopped)stopped.s=stopped.alts[said++%stopped.alts.length];finish(a);a.title=a.card.name+': '+a.hook.join(' ')}
  const tracked=stories.filter(a=>a.n)
  if(tracked.length>1){
   const held=feed.cards.length-stories.length
@@ -120,7 +185,17 @@ function painter(g){
  }
  return {text,wrap,box,punch,backdrop,chrome,font}
 }
-function barTime(a,i){return a.t2+.25+i*a.step+(a.at>=0&&i>a.at?1.3:0)}
+const barTime=(a,i)=>a.times[i]
+// Every other finished story opens on the candle that decided it.
+function coldOpen(g,P,a,t,tone,side){
+ const {card,k}=a,rows=[...a.past,...a.bars.slice(0,a.at+1)].slice(-6),v=a.status==='Missed'||a.status==='Target'?card.target:card.stop,name=v===card.target?'Target':'Stop'
+ const both=a.status==='Ambiguous'?[card.stop,card.target]:[v],hi=Math.max(...both,...rows.map(b=>b[2])),lo=Math.min(...both,...rows.map(b=>b[3])),Y=760,CH=700,y=p=>Y+(hi-p)/(hi-lo)*CH,slot=720/rows.length
+ P.text(card.symbol,76,350,150,side,{w:900,max:500});P.text(card.name+' · '+(k>0?'Long':'Short')+' idea',W-80,350,38,C.dim,{w:600,align:'right',max:420})
+ P.punch(a.hook,80,500,124,t-.12,C.ink,tone)
+ for(const q of both){g.strokeStyle=tone;g.lineWidth=5;g.setLineDash([18,12]);g.beginPath();g.moveTo(70,y(q));g.lineTo(790,y(q));g.stroke();g.setLineDash([]);P.text(q===card.target?'Target':name,812,y(q)-8,32,C.dim,{w:600});P.text(price(q),812,y(q)+36,46,tone,{w:800,max:210})}
+ rows.forEach((b,i)=>{const last=i===rows.length-1,p=last?ease((t-.45)/.7):1;if(p<=0)return
+  const c=b[4]>=b[1]?C.up:C.down,x=80+slot*(i+.5),w=slot*.6,f=q=>y(mix(b[1],q,p));g.save();g.globalAlpha*=last?1:.38;g.strokeStyle=c;g.lineWidth=9;g.beginPath();g.moveTo(x,f(b[2]));g.lineTo(x,f(b[3]));g.stroke();P.box(x-w/2,Math.min(f(b[1]),f(b[4])),w,Math.max(6,Math.abs(f(b[1])-f(b[4]))),8,c);g.restore()})
+}
 function drawPlan(g,a,t){
  const P=painter(g),{card,k}=a,tone=a.n?TONE[a.status]:C.lime,side=k>0?C.up:C.down
  const hit=a.at>=0?barTime(a,a.at)+.22:Infinity,since=t-hit
@@ -131,9 +206,11 @@ function drawPlan(g,a,t){
  // Hook
  if(t<a.t1+.3){
   g.save();const out=ease((t-a.t1)/.3);g.globalAlpha=1-out;g.translate(0,-140*out)
+  if(a.cold)coldOpen(g,P,a,t,tone,side);else{
   P.text(card.symbol,70,720,340,side,{w:900,max:W-140,alpha:clamp(t*8)})
   P.text(card.name+' · '+(k>0?'Long':'Short')+' idea',80,815,46,C.dim,{w:600,alpha:clamp((t-.15)*6)})
   P.punch(a.hook,80,1010,138,t-.12,C.ink,tone)
+  }
   g.restore()
  }
  const enter=ease((t-a.t1)/.45)
@@ -142,21 +219,19 @@ function drawPlan(g,a,t){
   const shown=a.bars.findLastIndex((_,i)=>t>=barTime(a,i)),end=t>=a.t3&&a.n
   // Heading for the current beat
   if(end){
-   const p=clamp((t-a.t3)/.9),v=a.move*ease(p)
-   P.text('SINCE THE PLAN · '+(k*a.move>=0?'WITH':'AGAINST')+' THE '+(k>0?'LONG':'SHORT')+' IDEA',80,282,30,C.dim,{w:700,track:3})
-   P.text(signed(v)+'%',72,440,176,k*a.move>=0?C.up:C.down,{w:900})
-   P.text(price(card.close)+'  →  '+price(a.close),80,510,42,C.ink,{w:600})
-  }else if(t>=a.t2&&a.n){
-   const b=a.bars[Math.max(0,shown)]
-   P.text(shown<0?'WHAT HAPPENED NEXT':day(b[0],{weekday:'long'}).toUpperCase(),80,282,30,C.dim,{w:700,track:3})
-   if(shown>=0){P.text(short(b[0]),72,400,122,C.ink,{w:900});P.text('Close '+price(b[4]),80,480,48,b[4]>=b[1]?C.up:C.down,{w:700})}
-   else P.punch(['What happened','next?'],80,400,108,t-a.t2)
+   P.text((k>0?'LONG':'SHORT')+' IDEA FROM '+short(a.published).toUpperCase(),80,282,30,C.dim,{w:700,track:3})
+   P.punch([a.result],74,420,150,t-a.t3,C.ink,tone)
+   P.text(card.symbol+' '+signed(a.move)+'% since the plan, '+price(card.close)+' to '+price(a.close),80,510,42,C.ink,{w:600,max:W-160,alpha:clamp((t-a.t3-.3)*4)})
+  }else if(shown>=0){
+   const b=a.bars[shown]
+   P.text(day(b[0],{weekday:'long'}).toUpperCase(),80,282,30,C.dim,{w:700,track:3})
+   P.text(short(b[0]),72,400,122,C.ink,{w:900});P.text('Close '+price(b[4]),80,480,48,b[4]>=b[1]?C.up:C.down,{w:700})
   }else{
    P.text('THE PLAN · '+short(a.published).toUpperCase(),80,282,30,C.dim,{w:700,track:3})
    P.punch([(k>0?'Long':'Short')+' if it closes',(k>0?'above ':'below ')+price(card.trigger)],80,400,104,t-a.t1-.1,C.ink,side)
   }
   // Chart
-  const X=70,Y=600,CW=770,CH=700,all=a.past.length+a.n,slot=CW/all,cw=Math.min(48,slot*.66)
+  const X=70,Y=590,CW=770,CH=670,all=a.past.length+a.n,slot=CW/all,cw=Math.min(48,slot*.66)
   const range=n=>{const r=[...a.past,...a.bars.slice(0,n)];const lo=Math.min(card.stop,card.target,...r.map(b=>b[3])),hi=Math.max(card.stop,card.target,...r.map(b=>b[2])),m=(hi-lo)*.05;return [lo-m,hi+m]}
   const grow=shown>=0?ease((t-barTime(a,shown))/.3):0,r0=range(Math.max(0,shown)),r1=range(shown+1)
   const lo=mix(r0[0],r1[0],grow),hi=mix(r0[1],r1[1],grow),y=v=>Y+(hi-v)/(hi-lo)*CH
@@ -183,27 +258,33 @@ function drawPlan(g,a,t){
    g.save();g.globalAlpha*=levels;g.strokeStyle=c;g.lineWidth=4;g.setLineDash(name==='Entry'?[]:[16,10]);g.beginPath();g.moveTo(X,y(v));g.lineTo(X+CW*levels,y(v));g.lineTo(X+CW*levels+22*levels,at[i]);g.stroke();g.setLineDash([])
    P.text(name,X+CW+32,at[i]-8,27,C.dim,{w:600});P.text(price(v),X+CW+32,at[i]+30,40,c,{w:800,max:175});g.restore()
   })
-  if(a.into>=0&&t>barTime(a,a.into)){const p=pop((t-barTime(a,a.into))/.4),x=X+slot*(a.past.length+a.into+.5);g.strokeStyle=C.lime;g.lineWidth=6;g.beginPath();g.arc(x,y(card.entry),26*p,0,7);g.stroke();const Y0=y(card.entry)+(k>0?42:-88);P.box(x-62,Y0,124,46,10,C.lime);P.text('ENTRY',x,Y0+34,30,'#0b1210',{align:'center'})}
+  if(a.into>=0&&t>barTime(a,a.into)){const p=pop((t-barTime(a,a.into))/.4),x=X+slot*(a.past.length+a.into+.5);g.strokeStyle=C.lime;g.lineWidth=6;g.beginPath();g.arc(x,y(card.entry),26*p,0,7);g.stroke();const Y0=y(card.entry)+(k>0?42:-88)
+   // The tag leaves before the next candles need the space.
+   g.save();g.globalAlpha*=1-clamp((t-barTime(a,a.into)-1.2)/.3);P.box(x-62,Y0,124,46,10,C.lime);P.text('ENTRY',x,Y0+34,30,'#0b1210',{align:'center'});g.restore()}
   if(since>0){
    const x=X+slot*(a.past.length+a.at+.5),b=a.bars[a.at],ring=clamp(since/.7)
    g.save();g.globalAlpha*=1-ring;g.strokeStyle=tone;g.lineWidth=10;const spots=a.status==='Ambiguous'?[card.stop,card.target]:[a.status==='Missed'||a.status==='Target'?card.target:card.stop]
-   for(const v of spots){g.beginPath();g.arc(x,y(clamp(v,b[3],b[2])),20+150*ring,0,7);g.stroke()}g.restore()
+   for(const v of spots){g.beginPath();g.arc(x,y(v<b[3]||v>b[2]?(b[2]+b[3])/2:v),20+70*ring,0,7);g.stroke()}g.restore()
   }
   // Verdict stamp
   if(since>0&&!end){
-   const p=clamp(since/.22),s=mix(2.1,1,ease(p));g.save();g.globalAlpha*=clamp(p*2)*(1-clamp((since-1.35)/.25));g.translate(W/2,Y+CH/2);g.rotate(-.07);g.scale(s,s)
-   P.font(92,900);const w=Math.min(960,g.measureText(LABEL[a.status]).width+80);P.box(-w/2,-86,w,150,22,tone);P.text(LABEL[a.status],0,24,92,'#0b1210',{w:900,align:'center',max:w-60});g.restore()
+   const p=clamp(since/.22),s=mix(2.1,1,ease(p));g.save();g.globalAlpha*=clamp(p*2)*(1-clamp((since-1.35)/.25));g.translate(X+CW/2,y((a.bars[a.at][2]+a.bars[a.at][3])/2)>Y+CH/2?Y+70:Y+CH-70);g.rotate(-.04);g.scale(s,s)
+   P.font(66,900);const w=Math.min(CW,g.measureText(LABEL[a.status]).width+64);P.box(-w/2,-62,w,108,18,tone);P.text(LABEL[a.status],0,16,66,'#0b1210',{w:900,align:'center',max:w-50});g.restore()
   }
   // Lower third
-  const L=1400
-  if(end)P.wrap(a.lesson,80,L+10,45,W-160,C.ink,{alpha:clamp((t-a.t3-.5)*3)})
+  const L=1360
+  if(end){
+   // The consequence lands after the cause has been read.
+   const cut=a.lesson.search(/[.?!] /)+1||a.lesson.length,one=a.lesson.slice(0,cut),two=a.lesson.slice(cut+1),rows=P.wrap(one,80,L-10,45,W-160,C.ink,{alpha:clamp((t-a.t3-.4)*4)})
+   if(two)P.wrap(two,80,L+rows*59+4,45,W-160,tone,{alpha:clamp((t-a.t3-.6-one.split(' ').length/5)*4),w:700})
+  }
   else if(t<a.t2){
-   const risk=Math.abs(card.entry-card.stop),q=clamp((t-a.t1-1.3)*3)
-   P.text('Risk '+price(risk)+'  to make  '+price(Math.abs(card.target-card.entry)),80,L+20,50,C.ink,{w:700,alpha:q,max:W-160});P.text('Every level was fixed before the next candle.',80,L+88,38,C.dim,{w:500,alpha:q})
+   const q=clamp((t-a.t1-.9)*3),rows=P.wrap(a.plan[0],80,L,44,W-160,C.ink,{alpha:q,w:700})
+   P.text(a.plan[1],80,L+rows*57+12,40,C.dim,{w:500,alpha:q,max:W-160})
   }else if(shown>=0){
-   const b=a.bars[shown],m=100*(b[4]/card.close-1);P.text(signed(m)+'%',80,L+50,96,k*m>=0?C.up:C.down,{w:900})
-   P.text('since the plan, '+(k*m>=0?'with':'against')+' the idea',80,L+105,36,C.dim,{w:500})
-   const st=since>0?LABEL[a.status]:a.into>=0&&shown>=a.into?'In the trade':'Watching';P.text(st,W-80,L+45,44,since>0?tone:C.lime,{align:'right',w:800})
+   const b=a.bars[shown],m=100*(b[4]/card.close-1),call=a.calls.findLast(c=>shown>=c.i)
+   if(call)P.wrap(call.s,80,L,48,W-160,since>0&&call.i===a.at?tone:C.ink,{w:750,alpha:clamp((t-barTime(a,call.i))*5)})
+   P.text(signed(m)+'% since the plan, '+(k*m>=0?'with':'against')+' the '+(k>0?'long':'short'),80,L+150,38,k*m>=0?C.up:C.down,{w:700})
   }
   g.restore()
  }
@@ -215,7 +296,7 @@ function drawScore(g,a,t){
  P.chrome('Through '+short(a.through),'Research only. Hypothetical plans, daily candles, no fees or slippage.')
  const scene=(from,to,draw)=>{if(from)from+=.28;if(t<from||t>to+.3)return;const p=ease((t-from)/.35),q=ease((t-to)/.3);g.save();g.globalAlpha=p*(1-q);g.translate(0,(1-p)*90-120*q);draw(t-from);g.restore()}
  scene(0,A,u=>{
-  P.text(String(Math.round(a.total*ease(u/.8))),66,800,420,C.lime,{w:900});P.punch(['trade ideas.','How did we do?'],80,960,130,u-.35)
+  P.text(String(Math.round(a.total*ease(u/.8))),66,800,420,C.lime,{w:900});P.punch(['trade ideas.',a.wins+a.losses?a.wins+' won, '+a.losses+' lost.':'Zero finished trades.'],80,960,130,u-.35)
   P.text('Published '+short(a.published)+'. Levels never changed.',80,1190,42,C.dim,{w:500,alpha:(u-1)*4})
  })
  scene(A,B,u=>{
@@ -238,8 +319,8 @@ function drawScore(g,a,t){
  })
  scene(D,99,u=>{
   const done=a.wins+a.losses
-  P.punch(done?['Finished trades:',a.wins+' won, '+a.losses+' lost']:[a.right+' of '+a.tracked+' went our way.','Zero finished trades.'],80,620,118,u,C.ink,C.gold)
-  P.wrap(done?'Measured from the published entry, stop and target. Levels never changed.':'Being right on direction is not a trade. The entry, stop and target decide what counts.',80,900,54,W-160,C.ink,{alpha:(u-.7)*3})
+  P.punch(done?['Finished trades:',a.wins+' won, '+a.losses+' lost']:[a.right+' of '+a.tracked+' moved','the right way.'],80,620,118,u,C.ink,C.gold)
+  P.wrap(done?'Measured from the published entry, stop and target. Levels never changed.':'None of them finished a trade. Direction is the easy part. The fill, the stop and the target decide what counts.',80,900,54,W-160,C.ink,{alpha:(u-.7)*3})
  })
 }
 // ---- Price action reads ------------------------------------------------
@@ -247,12 +328,19 @@ function drawScore(g,a,t){
 const FIELD={open:1,high:2,low:3,close:4},SPAN={'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5}
 const FRAME={'15m':'15 minute','1H':'1 hour','4H':'4 hour','1D':'Daily','1W':'Weekly'}
 const nyTime=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})
+// With a recording, r.voice.words holds the second each caption word is spoken. Without one, captions keep a reading pace.
 function readStory(r){
  const at=ref=>r.bars[ref[0]].find(b=>b[0]===Date.parse(ref[1]))[FIELD[ref[2]]]
- let t=0
- const beats=r.beats.map(b=>{
-  const start=t,cues=b.say.map(s=>{const c={s,t};t+=Math.max(1.15,s.split(' ').length/3+(/[.?!]$/.test(s)?.42:.12));return c})
-  t+=.35
+ let t=0,spoken=0
+ const beats=r.beats.map((b,n)=>{
+  let start=t,cues
+  if(r.voice){
+   cues=b.say.map(s=>{const at=r.voice.words[spoken++];return {s,t:at[0]-.06,at}})
+   start=n?cues[0].t-.2:0;t=(r.voice.words[spoken]?.[0]??r.voice.seconds+.26)-.26
+  }else{
+   cues=b.say.map(s=>{const c={s,t};t+=Math.max(1.15,s.split(' ').length/3+(/[.?!]$/.test(s)?.42:.12));return c})
+   t+=.35
+  }
   const rows=r.bars[b.tf].filter(x=>x[0]>=Date.parse(b.from)&&(!b.to||x[0]<=Date.parse(b.to)))
   const cue=i=>i<cues.length?cues[i].t:t,v=b.reveal,k=v?rows.findIndex(x=>x[0]>=Date.parse(v.from)):rows.length
   // Hidden candles arrive with the sentence that describes them.
@@ -275,7 +363,7 @@ function drawRead(g,a,t){
   const lo0=Math.min(...b.rows.map(r=>r[3]),...lv.map(l=>l.v)),hi0=Math.max(...b.rows.map(r=>r[2]),...lv.map(l=>l.v)),m=(hi0-lo0)*.09,lo=lo0-m,hi=hi0+m
   const y=v=>Y+(hi-v)/(hi-lo)*CH,G=262,slot=(CW-G-14)/b.rows.length,cw=Math.min(34,slot*.68),x=time=>X+slot*((time-b.rows[0][0])/SPAN[b.tf]+.5)
   g.save();g.beginPath();g.rect(0,Y-30,W,CH+60);g.clip()
-  for(const k of b.marks||[])if(k.kind==='zone'){const p=on(k.on);P.box(x(Date.parse(k.from))-slot/2,Y-30,(x(Date.parse(k.to))-x(Date.parse(k.from))+slot)*p,CH+60,0,'#ff787e1f')}
+  for(const k of b.marks||[])if(k.kind==='band'){const p=on(k.on),[q,r]=k.levels.map(l=>y(a.at(a.levels[l].ref)));P.box(X,Math.min(q,r),(CW-G)*p,Math.abs(q-r),0,'#ffffff14')}else if(k.kind==='zone'){const p=on(k.on);P.box(x(Date.parse(k.from))-slot/2,Y-30,(x(Date.parse(k.to))-x(Date.parse(k.from))+slot)*p,CH+60,0,'#ff787e1f')}
   b.rows.forEach((r,i)=>{
    const p=b.born[i]<0?1:ease((t-b.born[i])/.25);if(p<=0)return
    const c=r[4]>=r[1]?C.up:C.down,cx=x(r[0]),mid=(r[1]+r[4])/2,f=v=>y(mix(mid,v,p))
@@ -293,15 +381,15 @@ function drawRead(g,a,t){
   })
   for(const k of b.marks||[]){
    // A ring waits for its candle.
-   const n=k.ref?b.rows.findIndex(r=>r[0]===Date.parse(k.ref[1])):-1,p=Math.min(on(k.on),n<0||b.born[n]<0?1:ease((t-b.born[n]-.2)/.3));if(p<=0||k.kind==='zone')continue
+   const n=k.ref?b.rows.findIndex(r=>r[0]===Date.parse(k.ref[1])):-1,p=Math.min(ease((t-b.cue(k.on)-(k.wait||0))/.4),n<0||b.born[n]<0?1:ease((t-b.born[n]-.2)/.3));if(p<=0||k.kind==='zone'||k.kind==='band')continue
    g.save();g.globalAlpha=alpha*p
-   if(k.kind==='time'){const cx=x(Date.parse(k.time))-slot/2;g.setLineDash([8,10]);g.strokeStyle=C.dim;g.lineWidth=2;g.beginPath();g.moveTo(cx,Y);g.lineTo(cx,Y+CH);g.stroke();P.text(k.label,cx-14,Y+16,32,C.ink,{w:700,align:'right'})}
-   else{const cx=x(Date.parse(k.ref[1])),cy=y(a.at(k.ref));g.strokeStyle=C.lime;g.lineWidth=k.kind==='dot'?4:6;g.beginPath();g.arc(cx,cy,(k.kind==='dot'?17:30)*(1.5-.5*p),0,7);g.stroke()}
+   if(k.kind==='time'){const cx=x(Date.parse(k.time))-slot/2;g.setLineDash([8,10]);g.strokeStyle=C.dim;g.lineWidth=2;g.beginPath();g.moveTo(cx,Y);g.lineTo(cx,Y+CH);g.stroke();P.text(k.label,cx+(k.right?14:-14),Y+16,32,C.ink,{w:700,align:k.right?'left':'right'})}
+   else{const cx=x(Date.parse(k.ref[1])),cy=y(a.at(k.ref));g.strokeStyle=C.lime;g.lineWidth=k.kind==='dot'?4:6;g.beginPath();g.arc(cx,cy,(k.kind==='dot'?17:30)*(1.5-.5*p),0,7);g.stroke();if(k.tag)P.text(Math.round(a.at(k.ref)).toLocaleString('en-US'),cx-(k.left||0),cy+(k.ref[2]==='high'?-44:74),38,C.lime,{w:800,align:'center'})}
    g.restore()
   }
   // Dates below the chart, in New York time for intraday candles.
-  const lab=r=>b.tf==='1D'?short(new Date(r[0]).toISOString().slice(0,10)):new Date(r[0]).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'})+', '+nyTime(r[0])+' ET'
-  for(const [i,al] of [[0,'left'],[b.rows.length-1,'right']])P.text(lab(b.rows[i]),i?x(b.rows[i][0])+slot/2:X,Y+FULL+64,35,C.dim,{w:500,align:al})
+  const lab=(r,end)=>b.tf==='1D'?short(new Date(r[0]).toISOString().slice(0,10)):new Date(r[0]+(end?SPAN[b.tf]:0)).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'})+', '+nyTime(r[0]+(end?SPAN[b.tf]:0))+' ET'
+  for(const [i,al] of [[0,'left'],[b.rows.length-1,'right']])P.text(lab(b.rows[i],i>0),i?x(b.rows[i][0])+slot/2:X,Y+FULL+64,35,C.dim,{w:500,align:al})
   g.restore()
  }
  // Moving down a timeframe pushes in. Moving up pulls back.
@@ -313,21 +401,21 @@ function drawRead(g,a,t){
  P.text(a.symbol+'/USD',52,300,84,C.ink,{w:850});P.font(38,800);const tw=g.measureText(FRAME[beat.tf]).width+44;P.box(W-56-tw,240,tw,66,12,C.lime);P.text(FRAME[beat.tf],W-56-tw/2,287,38,'#0b1210',{w:800,align:'center'})
  P.text(a.venue.split(' ')[0]+' spot. Closed candles. Daily candles end at 7 PM ET.',56,360,30,C.dim,{w:500})
  // Captions follow the speech rhythm. The live word is lit.
- const cue=beat.cues.findLast(c=>t>=c.t)||beat.cues[0],list=cue.s.split(' '),live=Math.floor((t-cue.t)*3)
+ const cue=beat.cues.findLast(c=>t>=c.t)||beat.cues[0],list=cue.s.split(' '),live=cue.at?cue.at.findLastIndex(x=>t>=x-.03):Math.floor((t-cue.t)*3)
  let size=62;P.font(size,750);const rows=[];let row=[],w=0
  list.forEach((word,i)=>{const ww=g.measureText(word+' ').width;if(row.length&&w+ww>W-112){rows.push(row);row=[];w=0}row.push([word,i,w]);w+=ww});rows.push(row)
  rows.forEach((r,j)=>r.forEach(([word,i,wx])=>P.text(word,56+wx,1440+j*76,size,i<=live?C.ink:'#6f7c86',{w:750,track:.01})))
- P.text('Market education, not advice.',56,1672,27,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1672,29,C.lime,{w:700,align:'right'})
+ P.text('Market education, not advice.'+(a.voice?' AI voice.':''),56,1672,27,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1672,29,C.lime,{w:700,align:'right'})
 }
 function draw(g,a,t){g.save();g.clearRect(0,0,W,H);(a.type==='read'?drawRead:a.type==='score'?drawScore:drawPlan)(g,a,clamp(t,0,a.seconds));g.restore()}
 
 // ---- Sound: an original pulse, with each new candle pitched by its close. ----
-function sound(a,rate=44100){
+function sound(a,rate=44100,voice=null){
  const N=Math.ceil(a.seconds*rate),out=new Float32Array(N)
  const tone=(at,f,amp,len,slide=0)=>{const s=Math.floor(at*rate);let ph=0;for(let i=0;i<len*rate&&s+i<N;i++){const u=i/rate;ph+=2*Math.PI*(f+slide*Math.exp(-u*28))/rate;if(s+i>=0)out[s+i]+=amp*(1-Math.exp(-u*400))*Math.exp(-5*u/len)*(Math.sin(ph)+.22*Math.sin(2*ph))}}
  const root=[110,110,130.81,98],beat=.5
  // A read gets one soft note when the timeframe changes. The words carry it.
- if(a.type==='read'){for(const b of a.beats)tone(b.start,220,.05,1.6);tone(a.seconds-1.6,330,.05,1.5);return out}
+ if(a.type==='read'){for(const b of a.beats)tone(b.start,220,.05,1.6);tone(a.seconds-1.6,330,.05,1.5);if(voice)for(let i=0;i<N;i++)out[i]=out[i]*.6+(voice[i]||0);return out}
  for(let i=0;i*beat<a.seconds-.8;i++){tone(i*beat,48,.32,.3,130);if(i%2)tone(i*beat+beat/2,root[(i>>3)%4],.12,.45);if(i%8===0)for(const m of [2,2.4,3])tone(i*beat,root[(i>>3)%4]*m,.035,3.2)}
  if(a.type==='plan'){
   const v=a.bars.map(b=>b[4]),lo=Math.min(a.card.close,...v),hi=Math.max(a.card.close,...v)

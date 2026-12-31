@@ -1,4 +1,8 @@
-# Review cycle for price action reads
+# Review cycles for the social videos
+
+There are two. Price action reads are written one at a time and each needs the owner's approval. Trade idea videos are drawn from the published data every day, so the review covers how they are made. Whether a trade idea, lesson or system was any good is a separate critique and is not decided here.
+
+# Price action reads
 
 A read is a short vertical video that explains one market the way an experienced discretionary trader would: higher timeframe first, then what candles did at a level on the lower timeframe, why the time of day mattered, and what proves the read wrong. It is written for one market on one day. It is not filled in from a template.
 
@@ -12,8 +16,6 @@ The style is a seasoned trader's. The site does not say or imply that a chartere
 
 Both sign-offs belong to one exact edit. Any change to a word, level or candle voids them. `node studio/review.mjs release` copies approved reads to public/reads.json, and node check.mjs fails if anything else is there. The digest covers the script and candles, not the drawing code. After a change to public/reels.js, render and watch the approved reads again.
 
-The automatic trade idea updates in the feed do not go through this cycle. Their wording is fixed in public/reels.js and their numbers are tested in check.mjs.
-
 Render a review copy with `node studio/reels.mjs --draft OUTPUT_DIR ID`.
 
 ## After release
@@ -21,3 +23,15 @@ Look back at the read once its invalidation level or its next level trades. Note
 
 ## Voice
 Reads are captioned. A voice take is recorded only from an approved script. Paid generation needs the owner's approval each time.
+
+Keep the raw take private. Compare a fresh transcription with the script, then store the start of every caption word, the file name and the file's SHA-256 under `voice` in the read. The checks fail if the words and times do not match. Adding a voice makes a new edit, so it needs a new review and a new approval. Render it with `node studio/reels.mjs --draft --voice=FOLDER OUTPUT_DIR ID`. The recording is not committed. A released read with a voice needs its file in public/ on the hosting side before node build.mjs.
+
+# Trade idea videos
+
+These stay automatic. No one approves each video.
+
+1. **Every day, on every video.** node check.mjs runs `node studio/stories.mjs check`. It redraws each video and fails on text that is too small, off the safe area, colliding or gone too soon to read, on more than five seconds with nothing new, on stock phrases and promises, and on more than two videos with the same opening or closing line. It also draws all eight possible outcomes, including the ones not in today's feed.
+2. **After any change to public/reels.js.** The review is tied to that file. Run `node studio/stories.mjs sheet DIR` for review copies. Somebody who did not make the change scores the eight questions in studio/stories.mjs from 0 to 2 and checks the statements against the candles. It needs 13 of 16 and no zero. Record it with `node studio/stories.mjs score SCORES.json`. Until it passes, node check.mjs fails.
+3. **Once a week, or after new outcomes appear.** Repeat step 2 on the current feed even when nothing changed, because new data can make old wording repetitive or wrong. Turn each fault into a check where that is possible.
+
+Failed reviews stay in studio/stories.review.json.
