@@ -158,5 +158,125 @@
     "why": "The figures checked match the candles, and No trade is as large as the open gain. The BTC stop call relies on an earlier small note that closes before Dec 14 do not count."
    }
   }
+ },
+ {
+  "digest": "dd25384d53719fbd",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, and half of them now show the deciding candle on a full, familiar chart with its context."
+   },
+   "story": {
+    "score": 2,
+    "why": "Wide history, plan, deciding candle and result follow in order, and the zoom from the full history into the trade makes the setup easy to place."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Calls are short and sound spoken, and the endings now count sessions from the stop."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Timeframe, open-high-low-close line, price and time scales and earlier price action are all clear, and the figures match the newest candle. No scene states the date beside that candle, so it has to be read from the time scale."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Lines can be read, the zoom and the new candles keep the middle moving, and the final scene is short."
+   },
+   "phone": {
+    "score": 0,
+    "why": "Type is large, but where levels sit close together the price tags slide away from their names. On the BTC plan the word Stop sits beside 47,220 when the stop is 45,680, and NVDA, ETH, GOOGL and AMD have the same fault."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Words above the chart is clearly different. The whole-chart and close-up layouts now look almost the same, with the same frame, position and text below."
+   },
+   "honest": {
+    "score": 1,
+    "why": "Outcomes are stated plainly and plans are labelled hypothetical. The ETH and ZEC charts say Binance USD, while the site's own data calls that source a proxy."
+   }
+  }
+ },
+ {
+  "digest": "fe6cf7340f19c25c",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as stopped on day one and target on day 12. Half of them open on the deciding candle."
+   },
+   "story": {
+    "score": 2,
+    "why": "Wide history, plan, deciding candle and result follow in order, and each ending says what the plan needed and what price did instead."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Calls are short and sound spoken, and they name the price and the day that mattered."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Timeframe, candle date, open-high-low-close line, scales and earlier price action are all clear, and the plan box starts where the plan was published."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Lines can be read, the zoom and new candles keep the middle moving, and the final scene is short."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Each level name now sits inside its own price tag, so Entry, Stop and Target read correctly even where they cluster. Short lead lines show the true price."
+   },
+   "variety": {
+    "score": 2,
+    "why": "The close-up of about 12 candles, the whole chart and the words above the chart now look clearly different from one another."
+   },
+   "honest": {
+    "score": 0,
+    "why": "The crypto videos count their percent move since the plan from the Dec 11 close, but the plan is dated Dec 13 and the chart shows that day's close. Bitcoin says +6.5% when the move from the Dec 13 close is +5.0%, and for two candles it says price is with the long when it is below that close."
+   }
+  }
+ },
+ {
+  "digest": "add585d2b31f11cf",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as stopped on day one and target on day 12. Half of them open on the deciding candle."
+   },
+   "story": {
+    "score": 2,
+    "why": "Wide history, plan, deciding candle and result follow in order, and each ending says what the plan needed and what price did instead."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Calls are short and sound spoken, and they name the price and the day that mattered."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Timeframe, candle date, open-high-low-close line, scales and earlier price action are all clear, and the plan box starts where the plan was published."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Lines can be read, new candles and calls keep the middle moving, and the final scene is short."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Each level name now sits inside its own price tag, so Entry, Stop and Target read correctly even where they cluster. Short lead lines show the true price."
+   },
+   "variety": {
+    "score": 2,
+    "why": "The close-up of about 12 candles, the whole chart and the words above the chart now look clearly different from one another."
+   },
+   "honest": {
+    "score": 1,
+    "why": "Every percentage now names the Dec 11 close and matches the data, and plans are labelled hypothetical. Two crypto setup lines still describe Dec 11 on a chart that ends Dec 13: Bitcoin buyers need to take back 47,465 when it had already closed at 47,647, and the Zcash stop is 0.5 of an average day when it is 0.7 by Dec 13."
+   }
+  }
  }
 ]

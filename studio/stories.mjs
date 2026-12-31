@@ -22,6 +22,7 @@ export const CARD={
  variety:'Watch five in a row. Do they feel like five videos and not one template?',
  honest:'Is a miss or a loss as loud as a win, and is it plain that no trade was real?'
 }
+const day=d=>new Date(d.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 // Records what is drawn and where. Letter widths are estimates, so limits below leave room.
 function recorder(){
  let m={x:0,y:0,s:1,a:1,font:20},stack=[],texts=[]
@@ -43,23 +44,38 @@ export function inspect(a){
    if(x.x<40||x.x+x.w>1050||x.y<110||x.y+x.h>1690)bad.add('Text off the safe area: '+x.s)
    for(const y of on)if(x!==y&&x.y<y.y+y.h+3&&y.y<x.y+x.h+3&&x.x<y.x+y.w-8&&y.x<x.x+x.w-8)bad.add('Text collides: '+[x.s,y.s].sort().join(' / '))
   }
+  // A level's name has to sit beside its own price.
+  if(a.type==='plan')for(const x of on)if(x.size<40&&/^(Target|Entry|Stop)$/.test(x.s)&&!on.some(y=>y.x>x.x&&y.x-x.x-x.w<60&&Math.abs(y.y-x.y)<10&&y.s===kit.price(a.card[x.s.toLowerCase()])))bad.add(x.s+' sits beside another price')
   const key=on.map(x=>x.s).join('|');if(key!==last){last=key;since=t}
   if(t-since>5.5)bad.add('Nothing new for over 5 seconds after '+since.toFixed(0)+'s')
   if(a.type==='plan')for(const line of [...a.calls.map(c=>c.s),...a.plan,a.lesson]){const first=line.split(' ').slice(0,3).join(' ');if(on.some(x=>x.s.startsWith(first)))seen.set(line,(seen.get(line)||0)+STEP)}
  }
+ if(a.type==='plan'&&a.n&&a.seconds-since>3.2)bad.add('The last line holds for '+(a.seconds-since).toFixed(1)+' seconds')
  if(a.type==='plan')for(const [line,time] of seen)if(time<line.split(' ').length/4.4)bad.add(`Up for ${time.toFixed(1)}s, too short to read: ${line}`)
  if(a.type==='plan'&&a.n)for(const c of a.calls)if(!seen.has(c.s))bad.add('Never shown: '+c.s)
  // What a line says a candle did has to be inside that candle.
  const num=s=>+s.replace(/,/g,'').replace(/\.$/,''),off=(x,y)=>Math.abs(x-y)>(y>=10000?.51:.0051)
  for(const c of a.calls||[]){
-  const b=a.bars[c.i],m=/(?:Now it trades|Tags the|Takes out the|There’s the \w+ to|There goes the|^Trades(?: through)?) ([\d,.]+)/.exec(c.s),v=m&&num(m[1]),e=v>=10000?.51:.0051
+  const b=a.bars[c.i],m=/(?:Tags the|Takes out the|There’s the \w+ to|There goes the|^Trades(?: through)?) ([\d,.]+)/.exec(c.s)||/^\w+ \d+: ([\d,.]+) trades/.exec(c.s),v=m&&num(m[1]),e=v>=10000?.51:.0051
   if(m&&(v<b[3]-e||v>b[2]+e))bad.add('That candle did not trade there: '+c.s)
   const gives=/^The ([\d,.]+) stop gives way/.exec(c.s);if(gives&&(num(gives[1])<b[3]||num(gives[1])>b[2]))bad.add('That candle did not trade there: '+c.s)
+  const back=/closes back (?:over|under) ([\d,.]+)/.exec(c.s);if(back&&(num(back[1])!==+a.card.entry.toFixed(a.card.entry>=10000?0:2)||a.k*(b[4]-a.card.entry)<=0))bad.add('That candle did not close there: '+c.s)
   const g=/(?:gaps past|Gaps past the) ([\d,.]+)/i.exec(c.s);if(g&&num(g[1])>=b[3]&&num(g[1])<=b[2])bad.add('That was not a gap: '+c.s)
  }
+ // A call stays up until the next one, so it has to be true of every candle it covers.
+ ;(a.calls||[]).forEach((c,i)=>{
+  const under=a.bars.slice(c.i,a.calls[i+1]?.i??a.n),k=a.k,date=/^(\w+ \d+): /.exec(c.s)
+  if(/^Now\b/.test(c.s))bad.add('Says now, but stays up after that candle: '+c.s)
+  if(date&&date[1]!==day(a.bars[c.i][0]))bad.add('Wrong date: '+c.s)
+  const back=/has to come back to ([\d,.]+)/.exec(c.s);if(back&&under.slice(1).some(b=>k*((k>0?b[3]:b[2])-a.card.entry)<=0))bad.add('It already came back: '+c.s)
+  if(/so far/.test(c.s)&&under.some(b=>k*((k>0?b[2]:b[3])-num(/^([\d,.]+)/.exec(c.s)[1]))>(num(/^([\d,.]+)/.exec(c.s)[1])>=10000?.51:.0051)))bad.add('Price went further while this was up: '+c.s)
+ })
+ if(/\blater\b/.test(a.lesson||''))bad.add('Later than what? '+a.lesson)
+ const gapDays=/(\d+) (?:day|session)s? after the stop/.exec(a.lesson||'')
+ if(gapDays&&+gapDays[1]!==a.calls.find(c=>/That was the target/.test(c.s))?.i-a.at)bad.add('Wrong count: '+a.lesson)
  const far=/After the .+ close, the (lowest|highest) it got was ([\d,.]+)/.exec(a.lesson||'')
  if(far){const rows=a.bars.filter(b=>b[0]>a.confirmed),x=far[1]==='lowest'?Math.min(...rows.map(b=>b[3])):Math.max(...rows.map(b=>b[2]));if(off(num(far[2]),x))bad.add('Not the '+far[1]+': '+a.lesson)}
- const then=/then (fell|ran) to ([\d,.]+)/.exec(a.lesson||'')
+ const then=/It (fell|ran) to ([\d,.]+) first/.exec(a.lesson||'')
  if(then){const hit=a.calls.find(c=>/That was the target/.test(c.s))?.i??a.n-1,rows=a.bars.slice(a.at,hit+1),x=then[1]==='fell'?Math.min(...rows.map(b=>b[3])):Math.max(...rows.map(b=>b[2]));if(off(num(then[2]),x))bad.add('Not the extreme: '+a.lesson)}
  const said=a.title+' '+a.text+' '+(a.calls||[]).map(c=>c.s).join(' ')
  for(const [name,re] of [['Stock phrase',STALE],['Promise or instruction',PROMISE],['Claims a credential or a position',PERSONA]]){const m=re.exec(said);if(m)bad.add(name+': '+m[0])}

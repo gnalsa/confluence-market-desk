@@ -35,3 +35,9 @@ These stay automatic. No one approves each video.
 3. **Once a week, or after new outcomes appear.** Repeat step 2 on the current feed even when nothing changed, because new data can make old wording repetitive or wrong. Turn each fault into a check where that is possible.
 
 Failed reviews stay in studio/stories.review.json.
+
+# The chart
+
+Reads and trade idea videos share one chart, `chart()` in public/reels.js. It follows a desktop charting layout: timeframe row, OHLC line, grid, price scale, time scale and volume. Show the history that gives a move its context before zooming in. Volume appears only when every candle has it.
+
+Markup stays light. Colors, line weights, ring sizes and shading live in the `CHART` constant above that function, so the amount of markup can change without touching the videos. Do not mark what the price or time scale already says.
