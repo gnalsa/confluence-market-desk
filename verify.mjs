@@ -23,6 +23,7 @@ const healthReport=await (await go('/api/health')).json()
 assert.equal(healthReport.markets,JSON.parse(fs.readFileSync('public/ideas.json')).cards.length)
 assert.deepEqual(healthReport.invalid,[])
 assert((await (await go('/')).text()).includes('Boiler Room Market'))
+assert.match(await (await go('/')).text(),/<meta name=description content="[^"]{50,200}">/)
 assert((await (await go('/admin',auth)).text()).includes("fetch('/api/health')"))
 for(const {id} of await (await go('/episodes.json')).json()){
  const r=await go('/'+id+'.mp4',{Range:'bytes=0-15'})
