@@ -53,6 +53,44 @@ assert.equal(partial.map.size,1)
 assert(partial.path)
 console.log(health(d))
 execFileSync('node',['--check','public/social.js'])
+// Only a read that passed its checks, an independent review and the owner's approval can be on the site.
+{
+ const {check,status,published,readAll,digest,CARD}=await import('./studio/review.mjs')
+ const all=readAll(),live=JSON.parse(fs.readFileSync('public/reads.json'))
+ assert.deepEqual(live,all.filter(([r,l])=>status(r,l).release).map(([r,l])=>published(r,l)),'Run node studio/review.mjs release')
+ for(const [r] of all)assert.deepEqual(check(r),[],r.id)
+ const base=all[0]?.[0]
+ if(base){
+  const marks=n=>Object.fromEntries(Object.keys(CARD).map(k=>[k,{score:n,why:'x'}])),d=digest(base),yes=[{digest:d}]
+  assert.equal(status(base,{}).release,false)
+  assert.equal(status(base,{scores:[{digest:d,marks:marks(2)}]}).release,false,'Needs the owner')
+  assert.equal(status(base,{approvals:yes}).release,false,'Needs a review')
+  assert.equal(status(base,{scores:[{digest:d,marks:marks(1)}],approvals:yes}).release,false,'Eight ones is not a pass')
+  assert.equal(status(base,{scores:[{digest:d,marks:{...marks(2),voice:{score:0}}}],approvals:yes}).release,false,'A zero fails')
+  const good={scores:[{digest:d,marks:marks(2)}],approvals:yes};assert.equal(status(base,good).release,true)
+  const edit=f=>{const c=structuredClone(base);f(c);return c}
+  assert.equal(status(edit(c=>{c.title+=' '}),good).release,false,'An edit voids both')
+  const broken=(f,re)=>assert(check(edit(f)).some(x=>re.test(x)),String(re))
+  const first=c=>c.beats[0].say
+  broken(c=>{first(c)[0]='It is sitting at 12,345 now.'},/Untraced number/)
+  broken(c=>{c.facts[0][1]=[c.facts[0][1][0],c.facts[0][1][1],'open']},/does not match its candle/)
+  broken(c=>{const x=c.claims.find(x=>x.test==='closeBelow');x.test='closeAbove'},/Claim fails/)
+  broken(c=>{first(c)[0]='Let’s dive in.'},/Stock phrase/)
+  broken(c=>{first(c)[0]='As a CMT, I like it.'},/credential/)
+  broken(c=>{first(c)[0]='This is risk free.'},/Promise/)
+  broken(c=>{c.beats.reverse()},/Order must be/)
+  broken(c=>{delete c.invalidation},/No invalidation/)
+  broken(c=>{c.bars['15m'].splice(20,1)},/Gap in 15m/)
+  broken(c=>{c.asOf=new Date(Date.parse(c.asOf)-1).toISOString()},/unfinished candle/)
+ }
+ const {swings,events,roll}=await import('./studio/tape.mjs')
+ const row=(t,o,h,l,c)=>[t,o,h,l,c,1]
+ assert.deepEqual(swings([1,2,5,2,1].map((h,i)=>row(i,1,h,1-i/9,1)),2).map(x=>[x.side,x.time]),[['high',2]])
+ const lv=[{name:'x',price:10,known:0}]
+ assert.equal(events([row(0,11,12,10.5,11),row(1,11,11,9,10.5)],lv)[0].kind,'raid below, closed back above')
+ assert.equal(events([row(0,9,9.5,8,9),row(1,9,12,9,11)],lv)[0].kind,'close above')
+ assert.equal(roll([0,1,2].map(i=>row(i,1,2,1,2)),1,4).length,0,'Never roll up an incomplete candle')
+}
 // Stories restate the engine. They cannot invent a status, a level or a number.
 {
  execFileSync('node',['--check','public/reels.js']);execFileSync('node',['--check','studio/reels.mjs'])
@@ -62,15 +100,17 @@ execFileSync('node',['--check','public/social.js'])
   for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
   return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
  },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
- const review=f=>{
-  const stories=kit.build(f)
+ const {readAll}=await import('./studio/review.mjs')
+ const review=(f,reads=[])=>{
+  const stories=kit.build(f,reads)
   assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
   for(const a of stories){
-   assert(a.seconds>5&&a.seconds<30&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
+   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:30)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
    for(let t=0;t<=a.seconds;t+=.4)kit.draw(ink(),a,t)
   }
   return stories
  }
+ review(d,readAll().map(x=>x[0]))
  const stories=review(d),plans=stories.filter(a=>a.type==='plan')
  assert.equal(plans.length,d.cards.length-(d.followUp?.filter(x=>x.status==='On hold').length??0))
  for(const a of plans){

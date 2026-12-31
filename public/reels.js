@@ -33,7 +33,7 @@ function words(a){
  if(status==='Confirmed')return {hook:['It broke out.','No entry yet.'],lesson:'Waiting for price to come back to the entry.'}
  return {hook:['Still waiting','for the trigger.'],lesson:`No daily close ${k>0?'above':'below'} the trigger yet.`}
 }
-function build(feed){
+function build(feed,reads=[]){
  const review=feed.sources?.followUp,stories=[]
  const usable=review&&review.edition===feed.asOf&&review.published===feed.published
  for(const card of feed.cards){
@@ -69,7 +69,8 @@ function build(feed){
   stories.unshift({id:'scoreboard',type:'score',groups,moves,wins,losses,right,held,tracked:tracked.length,total:feed.cards.length,published:feed.published,through,seconds:17.5,title:'How the trade ideas are playing out',
    text:`${feed.cards.length} ideas published ${short(feed.published)}. ${groups.map(g=>g.label+': '+g.names.length).join('. ')}. Through ${short(through)}, ${right} of ${tracked.length} tracked prices moved the way the idea leaned. Completed trades: ${wins} reached the target, ${losses} stopped out.`})
  }
- return stories
+ // Reviewed reads lead. They are frozen, so the newest comes first.
+ return [...reads.map(readStory),...stories]
 }
 
 // ---- Drawing ------------------------------------------------------------
@@ -241,13 +242,92 @@ function drawScore(g,a,t){
   P.wrap(done?'Measured from the published entry, stop and target. Levels never changed.':'Being right on direction is not a trade. The entry, stop and target decide what counts.',80,900,54,W-160,C.ink,{alpha:(u-.7)*3})
  })
 }
-function draw(g,a,t){g.save();g.clearRect(0,0,W,H);(a.type==='score'?drawScore:drawPlan)(g,a,clamp(t,0,a.seconds));g.restore()}
+// ---- Price action reads ------------------------------------------------
+// A reviewed script over frozen candles. Each phrase, level and mark is placed by the script, not a template.
+const FIELD={open:1,high:2,low:3,close:4},SPAN={'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5}
+const FRAME={'15m':'15 minute','1H':'1 hour','4H':'4 hour','1D':'Daily','1W':'Weekly'}
+const nyTime=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})
+function readStory(r){
+ const at=ref=>r.bars[ref[0]].find(b=>b[0]===Date.parse(ref[1]))[FIELD[ref[2]]]
+ let t=0
+ const beats=r.beats.map(b=>{
+  const start=t,cues=b.say.map(s=>{const c={s,t};t+=Math.max(1.15,s.split(' ').length/3+(/[.?!]$/.test(s)?.42:.12));return c})
+  t+=.35
+  const rows=r.bars[b.tf].filter(x=>x[0]>=Date.parse(b.from)&&(!b.to||x[0]<=Date.parse(b.to)))
+  const cue=i=>i<cues.length?cues[i].t:t,v=b.reveal,k=v?rows.findIndex(x=>x[0]>=Date.parse(v.from)):rows.length
+  // Hidden candles arrive with the sentence that describes them.
+  const born=rows.map((_,i)=>{if(i<k)return -1
+   if(v.steps){let n=i-k;for(const [j,count] of v.steps){if(n<count)return cue(j)+.15+n*.45;n-=count}return cue(cues.length)}
+   const a=cue(v.on)+.15,z=v.until==null?a+.1:cue(v.until+1)-.4;return a+(i-k)*Math.max(.05,(z-a)/Math.max(1,rows.length-k))})
+  return {...b,start,end:t,cues,rows,born,cue}
+ })
+ return {...r,type:'read',seconds:t+1.2,beats,at,through:r.asOf.slice(0,10),lesson:r.thesis,text:beats.flatMap(b=>b.say).join(' '),stamp:day(r.asOf.slice(0,10),{month:'short',day:'numeric'})+', '+nyTime(r.asOf)+' ET'}
+}
+function drawRead(g,a,t){
+ const P=painter(g),X=56,Y=470,CW=968,FULL=800,INK={gold:C.gold,dim:'#aab6bf',blue:'#8abfff',up:C.up,down:C.down}
+ g.globalAlpha=1;g.fillStyle='#0b0e12';g.fillRect(0,0,W,H)
+ const n=Math.max(0,a.beats.findLastIndex(b=>t>=b.start)),beat=a.beats[n]
+ const scene=(b,alpha,zoom)=>{
+  if(alpha<=0)return
+  const CH=b.volume?FULL-190:FULL
+  g.save();g.globalAlpha=alpha;g.translate(W/2,Y+FULL/2);g.scale(zoom,zoom);g.translate(-W/2,-Y-FULL/2)
+  const on=i=>ease((t-b.cue(i))/.4),lv=Object.entries(b.levels).map(([k,i])=>({...a.levels[k],v:a.at(a.levels[k].ref),p:on(i)}))
+  const lo0=Math.min(...b.rows.map(r=>r[3]),...lv.map(l=>l.v)),hi0=Math.max(...b.rows.map(r=>r[2]),...lv.map(l=>l.v)),m=(hi0-lo0)*.09,lo=lo0-m,hi=hi0+m
+  const y=v=>Y+(hi-v)/(hi-lo)*CH,G=262,slot=(CW-G-14)/b.rows.length,cw=Math.min(34,slot*.68),x=time=>X+slot*((time-b.rows[0][0])/SPAN[b.tf]+.5)
+  g.save();g.beginPath();g.rect(0,Y-30,W,CH+60);g.clip()
+  for(const k of b.marks||[])if(k.kind==='zone'){const p=on(k.on);P.box(x(Date.parse(k.from))-slot/2,Y-30,(x(Date.parse(k.to))-x(Date.parse(k.from))+slot)*p,CH+60,0,'#ff787e1f')}
+  b.rows.forEach((r,i)=>{
+   const p=b.born[i]<0?1:ease((t-b.born[i])/.25);if(p<=0)return
+   const c=r[4]>=r[1]?C.up:C.down,cx=x(r[0]),mid=(r[1]+r[4])/2,f=v=>y(mix(mid,v,p))
+   g.globalAlpha=alpha*p;g.strokeStyle=c;g.lineWidth=Math.max(2,cw*.12);g.beginPath();g.moveTo(cx,f(r[2]));g.lineTo(cx,f(r[3]));g.stroke()
+   P.box(cx-cw/2,Math.min(f(r[1]),f(r[4])),cw,Math.max(3,Math.abs(f(r[1])-f(r[4]))),3,c)
+  })
+  g.restore();g.globalAlpha=alpha
+  if(b.volume){const top=Math.max(...b.rows.map(r=>r[5])),big=Date.parse(b.volume);b.rows.forEach((r,i)=>{const p=b.born[i]<0?1:ease((t-b.born[i])/.25);if(p>0){g.globalAlpha=alpha*(r[0]===big?1:.45);const h=125*r[5]/top*p;P.box(x(r[0])-cw/2,Y+FULL-h,cw,h,2,r[0]===big?C.gold:r[4]>=r[1]?C.up:C.down)}});g.globalAlpha=alpha;P.text('Volume',X+CW-G+26,Y+FULL-10,31,C.dim,{w:600})}
+  // Names and prices sit in their own column so they never cover a candle.
+  const col=lv.filter(l=>l.p>0).sort((p,q)=>q.v-p.v),spot=col.map(l=>y(l.v));for(let i=1;i<spot.length;i++)spot[i]=Math.max(spot[i],spot[i-1]+92)
+  for(let i=spot.length-1,cap=Y+CH-16;i>=0;i--,cap-=92)spot[i]=Math.min(spot[i],cap)
+  col.forEach((l,i)=>{
+   const c=INK[l.tone]||C.ink,ly=y(l.v),end=X+CW-G;g.save();g.globalAlpha=alpha*l.p;g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.moveTo(X,ly);g.lineTo(mix(X,end,l.p),ly);if(l.p>.9)g.lineTo(end+18,spot[i]);g.stroke()
+   P.text(l.label,end+26,spot[i]-10,34,c,{w:600,max:G-26});P.text(Math.round(l.v).toLocaleString('en-US'),end+26,spot[i]+34,46,c,{w:800});g.restore()
+  })
+  for(const k of b.marks||[]){
+   // A ring waits for its candle.
+   const n=k.ref?b.rows.findIndex(r=>r[0]===Date.parse(k.ref[1])):-1,p=Math.min(on(k.on),n<0||b.born[n]<0?1:ease((t-b.born[n]-.2)/.3));if(p<=0||k.kind==='zone')continue
+   g.save();g.globalAlpha=alpha*p
+   if(k.kind==='time'){const cx=x(Date.parse(k.time))-slot/2;g.setLineDash([8,10]);g.strokeStyle=C.dim;g.lineWidth=2;g.beginPath();g.moveTo(cx,Y);g.lineTo(cx,Y+CH);g.stroke();P.text(k.label,cx-14,Y+16,32,C.ink,{w:700,align:'right'})}
+   else{const cx=x(Date.parse(k.ref[1])),cy=y(a.at(k.ref));g.strokeStyle=C.lime;g.lineWidth=k.kind==='dot'?4:6;g.beginPath();g.arc(cx,cy,(k.kind==='dot'?17:30)*(1.5-.5*p),0,7);g.stroke()}
+   g.restore()
+  }
+  // Dates below the chart, in New York time for intraday candles.
+  const lab=r=>b.tf==='1D'?short(new Date(r[0]).toISOString().slice(0,10)):new Date(r[0]).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'})+', '+nyTime(r[0])+' ET'
+  for(const [i,al] of [[0,'left'],[b.rows.length-1,'right']])P.text(lab(b.rows[i]),i?x(b.rows[i][0])+slot/2:X,Y+FULL+64,35,C.dim,{w:500,align:al})
+  g.restore()
+ }
+ // Moving down a timeframe pushes in. Moving up pulls back.
+ const p=n?ease((t-beat.start)/.45):1,prev=a.beats[n-1]
+ if(p<1){const z=SPAN[beat.tf]<SPAN[prev.tf]?1:SPAN[beat.tf]>SPAN[prev.tf]?-1:0;scene(prev,1-p,1+.16*p*z);scene(beat,p,1-.12*(1-p)*z)}else scene(beat,1,1)
+ g.globalAlpha=1
+ g.fillStyle=C.lime;for(let i=0;i<3;i++){const x=56+i*22;g.beginPath();g.moveTo(x,176);g.lineTo(x+18,142);g.lineTo(x+31,142);g.lineTo(x+13,176);g.fill()}
+ P.text('Boiler Room Market',148,172,33,C.ink,{w:700});P.text(a.stamp,W-56,172,28,C.dim,{w:600,align:'right'})
+ P.text(a.symbol+'/USD',52,300,84,C.ink,{w:850});P.font(38,800);const tw=g.measureText(FRAME[beat.tf]).width+44;P.box(W-56-tw,240,tw,66,12,C.lime);P.text(FRAME[beat.tf],W-56-tw/2,287,38,'#0b1210',{w:800,align:'center'})
+ P.text(a.venue.split(' ')[0]+' spot. Closed candles. Daily candles end at 7 PM ET.',56,360,30,C.dim,{w:500})
+ // Captions follow the speech rhythm. The live word is lit.
+ const cue=beat.cues.findLast(c=>t>=c.t)||beat.cues[0],list=cue.s.split(' '),live=Math.floor((t-cue.t)*3)
+ let size=62;P.font(size,750);const rows=[];let row=[],w=0
+ list.forEach((word,i)=>{const ww=g.measureText(word+' ').width;if(row.length&&w+ww>W-112){rows.push(row);row=[];w=0}row.push([word,i,w]);w+=ww});rows.push(row)
+ rows.forEach((r,j)=>r.forEach(([word,i,wx])=>P.text(word,56+wx,1440+j*76,size,i<=live?C.ink:'#6f7c86',{w:750,track:.01})))
+ P.text('Market education, not advice.',56,1672,27,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1672,29,C.lime,{w:700,align:'right'})
+}
+function draw(g,a,t){g.save();g.clearRect(0,0,W,H);(a.type==='read'?drawRead:a.type==='score'?drawScore:drawPlan)(g,a,clamp(t,0,a.seconds));g.restore()}
 
 // ---- Sound: an original pulse, with each new candle pitched by its close. ----
 function sound(a,rate=44100){
  const N=Math.ceil(a.seconds*rate),out=new Float32Array(N)
  const tone=(at,f,amp,len,slide=0)=>{const s=Math.floor(at*rate);let ph=0;for(let i=0;i<len*rate&&s+i<N;i++){const u=i/rate;ph+=2*Math.PI*(f+slide*Math.exp(-u*28))/rate;if(s+i>=0)out[s+i]+=amp*(1-Math.exp(-u*400))*Math.exp(-5*u/len)*(Math.sin(ph)+.22*Math.sin(2*ph))}}
  const root=[110,110,130.81,98],beat=.5
+ // A read gets one soft note when the timeframe changes. The words carry it.
+ if(a.type==='read'){for(const b of a.beats)tone(b.start,220,.05,1.6);tone(a.seconds-1.6,330,.05,1.5);return out}
  for(let i=0;i*beat<a.seconds-.8;i++){tone(i*beat,48,.32,.3,130);if(i%2)tone(i*beat+beat/2,root[(i>>3)%4],.12,.45);if(i%8===0)for(const m of [2,2.4,3])tone(i*beat,root[(i>>3)%4]*m,.035,3.2)}
  if(a.type==='plan'){
   const v=a.bars.map(b=>b[4]),lo=Math.min(a.card.close,...v),hi=Math.max(a.card.close,...v)

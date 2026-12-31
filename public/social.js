@@ -34,10 +34,10 @@ function bindStudy(){
 
 // The story feed draws the active story live. Nothing is downloaded and no quote is fetched.
 let sound=false,ctx=null,stopStories=()=>{}
-function storyFeed(root,wanted){
+function storyFeed(root,wanted,reads){
  stopStories()
- const kit=reelKit(),stories=kit.build(feed),still=matchMedia('(prefers-reduced-motion: reduce)').matches
- const kinds=[['All',()=>true],['Entered',a=>['Open','Target','Stopped'].includes(a.status)],['Missed',a=>a.status==='Missed'],['Unclear',a=>a.status==='Ambiguous'],['Stopped first',a=>a.status==='Invalidated'],['Waiting',a=>['Waiting','Confirmed'].includes(a.status)]].filter(([,f])=>stories.some(f))
+ const kit=reelKit(),stories=kit.build(feed,reads),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const kinds=[['All',()=>true],['Price action',a=>a.type==='read'],['Entered',a=>['Open','Target','Stopped'].includes(a.status)],['Missed',a=>a.status==='Missed'],['Unclear',a=>a.status==='Ambiguous'],['Stopped first',a=>a.status==='Invalidated'],['Waiting',a=>['Waiting','Confirmed'].includes(a.status)]].filter(([,f])=>stories.some(f))
  let kind='All',shown=[],items=[],now=-1,t=0,playing=false,prev=0,raf=0,node=null,recorder=null,seen=null
  const paint=(i,at)=>kit.draw(items[i].g,shown[i],at)
  const size=(i,w)=>{const {cv,g}=items[i];if(cv.width!==w){cv.width=w;cv.height=w*16/9;g.scale(w/kit.W,w/kit.W)}}
@@ -97,6 +97,7 @@ function storyFeed(root,wanted){
   t=0;paint(now,0);recorder.start();playing=true;prev=0;hear(dest);ui();raf=requestAnimationFrame(tick)
  }
  function facts(a){
+  if(a.type==='read')return Object.values(a.levels).sort((x,y)=>a.at(y.ref)-a.at(x.ref)).map(l=>`<div class=fact><span>${esc(l.label)}</span><b>${kit.price(a.at(l.ref))}</b></div>`).join('')
   if(a.type==='score')return a.groups.map(g=>`<div class=fact><span>${g.label}</span><b>${g.names.length}</b></div>`).join('')
   const c=a.card;return [['Direction',a.k>0?'Long':'Short'],['Trigger',kit.price(c.trigger)],['Entry',kit.price(c.entry)],['Stop',kit.price(c.stop)],['Target',kit.price(c.target)],...(a.n?[['Close '+kit.short(a.through),kit.price(a.close)],['Since the plan',kit.signed(a.move)+'%']]:[]),...(a.status==='Open'?[['Open result',kit.signed(a.r,2)+'R']]:[])].map(([x,y])=>`<div class=fact><span>${x}</span><b>${y}</b></div>`).join('')
  }
@@ -104,7 +105,7 @@ function storyFeed(root,wanted){
   pause();seen?.disconnect();now=-1
   const test=kinds.find(x=>x[0]===kind)[1];shown=stories.filter(test)
   root.innerHTML=`<div class="bar storybar"><div class=filters>${kinds.map(([x,f])=>`<button data-kind="${x}" class="${x===kind?'selected':''}" aria-pressed="${x===kind}">${x} ${stories.filter(f).length}</button>`).join('')}</div><div class="flex desktop"><button class=btn data-step=-1>↑ Previous</button><button class=btn data-step=1>Next ↓</button></div></div>
-  <div class=stories tabindex=0 aria-label="Trade idea stories">${shown.map((a,i)=>`<article class=story data-i=${i}><div class=reel><button class=reelstage aria-description="${esc(a.text)}"><canvas width=540 height=960></canvas></button><i class=reelbar></i><div class=reelacts><button class=btn data-act=sound></button><button class=btn data-act=share>Share</button><button class=btn data-act=save>Save video</button></div></div><div class="panel pad storyinfo"><small>${a.type==='score'?'ALL TRADE IDEAS':esc(a.card.symbol)+' · '+esc(a.card.group).toUpperCase()} · ${Math.round(a.seconds)} SEC</small><h2>${esc(a.title)}</h2><p>${esc(a.lesson||a.text)}</p>${facts(a)}<div class=tags>${a.type==='score'?'<button class=btn data-act=record>Track record</button>':'<button class=btn data-act=plan>Open the plan</button>'+link(a.card.url,'Price source')}</div><p class=storynote role=status></p></div></article>`).join('')}</div>`
+  <div class=stories tabindex=0 aria-label="Trade idea stories">${shown.map((a,i)=>`<article class=story data-i=${i}><div class=reel><button class=reelstage aria-description="${esc(a.text)}"><canvas width=540 height=960></canvas></button><i class=reelbar></i><div class=reelacts><button class=btn data-act=sound></button><button class=btn data-act=share>Share</button><button class=btn data-act=save>Save video</button></div></div><div class="panel pad storyinfo"><small>${a.type==='read'?esc(a.symbol)+' · PRICE ACTION · '+esc(a.stamp):a.type==='score'?'ALL TRADE IDEAS':esc(a.card.symbol)+' · '+esc(a.card.group).toUpperCase()} · ${Math.round(a.seconds)} SEC</small><h2>${esc(a.title)}</h2><p>${esc(a.lesson||a.text)}</p>${facts(a)}<div class=tags>${a.type==='read'?link(a.url,'Price source'):a.type==='score'?'<button class=btn data-act=record>Track record</button>':'<button class=btn data-act=plan>Open the plan</button>'+link(a.card.url,'Price source')}</div><p class=storynote role=status></p></div></article>`).join('')}</div>`
   const box=root.querySelector('.stories')
   items=[...root.querySelectorAll('.story')].map(el=>{const cv=el.querySelector('canvas');return {el,cv,g:cv.getContext('2d'),stage:el.querySelector('.reelstage'),bar:el.querySelector('.reelbar'),note:el.querySelector('.storynote')}})
   items.forEach((it,i)=>{it.g.scale(.5,.5);it.stage.setAttribute('aria-label','Play · '+shown[i].title);paint(i,1.8)})
@@ -133,23 +134,24 @@ function storyFeed(root,wanted){
  return stories
 }
 
-let episodes
+let episodes,reads
 window.social=async()=>{
  const root=$('app')
  root.innerHTML='<p role=status>Loading Social Feed…</p>'
  try{
  episodes??=await fetch('/episodes.json').then(r=>r.json())
+ reads??=await fetch('/reads.json').then(r=>r.ok?r.json():[]).catch(()=>[])
  if(page!==8)return
  let [_,key,mode]=location.hash.split('/')
  let active=episodes.find(x=>x.id===key)||episodes.find(x=>x.wide)||episodes[0]
  const lesson=episodes.some(e=>e.id===key)
  let audio=mode==='listen',filter='All'
- root.innerHTML=`<div class="bar hero social-hero"><div><h1>Social Feed</h1><p>What happened to each trade idea · Daily closes</p></div></div>
+ root.innerHTML=`<div class="bar hero social-hero"><div><h1>Social Feed</h1><p>Price action reads and trade idea updates</p></div></div>
  <section id=storyFeed></section>
  <div class="bar hero lessons" id=lessons><div><h2>Narrated lessons</h2><p>The Desk · Narrated by Ellis (AI) · Daily candles</p></div><div class=filters id=mediaFilters></div></div>
  <div class=studio><section id=feature></section><section class=queue><div class=bar><h2>Episodes</h2><span class=dim id=epCount></span></div><div id=epList></div><p class=foot>Historical examples · December 7–11, 2026<br>Hypothetical trades exclude fees and slippage unless stated. Educational use only.</p></section></div>${deskFeature()}`
  bindStudy()
- storyFeed($('storyFeed'),key)
+ storyFeed($('storyFeed'),key,reads)
  function list(){
  $('mediaFilters').innerHTML=['All','Shorts','Long form','Audio'].map(x=>`<button class="${x===filter?'selected':''}" aria-pressed="${x===filter}">${x}</button>`).join('')
  const ls=episodes.filter(e=>filter==='Shorts'?!e.wide:filter==='Long form'?e.wide:true)

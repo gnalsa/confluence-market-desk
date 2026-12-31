@@ -1,0 +1,125 @@
+{
+ "scores": [
+  {
+   "digest": "2ed784bc14089989",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 1,
+     "why": "The 9:30 beat sounds like a trader, but 'the next one down is 47,640', 'In between is chop. You don't have to trade it.' and 'Let that candle print before you trust the next move' are vague or stock lines."
+    },
+    "topdown": {
+     "score": 0,
+     "why": "'The daily still leans up' is shown on a chart cropped to start Dec 5, hiding the fall from 59,540 at the December open to 40,788, and that daily lean is never reconciled with the bearish plan."
+    },
+    "thesis": {
+     "score": 1,
+     "why": "The failed breakout is stated in the first two lines and mostly carried through, but the bullish daily beat pulls against it and is never resolved."
+    },
+    "tape": {
+     "score": 1,
+     "why": "The 9:30 to 11:00 sequence is read well, but 'all night they dip' is really two clusters about seven hours apart, and the afternoon's rising lows into the weekly open are not mentioned."
+    },
+    "timing": {
+     "score": 1,
+     "why": "The 9:30 open is used well, but 'The day, the month and the year all close at seven tonight' names no price that would make the close good or bad."
+    },
+    "risk": {
+     "score": 1,
+     "why": "50,681 is a clear invalidation, but it is about 1,430 points from price, nothing is said about reclaiming 49,249, and 'In between is chop' overlaps the zone where 'sellers have the ball'."
+    },
+    "picture": {
+     "score": 1,
+     "why": "Retest rings sit in empty space before their candles arrive (about 26s and 30s), the 10:45 candle covers its own volume bar (about 48s), and the closing daily chart does not show today's candle."
+    },
+    "specific": {
+     "score": 2,
+     "why": "The 9:30 lower high at 51,170, the failed 10:00 retest and the weekly open at 49,249 belong to this market on this day only."
+    }
+   }
+  },
+  {
+   "digest": "3308433f44a237cc",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 1,
+     "why": "Most of it now sounds like a trader ('Next candle closes a hair under. That alone means nothing.'), but the last line, 'Under 49,949, last night's breakout is a red daily candle', is clipped and does not say price is already under it."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily opens with 59,540 to 40,788 and calls the rest a bounce capped at 51,134, which frames the overnight break as a test of that cap."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "The failed breakout is stated in the first two lines, and the retest, the 10:00 failure, the plan and the close all serve it."
+    },
+    "tape": {
+     "score": 1,
+     "why": "The 9:30 to 11:00 read and the rising afternoon lows are accurate, but 'three days running' is wrong on the New York clock the chart uses: the lows are Dec 28 2 AM, Dec 29 2 PM and Dec 29 11 PM."
+    },
+    "timing": {
+     "score": 1,
+     "why": "The 9:30 open and the seven o'clock close both matter and the close now has a price, but the line does not say price is already about 700 points under 49,949, so the viewer cannot tell what has to change."
+    },
+    "risk": {
+     "score": 2,
+     "why": "'Back over 50,681 and holding, and this read is wrong' and 'Between 49,249 and 50,681 there's no edge' make both the invalidation and standing aside clear."
+    },
+    "picture": {
+     "score": 1,
+     "why": "Rings, volume and the 51,657 candle now arrive with their words, but under 'three days running' two of the three rings sit nine hours apart, and the line labelled Dec 30 low touches a candle at 11 PM on Dec 29."
+    },
+    "specific": {
+     "score": 2,
+     "why": "The 51,170 lower high, the 10:00 failure, the weekly open and the 47,640 shelf belong only to this market on this day."
+    }
+   }
+  },
+  {
+   "digest": "94811782af9f29b7",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 1,
+     "why": "It sounds like a trader for nearly all of it, but 'the easy part of the short is over' refers to a short nobody has mentioned, and '47,640 is in play' is a stock phrase."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily fall from 59,540 to 40,788 and the bounce capped at 51,134 come first and frame the overnight break as a test of that cap."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "The failed breakout is stated in the first two lines, and the retest, the 10:00 failure, the plan and the close all serve it."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behaviour at a level: two dips under 50,681 bought, a close a hair under dismissed, the 10:00 poke sold hard, then lows rising into 49,249, all true on the candles."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open drives the turn, and the seven o'clock close is tied to a price: 'Stay under 49,949 and last night's breakout prints a red daily candle.'"
+    },
+    "risk": {
+     "score": 2,
+     "why": "'Back over 50,681 and holding, and this read is wrong' gives the invalidation, and 'Between 49,249 and 50,681 there's no edge' says when to stand aside."
+    },
+    "picture": {
+     "score": 1,
+     "why": "Levels, rings and candles arrive with their words and labels read at phone size, but the three rings near 9 PM in the retest beat overlap into a blob, and the chart times no longer say New York."
+    },
+    "specific": {
+     "score": 2,
+     "why": "The 51,170 lower high, the 10:00 failure, the weekly open and three daily lows at 47,640 belong only to this market on this day."
+    }
+   }
+  }
+ ],
+ "approvals": []
+}
