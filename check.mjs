@@ -73,7 +73,7 @@ execFileSync('node',['--check','public/social.js'])
   const broken=(f,re)=>assert(check(edit(f)).some(x=>re.test(x)),String(re))
   const first=c=>c.beats[0].say
   broken(c=>{first(c)[0]='It is sitting at 12,345 now.'},/Untraced number/)
-  broken(c=>{c.facts[0][1]=[c.facts[0][1][0],c.facts[0][1][1],'open']},/does not match its candle/)
+  broken(c=>{c.facts[0][1]=[c.facts[0][1][0],c.facts[0][1][1],'volume']},/does not match its candle/)
   broken(c=>{const x=c.claims.find(x=>x.test==='closeBelow');x.test='closeAbove'},/Claim fails/)
   broken(c=>{first(c)[0]='Let’s dive in.'},/Stock phrase/)
   broken(c=>{first(c)[0]='As a CMT, I like it.'},/credential/)
