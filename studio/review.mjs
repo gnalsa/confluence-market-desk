@@ -37,6 +37,13 @@ export function check(r,now=Date.now()){
    rows.forEach((b,i)=>{no(b.slice(1).every(Number.isFinite)&&b[3]>0&&b[2]>=Math.max(b[1],b[4])&&b[3]<=Math.min(b[1],b[4]),'Bad candle '+tf+' '+b[0]);no(!i||b[0]-rows[i-1][0]===STEP[tf],'Gap in '+tf+' at '+new Date(b[0]).toISOString())})
    no(rows.at(-1)[0]+STEP[tf]<=end,tf+' includes an unfinished candle')
   }
+  // Closes before the drawn candles, so a moving average is not started cold. A missing one has to be named, never filled.
+  for(const [tf,w] of Object.entries(r.warm||{})){
+   const rows=r.bars[tf],t=[...w.map(x=>x[0]),rows?.[0][0]]
+   no(rows&&w.every(x=>x.length===2&&x[1]>0),'Bad earlier closes '+tf)
+   for(let i=1;i<t.length;i++)for(let g=t[i-1]+STEP[tf];g<t[i];g+=STEP[tf])no(r.warmGaps?.[tf]?.includes(new Date(g).toISOString()),'Unreported gap in earlier '+tf+' closes at '+new Date(g).toISOString())
+   no(t.every((x,i)=>!i||x>t[i-1]),'Earlier closes out of order '+tf)
+  }
   const lines=r.beats.flatMap(b=>b.say),text=plain(lines.join(' ')),all=plain(r.title+' '+text)
   // Every price on screen traces to a candle.
   const known=new Map(r.facts)

@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {STALE,PROMISE,PERSONA} from './review.mjs'
 const root=path.resolve(import.meta.dirname,'..'),code=fs.readFileSync(path.join(root,'public/reels.js'),'utf8'),book=path.join(root,'studio/stories.review.json')
+export const depth=JSON.parse(fs.readFileSync(path.join(root,'public/depth.json')))
 export const kit=Function(code+'\nreturn reelKit()')()
 export const digest=createHash('sha256').update(code).digest('hex').slice(0,16)
 // Eight questions, 0 to 2 each. Any zero fails. So does a total under 13.
@@ -98,7 +99,7 @@ export function passed(){
  return {digest,total,passed:!!s&&total>=13&&Object.keys(CARD).every(k=>s.marks[k]?.score>=1)}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
- const [action,arg]=process.argv.slice(2),stories=kit.build(JSON.parse(fs.readFileSync(path.join(root,'public/ideas.json'))))
+ const [action,arg]=process.argv.slice(2),stories=kit.build(JSON.parse(fs.readFileSync(path.join(root,'public/ideas.json'))),[],depth)
  if(action==='check'){
   const bad=[...inspectFeed(stories),...stories.flatMap(a=>inspect(a).map(x=>a.id+': '+x))]
   console.log(JSON.stringify({...passed(),videos:stories.length,problems:bad},null,1));if(bad.length)process.exit(2)

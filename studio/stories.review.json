@@ -278,5 +278,85 @@
     "why": "Every percentage now names the Dec 11 close and matches the data, and plans are labelled hypothetical. Two crypto setup lines still describe Dec 11 on a chart that ends Dec 13: Bitcoin buyers need to take back 47,465 when it had already closed at 47,647, and the Zcash stop is 0.5 of an average day when it is 0.7 by Dec 13."
    }
   }
+ },
+ {
+  "digest": "245911a555c8ec1b",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as stopped on day one and target on day 12. Half of them open on the deciding candle."
+   },
+   "story": {
+    "score": 2,
+    "why": "Wide history, plan, deciding candle and result follow in order, and each ending says what the plan needed and what price did instead."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Calls are short and sound spoken, and they name the price and the day that mattered."
+   },
+   "chart": {
+    "score": 2,
+    "why": "It looks like a working trader's chart, with averages, bands, volume, counts and drawn zones around large candles. The studies checked match the price data, and zones end when price closes through them."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Lines can be read, new candles and calls keep the middle moving, and the final scene is short."
+   },
+   "phone": {
+    "score": 1,
+    "why": "Prices, study names and close-up counts read well. In the wide plan view, zone names are struck through by lines and the newest candles are small and crowded."
+   },
+   "variety": {
+    "score": 2,
+    "why": "The close-up of about 12 candles, the whole chart and the words above the chart now look clearly different from one another."
+   },
+   "honest": {
+    "score": 1,
+    "why": "Every percentage now names the Dec 11 close and matches the data, and plans are labelled hypothetical. Two crypto setup lines still describe Dec 11 on a chart that ends Dec 13: Bitcoin buyers need to take back 47,465 when it had already closed at 47,647, and the Zcash stop is 0.5 of an average day when it is 0.7 by Dec 13."
+   }
+  }
+ },
+ {
+  "digest": "d6cd5c1df95c31e7",
+  "date": "2026-12-31",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Openings are specific and set up a contradiction, such as stopped on day one and target on day 12. Half of them open on the deciding candle."
+   },
+   "story": {
+    "score": 2,
+    "why": "Wide history, plan, deciding candle and result follow in order, and each ending says what the plan needed and what price did instead."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Calls are short and sound spoken, and they name the price and the day that mattered."
+   },
+   "chart": {
+    "score": 2,
+    "why": "It looks like a working trader's chart, with averages, bands, volume, counts and drawn zones around large candles. The studies match the candles shown, and zones and trendlines end when price closes through them."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Lines can be read, new candles and calls keep the middle moving, and the final scene is short."
+   },
+   "phone": {
+    "score": 1,
+    "why": "Prices, study names and zone names now read clearly. In the Bitcoin and Ethereum plan views the newest candles and levels are still squeezed together, and one Zcash count is half hidden by the entry ring."
+   },
+   "variety": {
+    "score": 2,
+    "why": "The close-up of about 12 candles, the whole chart and the words above the chart now look clearly different from one another."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Percentages name the Dec 11 close and match the data, plans are labelled hypothetical, and the Bitcoin and Zcash setup lines now fit the chart they sit on."
+   }
+  }
  }
 ]

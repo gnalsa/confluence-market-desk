@@ -33,13 +33,13 @@ function setupLine(card){
 // Calls are what a trader would say as that candle prints. Every number is a published level or a candle.
 function words(a){
  const {k,status,n,at,card,bars}=a,L=k>0,verb=L?'long':'short',over=L?'above':'below',P=price
- const risk=Math.abs(card.entry-card.stop),day=card.bars.slice(-10).reduce((s,b)=>s+b[2]-b[3],0)/Math.min(10,card.bars.length),room=risk/day
+ const risk=Math.abs(card.entry-card.stop),day=a.past.slice(-10).reduce((s,b)=>s+b[2]-b[3],0)/Math.min(10,a.past.length),room=risk/day
  const swing=L?'pullback':'bounce'
  const far=b=>L?b[2]:b[3],near=b=>L?b[3]:b[2],when=at<0?'':short(bars[at][0]),b=bars[at],calls=[]
  const gapOf=v=>v>=100?Math.round(v).toLocaleString('en-US'):price(v)
- const plan=[setupLine(card),room<.6?`The stop is only ${room.toFixed(1)} of an average day away.`:room>1.2?`The stop is ${room.toFixed(1)} average days away.`:`Risking ${gapOf(risk)} to make ${gapOf(Math.abs(card.target-card.entry))}.`]
+ const reward=Math.abs(card.target-card.entry),plan=[setupLine(card),room<.6?`The stop is only ${room.toFixed(1)} of an average day away.`:room>1.2?`The stop is ${room.toFixed(1)} average days away.`:`Risking ${reward>=100?Math.round(risk).toLocaleString('en-US'):price(risk)} to make ${gapOf(reward)}.`]
  // Crypto trades between the last chart candle and publication. Those closes never counted.
- if(a.past.some(b=>b[0]>a.asOf&&k*(b[4]-card.trigger)>0))plan[1]=`Only closes after ${short(a.published)} count.`
+ if(a.past.some(b=>b[0]>a.asOf&&k*(b[4]-card.trigger)>0)){plan[0]=plan[0].replace(/ (?:Buyers|Sellers) need to take (?:back|out) .*$/,` It needs a fresh close ${over} ${P(card.trigger)}.`);plan[1]=`Only closes after ${short(a.published)} count.`}
  if(!n)return {plan,calls,result:'No candles yet',hooks:[[`${L?'Long':'Short'} ${over}`,P(card.trigger)+'.'],['Levels are set.','Now it has to trade.']],lesson:'No completed candle since publication yet.'}
  const conf=a.confirmed?bars.findIndex(b=>b[0]===a.confirmed):-1
  if(conf!==0&&at!==0)calls.push({i:0,s:`Needs a daily close ${over} ${P(card.trigger)}.`})
@@ -95,7 +95,7 @@ function finish(a){
  a.seconds=a.t3+(a.n?.9+a.lesson.split(' ').length/4.2:2)
  a.text=`${card.name} (${card.symbol}). ${k>0?'Long':'Short'} plan published ${short(a.published)}: trigger ${price(card.trigger)}, entry ${price(card.entry)}, stop ${price(card.stop)}, target ${price(card.target)}. ${a.n?`Close on ${short(a.through)}: ${price(a.close)}, ${signed(a.move)}% since the ${short(a.asOf)} close of ${price(card.close)}. `:''}${a.lesson}`
 }
-function build(feed,reads=[]){
+function build(feed,reads=[],depth=null){
  const review=feed.sources?.followUp,stories=[]
  const usable=review&&review.edition===feed.asOf&&review.published===feed.published
  for(const card of feed.cards){
@@ -104,7 +104,9 @@ function build(feed,reads=[]){
   const crypto=card.group==='Crypto',cutoff=usable?(crypto?review.cryptoThrough??review.through:review.through):null
   const after=usable?(review.bars[card.symbol]||[]).filter(b=>b[0]<=cutoff):[]
   const bars=after.filter(b=>b[0]>feed.published),n=bars.length
-  const past=[...card.bars,...after.filter(b=>b[0]>feed.asOf&&b[0]<=feed.published)]
+  const known=[...card.bars,...after.filter(b=>b[0]>feed.asOf&&b[0]<=feed.published)]
+  // Older candles come from public/depth.json, and only when that file overlaps the published ones. Otherwise the studies stay short.
+  const deep=depth?.series[card.symbol]?.rows,joined=!!deep?.some(r=>r[0]===known[0][0]),older=joined?deep.filter(r=>r[0]<known[0][0]):[],full=[...older,...known],past=full.slice(-HISTORY),warm=full.slice(0,-HISTORY).map(r=>r[4])
   const status=n&&state?state.status:'Waiting',k=card.side,close=n?bars[n-1][4]:card.close
   const a={id:card.symbol.toLowerCase()+'-plan',type:'plan',card,crypto,k,status,past,bars,n,close,
    through:n?bars[n-1][0]:feed.asOf,published:feed.published,asOf:feed.asOf,entered:state?.entered??null,confirmed:state?.confirmed??null,
@@ -117,7 +119,11 @@ function build(feed,reads=[]){
   a.step=n?clamp(4/n,.2,.5):0;a.t1=2.4;a.t2=a.t1+Math.max(3.4,1.4+Math.max(...a.plan.map(s=>s.split(' ').length))/4);a.times=[];let at=a.t2+.25
   for(let i=0;i<n;i++){a.times.push(at);const c=a.calls.find(c=>c.i===i);at+=a.step+(c?Math.max(0,.5+c.s.split(' ').length/3.8-a.step):0)}
   a.t3=n?at+.6:a.t2
-  a.rows=[...past,...bars];a.scale=timeScale(a.rows,'1D')
+  a.rows=[...past,...bars];
+  // One venue for volume, or none.
+  if(!a.rows.every(r=>r[5]>0)){const v=a.rows.map(r=>joined?deep.find(x=>x[0]===r[0])?.[5]:null);a.rows=a.rows.map((r,i)=>[...r.slice(0,5),v.every(x=>x>0)?v[i]:0])}
+  a.studies=studies(a.rows,warm);a.drawings=drawings(a.rows,past.length-1)
+  a.scale=timeScale(a.rows,'1D')
   // The plan is shown against all its history. Then drop only as much of it as makes the stop and target readable.
   let keep=past.length;while(keep>10){const r=a.rows.slice(past.length-keep);if(Math.max(...r.map(b=>b[2]))-Math.min(...r.map(b=>b[3]))<=Math.abs(card.target-card.stop)/.27)break;keep--}
   a.wide=keep+n
@@ -192,12 +198,50 @@ function painter(g){
  return {text,wrap,box,punch,backdrop,chrome,font}
 }
 // ---- The chart ----------------------------------------------------------
-// Every video uses this one desktop-style chart: timeframe row, OHLC line, grid, price scale, time scale, volume.
+// Every video uses this one desktop-style chart: timeframe row, OHLC line, price and time scales, volume, moving averages,
+// Bollinger Bands, TD Sequential count, supply and demand boxes and a trendline.
 // All its colors and every weight used for markup live here, so the look can change in one place.
 const CHART={bg:'#131722',grid:'#1e2330',edge:'#2f3542',text:'#b2b5be',ink:'#e6e8ee',up:'#26a69a',down:'#ef5350',on:'#2962ff',
- line:3,ring:4,label:29,axis:28,volume:.38,box:.13,band:'#ffffff12',zone:'#ef53501c'}
+ ema8:'#4dd0e1',ema34:'#ffb74d',sma50:'#ba8cff',sma200:'#f2f2f2',bands:'#6f8fc4',supply:'#f06292',demand:'#4c9aff',trend:'#ffe082',
+ line:3,study:3,ring:4,label:29,axis:28,volume:.38,box:.07,zoneFill:.16,band:'#ffffff12',zone:'#ef53501c'}
 const FRAMES=[['15m','15m'],['1H','1h'],['4H','4h'],['1D','D'],['1W','W']]
 const AXIS=896
+// ---- The studies ---------------------------------------------------------
+// EMA 8 and 34, SMA 50 and 200, Bollinger Bands (20,2) and the TD Sequential setup count, from closes alone.
+// A study that lacks the candles it needs stays null and is not drawn. `warm` holds the closes before the first drawn candle.
+const LINES=[['ema8','EMA 8'],['ema34','EMA 34'],['sma50','SMA 50'],['sma200','SMA 200']]
+function studies(rows,warm=[]){
+ const c=[...warm,...rows.map(r=>r[4])],cut=x=>x.slice(warm.length)
+ const sma=n=>{let s=0;return c.map((v,i)=>{s+=v-(i>=n?c[i-n]:0);return i>=n-1?s/n:null})}
+ const ema=n=>{const seed=sma(n);let e=null;return c.map((v,i)=>e=i<n-1?null:i===n-1?seed[i]:e+(v-e)*2/(n+1))}
+ const mid=sma(20),dev=c.map((_,i)=>i<19?null:Math.sqrt(c.slice(i-19,i+1).reduce((s,v)=>s+(v-mid[i])**2,0)/20))
+ // Nine closes in a row beyond the close four candles earlier. The count needs a flip to start, so a run already under way is not counted.
+ let run=0,dir=0,known=false
+ const td=c.map((v,i)=>{if(i<4)return 0;const d=Math.sign(v-c[i-4]);if(d!==dir){known=known||i>4;dir=d;run=0}run++;return d&&known&&run<=9?d*run:0})
+ return {ema8:cut(ema(8)),ema34:cut(ema(34)),sma50:cut(sma(50)),sma200:cut(sma(200)),up:cut(mid.map((m,i)=>m==null?null:m+2*dev[i])),low:cut(mid.map((m,i)=>m==null?null:m-2*dev[i])),td:cut(td)}
+}
+// Supply, demand and one trendline, drawn only from swings already confirmed at candle `last`. Nothing after it is used.
+function drawings(rows,last){
+ const n=3,seen=rows.slice(0,last+1),now=seen.at(-1)[4],recent=seen.slice(-14),atr=recent.reduce((s,r)=>s+r[2]-r[3],0)/recent.length,swing=[]
+ for(let i=n;i<seen.length-n;i++){
+  const near=[...seen.slice(i-n,i),...seen.slice(i+1,i+n+1)]
+  if(near.every(r=>r[2]<seen[i][2]))swing.push({k:1,i,v:seen[i][2]})
+  if(near.every(r=>r[3]>seen[i][3]))swing.push({k:-1,i,v:seen[i][3]})
+ }
+ // A box runs from the end of the wick to the candle's body and dies on the first close through it.
+ const box=k=>swing.filter(s=>s.k===k).map(s=>{
+  const r=rows[s.i],body=k>0?Math.max(r[1],r[4]):Math.min(r[1],r[4]),h=clamp(Math.abs(s.v-body),atr*.35,atr)
+  return {k,i:s.i,far:s.v,near:s.v-k*h}
+ }).filter(z=>k*(z.near-now)>0&&!seen.slice(z.i+1).some(r=>k*(r[4]-z.far)>0)).sort((a,b)=>k*(a.near-b.near))[0]
+ let trend=null
+ for(const a of swing)for(const b of swing){
+  if(a.k!==b.k||b.i-a.i<6||a.k*(b.v-a.v)>=0)continue
+  const at=i=>a.v+(b.v-a.v)*(i-a.i)/(b.i-a.i);if(seen.some((r,i)=>i>a.i&&a.k*(r[4]-at(i))>0)||Math.abs(at(last)-now)>5*atr)continue
+  const score=swing.filter(s=>s.k===a.k&&s.i>=a.i&&Math.abs(s.v-at(s.i))<atr*.25).length*12+b.i-a.i
+  if(!trend||score>trend.score)trend={k:a.k,i:a.i,j:b.i,a:a.v,step:(b.v-a.v)/(b.i-a.i),score}
+ }
+ return {supply:box(1),demand:box(-1),trend}
+}
 // Bigger calendar steps win a label first, the way a desktop chart does it.
 function timeScale(rows,tf){
  const daily=tf==='1D'||tf==='1W',part=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:daily?'UTC':'America/New_York',...o})
@@ -211,7 +255,7 @@ function timeScale(rows,tf){
  }).filter(Boolean)
 }
 function geometry({top,height,from,count,lo,hi,margin=30,rows=[]}){
- const head=top+80,Y=head+116,B=top+height-58,low=B-(rows.length&&rows.every(r=>r[5]>0)?100:24),slot=(AXIS-margin)/count
+ const head=top+80,Y=head+152,B=top+height-58,low=B-(rows.length&&rows.every(r=>r[5]>0)?100:24),slot=(AXIS-margin)/count
  const x=i=>slot*(i-from+.5),y=v=>Y+(hi-v)/(hi-lo)*(low-Y)
  return {head,Y,B,low,slot,x,y,cw:Math.min(30,slot*.7),right:AXIS-margin}
 }
@@ -247,15 +291,43 @@ function chart(g,P,o){
  for(const k of chosen){rule(x(k.i),head,x(k.i),B,CHART.grid);P.text(k.s,x(k.i),B+40,CHART.axis,k.w>2?CHART.ink:CHART.text,{w:k.w>2?700:500,align:'center'})}
  g.save();g.beginPath();g.rect(0,head,AXIS,B-head);g.clip()
  o.under?.(q)
- const grow=i=>born?born(i):1,vol=rows.every(r=>r[5]>0)?Math.max(...rows.map(r=>r[5]||0)):0
- let last=-1
- rows.forEach((r,i)=>{const p=grow(i);if(p<=0)return;last=Math.max(last,i)
+ let last=-1;const grow=i=>born?born(i):1;rows.forEach((_,i)=>{if(grow(i)>0)last=i})
+ const labels=[],taken=q.taken=[],view=o.studies,d=o.drawings,edge=Math.min(AXIS,x(rows.length-1)+slot*3)
+ if(d){
+  for(const [z,c,name] of [[d.supply,CHART.supply,'Supply'],[d.demand,CHART.demand,'Demand']])if(z){
+   // The box ends where a candle closes through it.
+   const end=rows.findIndex((r,i)=>i>z.i&&i<=last&&z.k*(r[4]-z.far)>0),l=Math.max(0,x(z.i)-cw/2),w=(end<0?AXIS:x(end))-l,t=Math.min(y(z.near),y(z.far)),h=Math.abs(y(z.near)-y(z.far));if(w<=0)continue
+   g.save();g.globalAlpha*=CHART.zoneFill;P.box(l,t,w,h,0,c);g.restore();g.save();g.globalAlpha*=.8;g.strokeStyle=c;g.lineWidth=2;g.strokeRect(l,t,w,h);g.restore()
+   labels.push([name,c,Math.min(l+w,AXIS-126)-10,t+h/2+9,l])
+  }
+ }
+ const path=(a,c,w,alpha=1)=>{g.save();g.globalAlpha*=alpha;g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();let on=false;for(let i=0;i<=last;i++){if(a[i]==null||x(i)<-slot*2){on=false;continue}on?g.lineTo(x(i),y(a[i])):g.moveTo(x(i),y(a[i]));on=true}g.stroke();g.restore()}
+ if(view){
+  const from=view.up.findIndex(v=>v!=null)
+  if(from>=0&&from<last){g.save();g.globalAlpha*=.07;g.fillStyle=CHART.bands;g.beginPath();for(let i=from;i<=last;i++)i===from?g.moveTo(x(i),y(view.up[i])):g.lineTo(x(i),y(view.up[i]));for(let i=last;i>=from;i--)g.lineTo(x(i),y(view.low[i]));g.fill();g.restore();path(view.up,CHART.bands,2,.85);path(view.low,CHART.bands,2,.85)}
+ }
+ const vol=rows.every(r=>r[5]>0)?Math.max(...rows.map(r=>r[5]||0)):0
+ rows.forEach((r,i)=>{const p=grow(i);if(p<=0)return
   const c=r[4]>=r[1]?CHART.up:CHART.down,cx=x(i),mid=r[1],f=v=>y(mix(mid,v,clamp(p)));if(cx<-slot||cx>AXIS+slot)return
   if(vol){g.save();g.globalAlpha*=o.loud===i?1:CHART.volume;const h=84*(r[5]||0)/vol*clamp(p);P.box(cx-cw/2,B-h,cw,h,0,o.loud===i?C.gold:c);g.restore()}
   g.save();g.globalAlpha*=clamp(p*2);g.strokeStyle=c;g.lineWidth=Math.max(2,cw*.13);g.beginPath();g.moveTo(cx,f(r[2]));g.lineTo(cx,f(r[3]));g.stroke()
   P.box(cx-cw/2,Math.min(f(r[1]),f(r[4])),cw,Math.max(2.5,Math.abs(f(r[1])-f(r[4]))),0,c);g.restore()
  })
- o.over?.(q);g.restore()
+ if(view){for(const [k] of [...LINES].reverse())path(view[k],CHART[k],k==='sma200'?CHART.study+1:CHART.study)}
+ if(d?.trend){const m=d.trend,lost=rows.findIndex((r,i)=>i>m.j&&i<=last&&m.k*(r[4]-m.a-m.step*(i-m.i))>0),far=lost<0?rows.length-1+3:lost;g.save();g.strokeStyle=CHART.trend;g.lineWidth=CHART.line;g.beginPath();g.moveTo(x(m.i),y(m.a));g.lineTo(Math.min(AXIS,x(far)),y(m.a+m.step*(far-m.i)));g.stroke();g.restore()}
+ o.over?.(q)
+ // Box names take the clearest stretch of their box, on a solid backing.
+ const drawn=rows.slice(0,last+1)
+ for(const [name,c,end,ly,l] of labels){
+  P.font(26,800);const w=g.measureText(name).width+14,x0=Math.max(44,l+cw+4),x1=end-w;if(x1<x0||ly<Y||ly>q.low)continue
+  const [lx]=quiet([1,.8,.6,.4,.2,0].map(f=>[mix(x0,x1,f),ly-28]),w,36,drawn,q,taken);if(taken.some(r=>lx<r[0]+r[2]&&r[0]<lx+w&&ly-28<r[1]+r[3]&&r[1]<ly+8))continue
+  P.box(lx,ly-27,w,36,5,CHART.bg);P.text(name,lx+7,ly,26,c,{w:800});taken.push([lx,ly-28,w,38])
+ }
+ // Close up, every count shows. Further out, only a finished nine and the count on the newest candle.
+ if(view){const n=slot>=34?0:9;for(let i=0;i<=last;i++){const v=view.td[i],r=rows[i];if(!v||Math.abs(v)<n&&i!==last||x(i)<56||x(i)>AXIS-16)continue
+  const nine=Math.abs(v)===9,ty=v>0?y(r[2])-10:y(r[3])+30;if(ty<Y+2||ty>B-4||taken.some(s=>x(i)-12<s[0]+s[2]&&s[0]<x(i)+12&&ty-26<s[1]+s[3]&&s[1]<ty+4))continue
+  P.text(String(Math.abs(v)),x(i),ty,nine?32:26,v>0?CHART.down:CHART.up,{w:nine?900:700,align:'center',alpha:grow(i)})}}
+ g.restore()
  rule(AXIS,head,AXIS,bottom);rule(0,B,W,B);rule(0,o.top,W,o.top);rule(0,head,W,head);rule(0,bottom,W,bottom)
  // A short lead joins each tag to its true price.
  live.forEach((k,i)=>{g.save();g.globalAlpha*=clamp(k.p);g.strokeStyle=k.c;g.lineWidth=3;g.beginPath();g.moveTo(AXIS,y(k.v));g.lineTo(AXIS+13,spot[i]);g.stroke();g.restore()})
@@ -268,23 +340,28 @@ function chart(g,P,o){
  // Timeframe row
  P.text(ticker,40,o.top+54,40,CHART.ink,{w:800});P.font(40,800);let bx=40+Math.max(190,g.measureText(ticker).width+50);rule(bx-24,o.top+18,bx-24,o.top+62)
  for(const [id,label] of FRAMES){const on=id===tf;if(on)P.box(bx,o.top+14,90,52,8,CHART.on);P.text(label,bx+45,o.top+52,33,on?'#ffffff':'#787b86',{w:on?800:600,align:'center'});bx+=98}
- // Symbol line, then the newest closed candle
+ // Symbol line, then the newest closed candle. Lines pass behind them.
+ g.save();g.globalAlpha*=.97;P.box(2,head+2,AXIS-4,130,0,CHART.bg);g.restore()
  const r=rows[last],when=r&&tf==='1D'?' · '+short(typeof r[0]==='number'?new Date(r[0]).toISOString().slice(0,10):r[0]):'';P.text(name+when,40,head+42,29,CHART.ink,{w:600,max:AXIS-70})
  if(r){const c=r[4]>=r[1]?CHART.up:CHART.down,prev=rows[last-1]?.[4]??r[1];let lx=40;P.font(27,600)
   for(const [k,v] of [['O',r[1]],['H',r[2]],['L',r[3]],['C',r[4]],['',null]]){const s=k?price(v):signed(100*(r[4]/prev-1),2)+'%';if(k){P.text(k,lx,head+82,27,CHART.text,{w:600});lx+=25}P.text(s,lx,head+82,27,c,{w:600});P.font(27,600);lx+=g.measureText(s).width+20}}
+ // Names of the studies that could be computed, in their own colors.
+ if(view){let lx=40;for(const [k,label] of [...LINES,['bands','BB 20,2'],['td','TD']]){const has=k==='td'?view.td.some(Boolean):k==='bands'?view.up[last]!=null:view[k][last]!=null;if(!has)continue;const at=k==='bands'||k==='td'?null:view[k][last],off=at!=null&&(at>o.hi||at<o.lo);P.text(label,lx,head+120,26,CHART[k]||CHART.ink,{w:700,alpha:off?.45:1});P.font(26,700);lx+=g.measureText(label).width+22}}
  g.restore();return q
 }
 const barTime=(a,i)=>a.times[i]
+// Daily candles kept in view before a plan.
+const HISTORY=45
 // Every other finished story opens on the candle that decided it, with its history behind it.
 const planName=a=>a.card.name+' · 1D · '+(a.card.venue||'')
 const TAG=a=>[['Target',a.card.target,C.up,'#0b1210'],['Entry',a.card.entry,'#e6e8ee','#0b1210'],['Stop',a.card.stop,C.down,'#0b1210']]
 const reach=(rows,...v)=>{const lo=Math.min(...v,...rows.map(b=>b[3])),hi=Math.max(...v,...rows.map(b=>b[2])),m=(hi-lo)*.04;return [lo-m,hi+m]}
 function coldOpen(g,P,a,t,tone,side){
- const {card,k}=a,rows=[...a.past,...a.bars.slice(0,a.at+1)].slice(-26),v=a.status==='Missed'||a.status==='Target'?card.target:card.stop
+ const {card,k}=a,upto=a.past.length+a.at+1,skip=Math.max(0,upto-34),rows=a.rows.slice(skip,upto),v=a.status==='Missed'||a.status==='Target'?card.target:card.stop
  const both=a.status==='Ambiguous'?[card.stop,card.target]:[v],[lo,hi]=reach(rows,...both)
  P.text(card.symbol,76,350,150,side,{w:900,max:500});P.text(card.name+' · '+(k>0?'Long':'Short')+' idea',W-80,350,38,C.dim,{w:600,align:'right',max:420})
  P.punch(a.hook,80,500,124,t-.12,C.ink,tone)
- chart(g,P,{top:700,height:840,from:0,count:rows.length,margin:130,lo,hi,rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale.map(s=>({...s,i:s.i-(a.past.length+a.at+1-rows.length)})),
+ chart(g,P,{top:700,height:840,from:0,count:rows.length,margin:130,lo,hi,rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale.map(s=>({...s,i:s.i-skip})),studies:Object.fromEntries(Object.entries(a.studies).map(([k,v])=>[k,v.slice(skip,upto)])),
   born:i=>i<rows.length-1?1:ease((t-.45)/.7),tags:TAG(a).filter(m=>both.includes(m[1])).map(([name,v,c,ink])=>({name,v,c,ink,p:1})),
   over:q=>{for(const [,v,c] of TAG(a))if(both.includes(v)){g.strokeStyle=c;g.lineWidth=CHART.line;g.beginPath();g.moveTo(0,q.y(v));g.lineTo(AXIS,q.y(v));g.stroke()}}})
 }
@@ -326,7 +403,7 @@ function drawPlan(g,a,t){
   const NEAR=12,close=a.view==='tape'&&a.wide>NEAR,view=(w,z,newest,lohi)=>({from:mix(w*(all-a.wide),Math.max(0,Math.min(all-NEAR,newest-NEAR+3)),z),count:mix(mix(all,a.wide,w),NEAR,z),lo:lohi[0],hi:lohi[1],margin:130})
   const w=ease((t-a.t2+.3)/.6),z=close?w*(1-ease((t-a.t3+.5)/.5)):0,fit=(n,w,z)=>{const r=rows.slice(0,n0+n),[p,m,q]=[r,r.slice(all-a.wide),r.slice(-NEAR+2)].map(x=>reach(x,card.stop,card.target));return p.map((v,i)=>mix(mix(v,m[i],w),q[i],z))}
   const r0=fit(Math.max(0,shown),w,z),r1=fit(shown+1,w,z),levels=ease((t-a.t1-.9)/.7),newest=n0+Math.max(0,shown-1+grow),last=shown>=0?a.bars[shown]:a.past.at(-1)
-  chart(g,P,{top:T,height,...view(w,z,newest,r0.map((v,i)=>mix(v,r1[i],grow))),rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale,
+  chart(g,P,{top:T,height,...view(w,z,newest,r0.map((v,i)=>mix(v,r1[i],grow))),rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale,studies:a.studies,drawings:levels>.5?a.drawings:null,
    born:i=>i<n0?1:(t-barTime(a,i-n0))/.32,
    tags:[...TAG(a).map(([name,v,c,ink])=>({name,v,c,ink,p:levels})),{v:last[4],c:last[4]>=last[1]?CHART.up:CHART.down,last:true,p:1}],
    under:q=>{
@@ -341,17 +418,17 @@ function drawPlan(g,a,t){
     names.forEach(([,v,c])=>{if(levels>0){g.save();g.globalAlpha*=levels;g.strokeStyle=c;g.lineWidth=CHART.line;g.beginPath();g.moveTo(X,q.y(v));g.lineTo(mix(X,AXIS,levels),q.y(v));g.stroke();g.restore()}})
     if(a.into>=0&&t>barTime(a,a.into)){const p=pop((t-barTime(a,a.into))/.4),x=q.x(n0+a.into),ey=q.y(card.entry);g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(x,ey,18*p,0,7);g.stroke()
      // The tag leaves before the next candles need the space.
-     g.save();g.globalAlpha*=1-clamp((t-barTime(a,a.into)-1.2)/.3);const Y0=ey+(k>0?34:-76);P.box(x-56,Y0,112,42,6,C.lime);P.text('ENTRY',x,Y0+31,28,'#0b1210',{align:'center'});g.restore()}
+     g.save();g.globalAlpha*=1-clamp((t-barTime(a,a.into)-1.2)/.3);const Y0=ey+(k>0?34:-76);P.box(x-56,Y0,112,42,6,C.lime);P.text('ENTRY',x,Y0+31,28,'#0b1210',{align:'center'});g.restore();if(t-barTime(a,a.into)<1.5)q.taken.push([x-60,Y0-4,120,50])}
     if(since>0&&since<.7){
      const x=q.x(n0+a.at),b=a.bars[a.at],ring=since/.7
      g.save();g.globalAlpha*=1-ring;g.strokeStyle=tone;g.lineWidth=CHART.ring*2
-     for(const v of a.status==='Ambiguous'?[card.stop,card.target]:[a.status==='Missed'||a.status==='Target'?card.target:card.stop]){g.beginPath();g.arc(x,q.y(v<b[3]||v>b[2]?(b[2]+b[3])/2:v),16+54*ring,0,7);g.stroke()}g.restore()
+     for(const v of a.status==='Ambiguous'?[card.stop,card.target]:[a.status==='Missed'||a.status==='Target'?card.target:card.stop]){const cy=q.y(v<b[3]||v>b[2]?(b[2]+b[3])/2:v),r=16+54*ring;g.beginPath();g.arc(x,cy,r,0,7);g.stroke();q.taken.push([x-r,cy-r,2*r,2*r])}g.restore()
     }
     if(since>0&&!end){
      // The verdict takes the emptiest spot. It is judged on the settled chart so it never jumps.
      P.font(46,850);const w=g.measureText(LABEL[a.status]).width+44,zs=close?1:0,s=geometry({rows,top:tall[0],height:tall[1],...view(1,zs,n0+a.at,fit(a.at+1,1,zs))}),R=s.right-w-10,L=Math.max(20,s.x(n0-.5)+10)
      const ylist=[s.Y,s.low-70,(s.Y+s.low)/2-35],[sx,sy]=quiet(ylist.flatMap(yy=>[R,20,(R+20)/2,Math.min(L,R)].map(xx=>[xx,yy])),w,68,rows.slice(0,n0+a.at+1),s,names.map(m=>[0,s.y(m[1])-4,AXIS,8]))
-     g.save();g.globalAlpha*=clamp(since/.15)*(1-clamp((since-1.6)/.25));P.box(sx,sy,w,68,8,tone);P.text(LABEL[a.status],sx+w/2,sy+50,46,'#0b1210',{w:850,align:'center'});g.restore()
+     g.save();g.globalAlpha*=clamp(since/.15)*(1-clamp((since-1.6)/.25));P.box(sx,sy,w,68,8,tone);P.text(LABEL[a.status],sx+w/2,sy+50,46,'#0b1210',{w:850,align:'center'});g.restore();if(since<1.85)q.taken.push([sx-8,sy-8,w+16,84])
     }
    }})
   // Lower third
@@ -428,7 +505,13 @@ function readStory(r){
   const born=rows.map((_,i)=>{if(i<k)return -1
    if(v.steps){let n=i-k;for(const [j,count] of v.steps){if(n<count)return cue(j)+.15+n*.45;n-=count}return cue(cues.length)}
    const a=cue(v.on)+.15,z=v.until==null?a+.1:cue(v.until+1)-.4;return a+(i-k)*Math.max(.05,(z-a)/Math.max(1,rows.length-k))})
-  return {...b,start,end:t,cues,rows,born,cue,scale:timeScale(rows,b.tf)}
+  const skip=r.bars[b.tf].indexOf(rows[0]),all=studies(r.bars[b.tf],(r.warm?.[b.tf]||[]).map(x=>x[1]))
+  // The prior day's range belongs on hourly charts and below, from the start of the day it was carried into.
+  const d=r.bars['1D']?.at(-1),fast=b.tf==='1H'||b.tf==='15m',from=d&&fast?rows.findIndex(x=>x[0]===d[0]+864e5):-1,open=b.tf==='15m'?rows.findLastIndex(x=>nyTime(x[0])==='9:30 AM'):-1
+  // A trendline that lands on a level the script names says the same thing twice.
+  const until=Math.max(20,k-1),marked=drawings(rows,until),line=marked.trend,size=rows.slice(Math.max(0,until-13),until+1).reduce((s,x)=>s+x[2]-x[3],0)/14
+  if(line&&Object.keys(b.levels).some(l=>Math.abs(at(r.levels[l].ref)-line.a-line.step*(until-line.i))<size))marked.trend=null
+  return {...b,start,end:t,cues,rows,born,cue,scale:timeScale(rows,b.tf),studies:Object.fromEntries(Object.entries(all).map(([k,v])=>[k,v.slice(skip,skip+rows.length)])),drawings:marked,prior:from>=0?{from,high:d[2],low:d[3]}:null,open}
  })
  return {...r,type:'read',seconds:t+1.2,beats,at,through:r.asOf.slice(0,10),lesson:r.thesis,text:beats.flatMap(b=>b.say).join(' '),stamp:day(r.asOf.slice(0,10),{month:'short',day:'numeric'})+', '+nyTime(r.asOf)+' ET'}
 }
@@ -445,21 +528,24 @@ function drawRead(g,a,t){
   const wide={from:0,count:rows.length},tight={from:near,count:rows.length-near};[wide.lo,wide.hi]=reach(rows,...lv.map(l=>l.v));[tight.lo,tight.hi]=c?reach(rows.slice(near).filter((_,i)=>c.off==null||b.born[near+i]<b.cue(c.off)),...lv.map(l=>l.v)):[wide.lo,wide.hi]
   const view=Object.fromEntries(Object.keys(wide).map(k=>[k,mix(wide[k],tight[k],z)])),rest=geometry({top:TOP,height:TALL,rows,...(z>.5?tight:wide)})
   g.save();g.beginPath();g.rect(0,TOP,W,TALL);g.clip();g.translate(W/2,TOP+TALL/2);g.scale(zoom,zoom);g.translate(-W/2,-TOP-TALL/2)
-  chart(g,P,{top:TOP,height:TALL,...view,rows,tf:b.tf,alpha,ticker:a.symbol+'USD',name:a.name+' / U.S. Dollar · '+b.tf+' · '+a.venue.split(' ')[0],scale:b.scale,born:grown,loud:b.volume?index(b.volume):-1,
+  chart(g,P,{top:TOP,height:TALL,...view,rows,tf:b.tf,alpha,ticker:a.symbol+'USD',name:a.name+' / U.S. Dollar · '+b.tf+' · '+a.venue.split(' ')[0],scale:b.scale,born:grown,loud:b.volume?index(b.volume):-1,studies:b.studies,drawings:b.drawings,
    tags:[...lv.map(l=>({v:l.v,c:INK[l.tone]||C.ink,p:l.p})),{v:last[4],c:last[4]>=last[1]?CHART.up:CHART.down,last:true,p:1}],
    under:q=>{for(const k of b.marks||[]){const p=on(k.on)
     if(k.kind==='band'){const [u,v]=k.levels.map(l=>q.y(a.at(a.levels[l].ref)));P.box(0,Math.min(u,v),AXIS*p,Math.abs(u-v),0,CHART.band)}
     else if(k.kind==='zone'){const l=q.x(index(k.from)-.5);P.box(l,q.head,(q.x(index(k.to)+.5)-l)*p,q.B-q.head,0,CHART.zone)}}},
    over:q=>{
-    const taken=[]
+    const taken=q.taken
+    if(b.prior)for(const [name,v] of [['PDH',b.prior.high],['PDL',b.prior.low]]){const py=q.y(v),px=Math.max(0,q.x(b.prior.from-.5));if(lv.some(l=>l.p>0&&l.v===v)||py<q.Y-20||py>q.low+20)continue
+     g.save();g.setLineDash([12,8]);g.strokeStyle=CHART.text;g.lineWidth=2;g.beginPath();g.moveTo(px,py);g.lineTo(AXIS,py);g.stroke();g.restore();const ry=rest.y(v),x0=Math.max(0,rest.x(b.prior.from-.5))+8,[nx]=quiet([0,.25,.5,.75,1].map(f=>[mix(x0,AXIS-74,f),ry-36]),62,32,rows,rest);P.text(name,nx,py-9,26,CHART.text,{w:700});taken.push([nx,py-36,62,36])}
+    if(b.open>=0&&newest-b.open>=2){const r=rows.slice(b.open,newest+1),t0=q.y(Math.max(...r.map(x=>x[2]))),t1=q.y(Math.min(...r.map(x=>x[3]))),l=q.x(b.open-.5);g.save();g.setLineDash([5,7]);g.strokeStyle=CHART.text;g.lineWidth=2;g.strokeRect(l,t0,q.x(newest+.5)-l,t1-t0);g.restore()}
     for(const k of b.marks||[]){
      if(k.kind==='zone'||k.kind==='band')continue
      // A ring waits for its candle.
      const i=k.ref?index(k.ref[1]):-1,p=Math.min(ease((t-b.cue(k.on)-(k.wait||0))/.4),i<0||b.born[i]<0?1:ease((t-b.born[i]-.2)/.3))
      g.save();g.globalAlpha*=p
      if(k.kind==='time'){const cx=q.x(index(k.time)-.5),side=k.right&&cx<AXIS-180,y0=q.B-118;g.setLineDash([6,9]);g.strokeStyle=CHART.text;g.lineWidth=2;g.beginPath();g.moveTo(cx,q.head+100);g.lineTo(cx,q.B);g.stroke();P.text(k.label,cx+(side?12:-12),y0,CHART.label,CHART.ink,{w:700,align:side?'left':'right'});taken.push([cx-(side?0:170),y0-30,170,36])}
-     else{const cx=q.x(i),cy=q.y(a.at(k.ref)),r=k.kind==='dot'?8:14;g.strokeStyle=C.lime;g.lineWidth=k.kind==='dot'?3:CHART.ring;g.beginPath();g.arc(cx,cy,r*(1.5-.5*p),0,7);g.stroke()
-      if(k.tag){const tx=clamp(cx-(k.left||0),64,AXIS-64),ty=cy+(k.ref[2]==='high'?-30:52);P.text(price(a.at(k.ref)),tx,ty,32,C.lime,{w:800,align:'center'});taken.push([tx-64,ty-30,128,40])}}
+     else{const cx=q.x(i),cy=q.y(a.at(k.ref)),r=k.kind==='dot'?8:14;g.strokeStyle=C.lime;g.lineWidth=k.kind==='dot'?3:CHART.ring;g.beginPath();g.arc(cx,cy,r*(1.5-.5*p),0,7);g.stroke();if(p>0)taken.push([cx-r,cy-r,2*r,2*r])
+      if(k.tag){const high=k.ref[2]==='high'&&cy-62<q.head+134,tx=clamp(cx-(high?86:k.left||0),64,AXIS-64),ty=high?cy+11:cy+(k.ref[2]==='high'?-30:52);P.text(price(a.at(k.ref)),tx,ty,32,C.lime,{w:800,align:'center'});taken.push([tx-64,ty-30,128,40])}}
      g.restore()
     }
     // Each level carries its name, on the emptiest stretch of its line.
@@ -503,5 +589,5 @@ function sound(a,rate=44100,voice=null){
  const fade=Math.floor(rate*.5);for(let i=0;i<N;i++){out[i]=Math.tanh(out[i]*1.15)*.8;if(i>N-fade)out[i]*=(N-i)/fade}
  return out
 }
-return {W,H,build,draw,sound,price,short,signed}
+return {W,H,build,draw,sound,price,short,signed,studies,drawings}
 }

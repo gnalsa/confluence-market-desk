@@ -279,6 +279,86 @@
      "why": "The December slide, the fourteen hour hold, the ninety minute failure and the three matching lows belong only to this chart."
     }
    }
+  },
+  {
+   "digest": "9c54b08a28813356",
+   "date": "2026-12-31",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "marks": {
+    "voice": {
+     "score": 1,
+     "why": "The voice was not heard in this review, so delivery is not confirmed. On the page the words are what a trader would say to another trader, with short lines and plain reasons."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "After the hook it starts on three months of daily candles, calls the move a bounce below the December open, then steps down to the 4 hour and 15 minute. The highlighted timeframe button makes each step clear."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "The failed breakout is stated in the first five seconds and every beat serves it, from the retests to the New York failure and the plan."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at 50,681: two dips bought, a lower high at the open, a close a hair under, then a poke back over that gets sold."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9 PM and 4:15 AM retests, the 9:30 open, the ten o'clock failure and the seven o'clock daily close all matter to the read."
+    },
+    "risk": {
+     "score": 2,
+     "why": "Holding back over 50,681 proves it wrong, losing 48,800 opens 47,640, and the area between 49,249 and 50,681 is shaded as the place to stand aside."
+    },
+    "picture": {
+     "score": 1,
+     "why": "The time frame, levels and studies are clear, and zones use only candles already shown. During the opening close-up, the zone names sit on top of the candles being discussed."
+    },
+    "specific": {
+     "score": 2,
+     "why": "The December slide, the fourteen hour hold, the ninety minute failure and the three matching lows belong only to this chart."
+    }
+   }
+  },
+  {
+   "digest": "9c54b08a28813356",
+   "date": "2026-12-31",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "marks": {
+    "voice": {
+     "score": 1,
+     "why": "The voice was not heard in this review, so delivery is not confirmed. On the page the words are what a trader would say to another trader, with short lines and plain reasons."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "After the hook it starts on three months of daily candles, calls the move a bounce below the December open, then steps down to the 4 hour and 15 minute. The highlighted timeframe button makes each step clear."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "The failed breakout is stated in the first five seconds and every beat serves it, from the retests to the New York failure and the plan."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at 50,681: two dips bought, a lower high at the open, a close a hair under, then a poke back over that gets sold."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9 PM and 4:15 AM retests, the 9:30 open, the ten o'clock failure and the seven o'clock daily close all matter to the read."
+    },
+    "risk": {
+     "score": 2,
+     "why": "Holding back over 50,681 proves it wrong, losing 48,800 opens 47,640, and the area between 49,249 and 50,681 is shaded as the place to stand aside."
+    },
+    "picture": {
+     "score": 2,
+     "why": "The time frame, levels and studies are clear, zones use only candles already shown, and zone names stay off the opening candles being discussed. A few zones on the hourly and four hour charts have no name."
+    },
+    "specific": {
+     "score": 2,
+     "why": "The December slide, the fourteen hour hold, the ninety minute failure and the three matching lows belong only to this chart."
+    }
+   }
   }
  ],
  "approvals": []

@@ -36,7 +36,7 @@ function bindStudy(){
 let sound=false,ctx=null,stopStories=()=>{}
 function storyFeed(root,wanted,reads){
  stopStories()
- const kit=reelKit(),stories=kit.build(feed,reads),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const kit=reelKit(),stories=kit.build(feed,reads,depth),still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const kinds=[['All',()=>true],['Price action',a=>a.type==='read'],['Entered',a=>['Open','Target','Stopped'].includes(a.status)],['Missed',a=>a.status==='Missed'],['Unclear',a=>a.status==='Ambiguous'],['Stopped first',a=>a.status==='Invalidated'],['Waiting',a=>['Waiting','Confirmed'].includes(a.status)]].filter(([,f])=>stories.some(f))
  let kind='All',shown=[],items=[],now=-1,t=0,playing=false,prev=0,raf=0,node=null,recorder=null,seen=null
  const paint=(i,at)=>kit.draw(items[i].g,shown[i],at)
@@ -137,12 +137,13 @@ function storyFeed(root,wanted,reads){
  return stories
 }
 
-let episodes,reads
+let episodes,reads,depth
 window.social=async()=>{
  const root=$('app')
  root.innerHTML='<p role=status>Loading Social Feed…</p>'
  try{
  episodes??=await fetch('/episodes.json').then(r=>r.json())
+ depth??=await fetch('/depth.json').then(r=>r.ok?r.json():null).catch(()=>null)
  reads??=await fetch('/reads.json').then(r=>r.ok?r.json():[]).catch(()=>[])
  if(page!==8)return
  let [_,key,mode]=location.hash.split('/')

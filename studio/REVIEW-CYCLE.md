@@ -38,6 +38,13 @@ Failed reviews stay in studio/stories.review.json.
 
 # The chart
 
-Reads and trade idea videos share one chart, `chart()` in public/reels.js. It follows a desktop charting layout: timeframe row, OHLC line, grid, price scale, time scale and volume. Show the history that gives a move its context before zooming in. Volume appears only when every candle has it.
+Reads and trade idea videos share one chart, `chart()` in public/reels.js. It follows a desktop charting layout and is never a bare candle chart:
 
-Markup stays light. Colors, line weights, ring sizes and shading live in the `CHART` constant above that function, so the amount of markup can change without touching the videos. Do not mark what the price or time scale already says.
+- **Studies.** EMA 8 and 34, SMA 50 and 200, Bollinger Bands (20,2), volume and the TD Sequential setup count from 1 to 9. The 13 countdown is not drawn.
+- **Drawings.** The nearest supply box and demand box that no candle has closed through, and at most one trendline. They come from confirmed swings by a fixed rule in `drawings()`. On a trade idea they use only candles from before the plan was published. On a read they use only candles already on screen when the scene opens.
+- **Prior day high and low, and the New York session range,** on 1 hour and 15 minute charts only. The session range is 15 minute only.
+- Candles fill most of the chart. A study that is off the price scale stays off it, and its name is dimmed.
+
+A study that lacks enough real candles is left out. It is never started early or filled. `node studio/depth.mjs` refreshes the year of daily candles in public/depth.json, and leaves out a symbol whose closes do not match the published feed. Run it with each new edition. If the file no longer overlaps the edition, the long averages disappear and the videos still work. A read carries its own earlier closes in `warm`, and every missing one is named in `warmGaps`.
+
+Colors, line weights and shading live in the `CHART` constant.

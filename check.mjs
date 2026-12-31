@@ -93,16 +93,16 @@ execFileSync('node',['--check','public/social.js'])
 }
 // Stories restate the engine. They cannot invent a status, a level or a number.
 {
- execFileSync('node',['--check','public/reels.js']);execFileSync('node',['--check','studio/reels.mjs'])
+ execFileSync('node',['--check','public/reels.js']);execFileSync('node',['--check','studio/reels.mjs']);execFileSync('node',['--check','studio/depth.mjs'])
  const kit=Function(fs.readFileSync('public/reels.js','utf8')+'\nreturn reelKit()')()
  // Drawing a missing value would put NaN or undefined on screen.
  const ink=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>{
   for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
   return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
  },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
- const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed}=await import('./studio/stories.mjs')
+ const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed,depth}=await import('./studio/stories.mjs')
  const review=(f,reads=[])=>{
-  const stories=kit.build(f,reads)
+  const stories=kit.build(f,reads,depth)
   assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
   for(const a of stories){
    assert(a.seconds>5&&a.seconds<(a.type==='read'?100:30)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
@@ -136,6 +136,17 @@ execFileSync('node',['--check','public/social.js'])
   const [a]=review({...d,cards:[plan],followUp:[{symbol:'TEST',...state}],sources:{...d.sources,followUp}})
   assert.equal(a.status,outcome)
   assert.deepEqual(inspect(a),[],outcome)
+ }
+ // The studies are arithmetic on closes, and nothing drawn before a plan uses a later candle.
+ {
+  const rows=Array.from({length:260},(_,i)=>{const c=100+20*Math.sin(i/9)+i*.1;return ['d'+i,c-1,c+2,c-3,c,1]}),s=kit.studies(rows),c=rows.map(r=>r[4]),mean=(n,i)=>c.slice(i-n+1,i+1).reduce((p,q)=>p+q)/n,near=(p,q)=>assert(Math.abs(p-q)<1e-6)
+  near(s.sma50[120],mean(50,120));near(s.sma200[199],mean(200,199));assert(s.sma200[198]===null&&s.ema34[32]===null)
+  near(s.ema8[90],s.ema8[89]+(c[90]-s.ema8[89])*2/9);near((s.up[70]+s.low[70])/2,mean(20,70));near(s.up[70]-mean(20,70),2*Math.sqrt(c.slice(51,71).reduce((p,v)=>p+(v-mean(20,70))**2,0)/20))
+  const td=v=>kit.studies(v.map(x=>['',x,x,x,x])).td,down=[10,11,12,13,14,15,...Array.from({length:14},(_,i)=>9-i)]
+  assert.deepEqual(td(down).slice(6),[-1,-2,-3,-4,-5,-6,-7,-8,-9,0,0,0,0,0])
+  for(const n of [40,90,160]){const other=[...rows.slice(0,n+1),...rows.slice(n+1).map(r=>[r[0],500,900,1,500,1])],strip=x=>JSON.stringify(x);assert.equal(strip(kit.drawings(rows,n)),strip(kit.drawings(other,n)));assert.deepEqual(kit.studies(rows.slice(0,n)).ema34,kit.studies(rows).ema34.slice(0,n))}
+  for(const a of plans)if(a.n)assert(a.studies.ema8.length===a.rows.length&&['supply','demand'].every(z=>!a.drawings[z]||a.drawings[z].i+3<a.past.length))
+  for(const [symbol,x] of Object.entries(depth.series)){const card=d.cards.find(c=>c.symbol===symbol);if(!card)continue;for(const b of card.bars){const r=x.rows.find(r=>r[0]===b[0]);assert(!r||Math.abs(b[4]/r[4]-1)<.003,symbol+' depth disagrees on '+b[0])}}
  }
  // The production review covers timing, layout, wording and variety. A change to the drawing code needs a new review.
  assert.deepEqual([...inspectFeed(stories),...stories.flatMap(inspect),...fresh.flatMap(inspect)],[])

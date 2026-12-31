@@ -56,7 +56,7 @@ async function candles(product,step,count,now){
 export async function evidence(symbol,now=Date.now()){
  if(!/^[A-Z0-9]{2,8}$/.test(symbol))throw Error('Bad symbol')
  const product=symbol+'-USD'
- const [q,h,d]=await Promise.all([candles(product,15*M,576,now),candles(product,H,720,now),candles(product,D,300,now)])
+ const [q,h,d]=await Promise.all([candles(product,15*M,576,now),candles(product,H,1500,now),candles(product,D,330,now)])
  const bars={'15m':q.rows,'1H':h.rows,'4H':roll(h.rows,H,4*H),'1D':d.rows,'1W':roll(d.rows,D,7*D,MONDAY)}
  const asOf=q.rows.at(-1)[0]+15*M,today=Math.floor(asOf/D)*D,week=Math.floor((asOf-MONDAY)/(7*D))*7*D+MONDAY
  const y=d.rows.at(-1),w=bars['1W'].at(-1),levels=[]
