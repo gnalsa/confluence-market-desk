@@ -46,13 +46,7 @@ Failed reviews stay in studio/stories.review.json.
 
 # Lower timeframe studies (trial)
 
-A study takes one published plan from the daily chart down to the 4 hour, 1 hour or 15 minute and names at most one pattern. The first three are in studio/studies/. They are drawn only by `node studio/reels.mjs --draft` and **the site does not read them**.
-
-- Patterns come from the fixed rules in studio/PATTERNS.md. `node studio/studies.mjs check` finds each one again from the candles, and fails if a label appears before the close that made it a pattern.
-- The plan's levels and daily candles must match the published ones exactly. Everything smaller is marked ADDED LATER with its exchange named. It never changes a status.
-- Every scene shows only what has happened so far, on both scales. There is one question, and it stays up in silence.
-- `node studio/studies.mjs score SCORES.json` records an independent score of the whole set in studio/studies.review.json, pass or fail. A change to a study or to public/reels.js needs a new one. The first round scored 8 of 16 and the set was largely rewritten.
-- Crypto only for now. Stocks need an intraday feed that is licensed for publishing.
+A study takes one published plan from the daily chart down to smaller ones. The studies, their rules and their review scores are kept privately and are **not in this repository or on the site**. Where they are installed, `node studio/reels.mjs --draft` draws them and node check.mjs checks them. The plan's levels, daily candles, dates and status never change, and everything smaller is marked ADDED LATER with its exchange named.
 
 # The chart
 

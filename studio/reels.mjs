@@ -6,7 +6,6 @@ import path from 'node:path'
 import {spawn,execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readAll} from './review.mjs'
-import {allStudies} from './studies.mjs'
 const args=process.argv.slice(2),draft=args.includes('--draft'),voices=args.find(a=>a.startsWith('--voice='))?.slice(8),[dir,...ids]=args.filter(a=>!a.startsWith('--')),FPS=args.includes('--fast')?6:30,RATE=44100
 if(!dir)throw Error('Usage: node studio/reels.mjs OUTPUT_DIR [story-id ...]')
 const root=path.resolve(import.meta.dirname,'..'),out=path.resolve(dir)
@@ -16,8 +15,8 @@ const code=fs.readFileSync(path.join(root,'public/reels.js'),'utf8'),feed=JSON.p
 // --draft adds unapproved reads, for review copies only.
 const reads=draft?readAll().map(x=>x[0]):JSON.parse(fs.readFileSync(path.join(root,'public/reads.json')))
 const kit=Function(code+'\nreturn reelKit()')(),stories=kit.build(feed,reads,JSON.parse(fs.readFileSync(path.join(root,'public/depth.json'))),JSON.parse(fs.readFileSync(path.join(root,'public/scripts.json'))))
-// Lower timeframe studies are a trial. They are drawn for review copies only and are not in the feed.
-const trial=draft?allStudies():[];for(const r of trial)stories.push(kit.readStudy(r))
+// Lower timeframe studies and their tools are private and not in this repository. Where they are installed, --draft draws them for review copies.
+const desk=path.join(root,'studio/studies.mjs'),trial=draft&&fs.existsSync(desk)?(await import(desk)).allStudies():[];for(const r of trial)stories.push(kit.readStudy(r))
 const unknown=ids.filter(id=>!stories.some(a=>a.id===id));if(unknown.length)throw Error('Unknown story: '+unknown.join(', '))
 const chrome=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>p&&fs.existsSync(p))
 if(!chrome)throw Error('Set CHROME to a Chrome or Chromium binary.')

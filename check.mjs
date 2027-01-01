@@ -165,11 +165,13 @@ execFileSync('node',['--check','public/social.js'])
   assert(stories.every(a=>kit.sound(a,8000).every(v=>v===0)))
   assert(inspectFeed([a,a,a]).length>=2)
  }
- // Lower timeframe studies are a trial. The site must not carry one, and each pattern has to be findable with nothing after the close that made it one.
+ // Lower timeframe studies and their tools are private. They are checked where they are installed. The site must not carry one, and each pattern has to be findable with nothing after the close that made it one.
+ if(fs.existsSync('studio/studies.mjs')){
  const {allStudies,check:study,findings}=await import('./studio/studies.mjs')
  for(const r of allStudies()){
   assert.deepEqual([...study(r,kit,d),...inspect(kit.readStudy(r))],[],r.id);assert(!stories.some(a=>a.id===r.id))
   for(const [id,x] of Object.entries(findings(r))){const early=findings({...r,bars:{...r.bars,'1H':r.bars['1H'].filter(b=>b[0]+36e5<=x.known)}})[id];assert.deepEqual([early.bottom,early.top,early.known],[x.bottom,x.top,x.known],r.id+' is only visible later')}
+ }
  }
  assert(passed().passed,'public/reels.js or public/scripts.json changed. Run the production review in studio/REVIEW-CYCLE.md')
 }
