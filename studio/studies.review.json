@@ -78,5 +78,45 @@
     "why": "Hypothetical is on every scene and no trade and unscored are plain. But Bitcoin's closing line says twelve of twenty-one 'didn't last' a day. The count is right only from each box's first test: three of those twelve had lasted more than a day, one of them over eight days."
    }
   }
+ },
+ {
+  "digest": "3f7a058b99bea4f4",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "All three now open on something specific with a candle moving: two closes above the trigger and still no trade, a fall so fast it left a gap, and a close below the trigger with 'So why not sell it?'"
+   },
+   "story": {
+    "score": 2,
+    "why": "Each follows one idea in date order, from the daily plan to the smaller chart and back. Zcash now asks its question before explaining the last part, so the answer comes after it."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines sound spoken and prices stay on the chart. Bitcoin's breaker is defined in plain words and again says why it might turn price away: buyers lost that spot."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Labels wait for the close that makes them. Zcash's badge 5 now sits beside the wick that reached the range, and the Sunday fill lands about a second after its words and is held in clear view."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Still uneven. No candle moves for about 10 seconds near the start of Bitcoin and about 11 more around its breaker, or for about 13 seconds on Zcash before the answer. Ethereum also has several still lines."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Captions, tags and labels are large and unclipped, and the shorter count tags fit easily. Zcash's 1-hour candles and Ethereum's small top chart remain thin but can be followed."
+   },
+   "variety": {
+    "score": 2,
+    "why": "A rejected retest, a split screen gap and a numbered sequence look and read as three different videos. Only the closing proves nothing or count line is shared."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Hypothetical is on every scene, and no trade and unscored are said as plainly as anything else. Both counts now say 'once tested', which is how they were counted: twelve of twenty-one and four of six match my own recounts. Eight days for Bitcoin's box is also right."
+   }
+  }
  }
 ]
