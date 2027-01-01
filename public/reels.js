@@ -24,6 +24,7 @@ function words(a,seed=0){
  const {k,status,n,at,card,bars,past,month}=a,L=k>0,N=card.name,over=L?'above':'below',under=L?'below':'above',swing=L?'pullback':'bounce'
  const last=past.at(-1),risk=Math.abs(card.entry-card.stop)
  const near=b=>L?b[3]:b[2],far=b=>L?b[2]:b[3],lines=[],calls=[],line=(stage,s,...on)=>lines.push({stage,s,on})
+ if(a.week)lines.push(weekLine(a.week.rows))
  // Each choice of wording turns on its own, so two videos rarely land on the same set.
  let picks=0;const pick=(...x)=>{const h=Math.imul(seed*31+ ++picks,2654435761)>>>8;return x[h%x.length]}
  // Context: only what the chart is showing.
@@ -51,8 +52,9 @@ function words(a,seed=0){
  else line(1,pick(`The idea: wait for a daily close ${over} the trigger,`,`No ${verb} until a day closes ${over} the trigger,`,`It needed a daily close ${over} the trigger first,`,`First it needs a daily close ${over} the trigger,`),'trigger')
  line(1,pick(`then ${act} the ${swing} ${same?'to that same line':'to the entry'}.`,`then let it come back to ${same?'that same line':'the entry'}.`,`and then a ${swing} to ${same?'that same line':'the entry'}.`),'entry')
  const edge=Math.abs(card.stop-near(last))<risk*.05
- line(2,pick(`If it takes out the stop, forget the ${verb}.`,`Trade ${under} the stop and the idea is wrong.`,`Through the stop, the ${verb} is off.`,...(edge?[L?'Lose this low and the long is off.':'Take out this high and the short is off.']:[])),'stop','target')
- if(!n)return {lines,calls,hooks:[`${N}: a ${L?'long':'short'} idea that needs one close first.`],end:['No finished candle since it was published.'],result:'WAITING'}
+ line(2,pick(`If it takes out the stop, forget the ${verb}.`,`Trade ${under} the stop and the idea is wrong.`,`Through the stop, the ${verb} is off.`,...(edge?[L?'Lose this low and the long is off.':'Take out this high and the short is off.']:[])),'stop')
+ const ask=pick('So what would you need to see next?','Would you take it here, or wait?','What would change your mind?','Is that enough for you?')
+ if(!n)return {lines,calls,ask,hooks:[`${N}: a ${L?'long':'short'} idea that needs one close first.`],end:['No finished candle since it was published.'],result:'WAITING'}
  const conf=a.confirmed?bars.findIndex(b=>b[0]===a.confirmed):-1,call=(i,does,s)=>calls.push({i,does,s})
  if(conf!==0&&at!==0)call(0,'wait',`No close ${over} it yet.`)
  const spent=conf>=0&&status==='Missed'&&k*(far(bars[conf])-card.target)>=0
@@ -97,23 +99,52 @@ function words(a,seed=0){
   end=[`It’s ${a.r>=0?'ahead of':'behind'} the entry, but it isn’t finished.`,'Until it trades the stop or the target, there’s nothing to score.'];result='STILL OPEN'
  }else if(status==='Confirmed'){hooks=[`${N} got the close. It still needs the ${swing}.`];end=[`No ${swing} to the entry yet, so there’s no trade.`];result='NOT FILLED'
  }else{hooks=[`${N} hasn’t earned a trade yet.`];end=[`No daily close ${over} the trigger yet, so there’s no trade.`];result='WAITING'}
- return {lines,calls,hooks,end,result}
+ return {lines,calls,hooks,end,result,ask}
+}
+// The weekly chart in one line: falling from its high, climbing from its low, or in between.
+function weekLine(rows){
+ const top=rows.reduce((m,r,i)=>r[2]>rows[m][2]?i:m,0),low=rows.reduce((m,r,i)=>r[3]<rows[m][3]?i:m,0),n=rows.length-1,at=(rows[n][4]-rows[low][3])/(rows[top][2]-rows[low][3]),hi={w:rows[top][0],f:'high'},lo={w:rows[low][0],f:'low'},month=i=>day(rows[i][0],{month:'long'})
+ if(at<.4&&n-top>5)return {stage:0,week:true,on:[],s:`On the weekly chart, it’s been falling since the ${month(top)} high.`,mark:[hi]}
+ if(at>.6&&n-low>5)return {stage:0,week:true,on:[],s:`On the weekly chart, it’s been climbing since the ${month(low)} low.`,mark:[lo]}
+ return {stage:0,week:true,on:[],s:'On the weekly chart, it’s inside a wide range.',mark:[hi,lo]}
+}
+// Finished weeks only, from Monday. Too few of them and there is no weekly chart.
+function weeks(rows,published,crypto){
+ const by=new Map()
+ for(const r of rows){const t=new Date(r[0]+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);const m=t.toISOString().slice(0,10),x=by.get(m);if(x){x[2]=Math.max(x[2],r[2]);x[3]=Math.min(x[3],r[3]);x[4]=r[4]}else by.set(m,[m,...r.slice(1,5)])}
+ const all=[...by.values()].filter(w=>Date.parse(published)-Date.parse(w[0])>=(crypto?6:5)*864e5)
+ if(all.length<20)return null
+ const shown=all.slice(-32);return {rows:shown,studies:studies(shown,all.slice(0,-32).map(r=>r[4])),scale:timeScale(shown,'1W')}
+}
+// A script written for one idea, with every claim beside its line. It is used only while the outcome it describes still stands.
+function scripted(a,x){
+ const extra=(o={})=>({on:o.on||[],mark:o.mark||[],is:o.is||[],show:o.show||[]}),part=(list,stage,week)=>(list||[]).map(([s,o])=>({stage,s,week,...extra(o)}))
+ const calls=x.then.map(([d,does,s,o])=>({i:a.bars.findIndex(b=>b[0].endsWith(d)),does,s,at:o?.at,...extra(o)}))
+ if(calls.some(c=>c.i<0))return null
+ return {scripted:true,hooks:[x.hook],lines:[...part(x.week,0,true),...part(x.day,0),...part(x.plan,1),...part(x.wrong,2)],ask:x.ask,calls,end:x.end.map(e=>typeof e==='string'?{s:e,...extra()}:{s:e[0],...extra(e[1])})}
 }
 // One clock for the captions and the candles. Every line stays up long enough to say.
-const say=s=>.65+s.split(' ').length/3.3
+const say=s=>(/[.?!]$/.test(s)?.6:.2)+s.split(' ').length/3.3,PAUSE=2.6
 function finish(a){
- const {card,k}=a;let t=0;a.caps=[];a.on={};a.times=[]
+ const {card,k}=a;let t=0;a.caps=[];a.on={};a.times=[];a.again=[];a.tw=0
  const put=(stage,s,extra={})=>{a.caps.push({t,s,stage,...extra});t+=say(s)}
- put(0,a.hook);a.t1=t
- for(const l of a.lines){for(const x of l.on)a.on[x]??=t+.15;if(l.stage&&a.t2==null)a.t2=t;put(l.stage,l.s)}
+ const seen=(l,at)=>{if(l.show?.length)a.again.push({t:at,end:t,show:l.show})}
+ // Weekly lines and the opening play on the weekly chart. Then the daily chart takes over for the rest.
+ const weekly=a.week&&a.lines.some(l=>l.week);a.t2=null;put(0,a.hook,{mark:[]});a.t1=t;if(weekly)a.tw=t
+ for(const l of a.lines){if(l.week&&!weekly)continue;for(const x of l.on)a.on[x]??=t+.15;if(l.stage&&a.t2==null)a.t2=t;put(l.stage,l.s,{mark:l.mark||[],week:l.week,is:l.is});if(l.week)a.tw=t}
+ // The chart stops here. The question stays up in silence before anything that followed is shown.
+ if(a.ask){a.on.target??=t+.15;a.pause=t+say(a.ask);put(2,a.ask,{ask:true});t+=PAUSE}
  a.t3=t
- a.bars.forEach((_,i)=>{const c=a.calls.filter(c=>c.i===i);a.times.push(t);if(!c.length){t+=i>(a.calls.at(-1)?.i??-1)?.24:.42;return}t+=.3;for(const x of c)put(3,x.s,{call:x})})
+ const final=a.calls.at(-1)?.i??a.bars.length
+ a.bars.forEach((_,i)=>{const c=a.calls.filter(c=>c.i===i);a.times.push(t);if(i>final)return;if(!c.length){t+=.42;return}const opens=!a.caps.some(c=>c.call),landed=t;t=opens?a.t3:t+.3;for(const [j,x] of c.entries()){x.t=opens&&!j?landed+.3:t;put(3,x.s,{call:x,is:x.is,mark:x.mark});seen(x,x.t)}if(opens)t=Math.max(t,landed+1.6)})
  a.t4=t+=a.n?.35:0
- for(const s of a.end)put(3,s,{end:true})
- a.seconds=t+.4;a.lesson=a.end.join(' ')
+ for(const e of a.end){const l=typeof e==='string'?{s:e}:e,at=t;put(3,l.s,{end:true,is:l.is,mark:l.mark});seen(l,at)}
+ // The remaining candles finish under the takeaway, so the chart never just sits there.
+ const rest=a.bars.length-1-final;for(let j=1;j<=rest;j++)a.times[final+j]=a.t4+.3+(j-1)*(t-a.t4-2)/rest
+ a.seconds=t+.4;a.lesson=a.end.map(e=>e.s||e).join(' ')
  a.text=`${card.name} (${card.symbol}). ${k>0?'Long':'Short'} plan published ${short(a.published)}: trigger ${price(card.trigger)}, entry ${price(card.entry)}, stop ${price(card.stop)}, target ${price(card.target)}. ${a.n?`Close on ${short(a.through)}: ${price(a.close)}, ${signed(a.move)}% since the ${short(a.asOf)} close of ${price(card.close)}. `:''}${a.lesson}`
 }
-function build(feed,reads=[],depth=null){
+function build(feed,reads=[],depth=null,scripts=null){
  const review=feed.sources?.followUp,stories=[]
  const usable=review&&review.edition===feed.asOf&&review.published===feed.published
  for(const card of feed.cards){
@@ -125,13 +156,14 @@ function build(feed,reads=[],depth=null){
   const known=[...card.bars,...after.filter(b=>b[0]>feed.asOf&&b[0]<=feed.published)]
   // Older candles come from public/depth.json, and only when that file overlaps the published ones. Otherwise the studies stay short.
   const deep=depth?.series[card.symbol]?.rows,joined=!!deep?.some(r=>r[0]===known[0][0]),older=joined?deep.filter(r=>r[0]<known[0][0]):[],full=[...older,...known],past=full.slice(-HISTORY),warm=full.slice(0,-HISTORY).map(r=>r[4])
+  const week=weeks(full,feed.published,crypto)
   const status=n&&state?state.status:'Waiting',k=card.side,close=n?bars[n-1][4]:card.close
-  const a={id:card.symbol.toLowerCase()+'-plan',type:'plan',card,crypto,k,status,past,bars,n,close,
+  const a={id:card.symbol.toLowerCase()+'-plan',type:'plan',card,crypto,week,k,status,past,bars,n,close,
    through:n?bars[n-1][0]:feed.asOf,published:feed.published,asOf:feed.asOf,entered:state?.entered??null,confirmed:state?.confirmed??null,
    at:state?.resolved?bars.findIndex(b=>b[0]===state.resolved):-1,
    move:100*(close/card.close-1),r:k*(close-card.entry)/Math.abs(card.entry-card.stop)}
   a.into=a.entered?bars.findIndex(b=>b[0]===a.entered):-1
-  a.rows=[...past,...bars];a.studies=studies(a.rows,warm);
+  a.rows=[...past,...bars];a.older=full.slice(0,-HISTORY);a.studies=studies(a.rows,warm);
   // A study that was not there when the plan was published does not turn up halfway through.
   for(const x in a.studies)if(a.studies[x][past.length-1]==null)a.studies[x]=a.rows.map(()=>null)
   a.drawings=drawings(a.rows,past.length-1);a.scale=timeScale(a.rows,'1D')
@@ -144,9 +176,12 @@ function build(feed,reads=[],depth=null){
   const slow=a.studies.sma200[past.length-1],lohi=[Math.min(...past.map(b=>b[3])),Math.max(...past.map(b=>b[2]))]
   a.slow=slow!=null&&slow>lohi[0]&&slow<lohi[1]?Math.sign(past.at(-1)[4]-slow):0
   // Of forty sets of wording, take the one that shares the fewest lines with the videos already made.
-  const lines=w=>[...w.lines.map(l=>l.s),...w.calls.map(c=>c.s),...w.end].map(s=>s.replace(/a stop .*wide?r?/,'a stop')),sets=stories.map(x=>new Set(lines(x)))
+  const lines=w=>[...w.lines.map(l=>l.s),...w.calls.map(c=>c.s),...w.end.map(e=>e.s||e)].map(s=>s.replace(/a stop .*wide?r?/,'a stop')),sets=stories.map(x=>new Set(lines(x)))
   let best=null;for(let i=0;i<40;i++){const w=words(a,stories.length*40+i),own=sets.map(x=>lines(w).filter(l=>x.has(l)).length),n=Math.max(0,...own)*20+own.reduce((p,q)=>p+q,0);if(!best||n<best.n)best={n,w}}
-  Object.assign(a,best.w);a.calls.sort((x,y)=>x.i-y.i)
+  Object.assign(a,best.w)
+  const own=scripts?.asOf===feed.asOf&&scripts.published===feed.published&&scripts.scripts[card.symbol]
+  if(own&&own.status===status&&(!own.through||own.through===a.through)){const w=scripted(a,own);if(w){Object.assign(a,w);a.zone=null}}
+  a.calls.sort((x,y)=>x.i-y.i)
   stories.push(a)
  }
  const rank={Target:0,Stopped:0,Open:1,Ambiguous:2,Missed:3,Invalidated:4}
@@ -345,36 +380,51 @@ function drawPlan(g,a,t){
  const P=painter(g),{card,k}=a,tone=a.result==='−1.0R'?C.down:['NO TRADE','NOT SCORED'].includes(a.result)?C.gold:a.n?TONE[a.status]:C.lime,TOP=212,TALL=1110,rows=a.rows,n0=a.past.length,all=rows.length
  const shown=a.bars.findLastIndex((_,i)=>t>=a.times[i]),lv=x=>a.on[x]==null?0:ease((t-a.on[x])/.5),setup=ease((t-a.t2)/.5)
  P.backdrop();brand(g,P,(k>0?'Long':'Short')+' idea · '+short(a.published))
+ const level=(q,v,c,from,to,p,dash)=>{if(p<=0)return;g.save();g.globalAlpha*=clamp(p*2);g.strokeStyle=c;g.lineWidth=CHART.line;if(dash)g.setLineDash([12,9]);g.beginPath();g.moveTo(from,q.y(v));g.lineTo(mix(from,to,p),q.y(v));g.stroke();g.restore()}
+ const ring=(x,y,p)=>{if(p<=0)return;g.save();g.globalAlpha*=p;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(x,y,16*(1.5-.5*p),0,7);g.stroke();g.restore()}
  const near=Math.max(0,n0-CLOSE),wide={from:0,count:n0},tight={from:near,count:all-near}
- ;[wide.lo,wide.hi]=reach(rows.slice(0,n0));wide.lo-=(wide.hi-wide.lo)*.05;[tight.lo,tight.hi]=reach(rows.slice(near),card.stop,card.target)
- const z=clamp((t-a.t2)/1.4),e=z*z*(3-2*z),view=Object.fromEntries(Object.keys(wide).map(x=>[x,mix(wide[x],tight[x],e)])),margin=mix(250,150,e)
- const drawn=Math.max(1,n0-45),last=shown>=0?a.bars[shown]:a.past[clamp(Math.ceil((t-.1)/.05)-1+drawn,drawn-1,n0-1)],done=a.calls.find(c=>['close','stop','target','both'].includes(c.does)),ends=done?a.times[done.i]+2:Infinity,gone=1-ease((t-ends)/.4),wait=a.n&&(!done||done.does==='close'||done.i>0)?ease((t-a.times[0])/.3)*gone:0
+ ;[wide.lo,wide.hi]=reach(rows.slice(0,n0));wide.lo-=(wide.hi-wide.lo)*.05;[tight.lo,tight.hi]=reach(rows.slice(near,n0),card.stop,card.target)
+ // The scale before the outcome comes from what was known. It makes room for later candles only once they start.
+ const after=reach(rows.slice(near),card.stop,card.target),f=a.n?ease((t-a.t3)/.7):0
+ const z=clamp((t-a.t2)/1.4),e=z*z*(3-2*z),view=Object.fromEntries(Object.keys(wide).map(x=>[x,mix(wide[x],x==='lo'?mix(tight.lo,after[0],f):x==='hi'?mix(tight.hi,after[1],f):tight[x],e)])),margin=mix(250,150,e)
+ const capNow=a.caps.findLast(c=>t>=c.t),weekly=t<a.tw,u=t-a.tw,enter=a.tw?clamp((t-a.tw)/.18):1,named=m=>(m.d?rows.find(r=>r[0].endsWith(m.d)):a.week.rows.find(r=>r[0].endsWith(m.w)))[FIELD[m.f]],again=x=>Math.max(0,...a.again.filter(r=>r.show.includes(x)).map(r=>ease((t-r.t)/.4)))
+ const drawn=Math.max(1,n0-45),last=shown>=0?a.bars[shown]:a.past[a.tw?n0-1:clamp(Math.ceil((u-.1)/.03)-1+drawn,drawn-1,n0-1)],done=a.calls.find(c=>['close','stop','target','both'].includes(c.does)),ends=done?a.times[done.i]+2:Infinity,gone=1-ease((t-ends)/.4),wait=a.n&&(!done||done.does==='close'||done.i>0)?ease((t-a.times[0])/.3)*gone:0
  // While the plan waits for its close, the trigger is the level on the chart. A crowded entry line steps aside, then it is the level to come back to.
  // When the entry is the trigger, the one tag changes its name.
- const same=price(card.trigger)===price(card.entry),crowd=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:150,...tight});return Math.abs(s.y(v)-s.y(w))<48},crowd2=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:250,...wide});return Math.abs(s.y(v)-s.y(w))<48},tight2=crowd(card.trigger,card.entry),tagAt=x=>x==='Trigger'?Math.max(wait,gone*(same?(t>=a.on.entry?0:lv('trigger')):lv('trigger')*(tight2?1-lv('entry'):1))):x==='Entry'?(same?+(t>=a.on.entry):lv('entry'))*(same||tight2?1-wait:1):lv(x.toLowerCase())
+ const same=price(card.trigger)===price(card.entry),crowd=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:150,...tight});return Math.abs(s.y(v)-s.y(w))<48},crowd2=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:250,...wide});return Math.abs(s.y(v)-s.y(w))<48},tight2=crowd(card.trigger,card.entry),tagAt=x=>x==='Trigger'?Math.max(again('trigger'),wait,gone*(same?(t>=a.on.entry?0:lv('trigger')):lv('trigger')*(tight2?1-lv('entry'):1))):x==='Entry'?(same?+(t>=a.on.entry):lv('entry'))*(same||tight2?1-Math.max(wait,again('trigger')):1)*(capNow.stage===3&&capNow.mark?.some(m=>m.line)?1-ease((t-capNow.t-.1)/.4):1):lv(x.toLowerCase())
  // Context levels are named on the price scale, beside their own price, like the plan's levels.
- const ten=1-setup,shares=a.month&&[['ceil',a.ceil],['floor',a.floor]].some(([x,v])=>a.on[x]!=null&&crowd2(a.month.v,v)),monthAt=a.month?lv('month')*ten*(shares?1-lv(a.on.ceil!=null?'ceil':'floor'):1):0,zone=a.zone&&a.drawings[a.zone],zoneInk=a.zone==='demand'?CHART.demand:CHART.supply,marks=[...(a.month?[{name:a.month.tag,v:a.month.v,c:CHART.month,ink:'#0b1210',p:monthAt}]:[]),...[['10-day high',a.ceil,'ceil'],['10-day low',a.floor,'floor']].map(([name,v,x])=>({name,v,c:'#c3ccd4',ink:'#0b1210',p:lv(x)*ten})),...(zone?[{name:a.zone==='demand'?'Demand':'Supply',v:zone.near,c:zoneInk,ink:'#0b1210',p:lv('zone')*ten}]:[])]
- chart(g,P,{top:TOP,height:TALL,margin,...view,rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale,studies:a.studies,drawings:a.zone?{[a.zone]:zone}:null,boxes:lv('zone')*ten,
-  born:i=>i<n0?(t-.1-(i-drawn)*.05)/.2:(t-a.times[i-n0])/.3,
+ const ten=1-setup,shares=a.month&&[['ceil',a.ceil],['floor',a.floor]].some(([x,v])=>a.on[x]!=null&&crowd2(a.month.v,v)),edgeOf=a.on.ceil!=null?'ceil':'floor',late=shares&&a.on.month>a.on[edgeOf],monthAt=a.month?lv('month')*ten*(shares&&!late?1-lv(edgeOf):1):0,zone=a.zone&&a.drawings[a.zone],zoneInk=a.zone==='demand'?CHART.demand:CHART.supply,marks=[...(a.month?[{name:a.month.tag,v:a.month.v,c:CHART.month,ink:'#0b1210',p:monthAt}]:[]),...[['10-day high',a.ceil,'ceil'],['10-day low',a.floor,'floor']].map(([name,v,x])=>({name,v,c:'#c3ccd4',ink:'#0b1210',p:lv(x)*ten*(late?1-lv('month'):1)})),...(capNow.mark||[]).filter(m=>m.line&&!capNow.week).map(m=>({name:m.line,v:named(m),c:CHART.month,ink:'#0b1210',p:ease((t-capNow.t-.1)/.4)})),...(zone?[{name:a.zone==='demand'?'Demand':'Supply',v:zone.near,c:zoneInk,ink:'#0b1210',p:lv('zone')*ten}]:[])]
+ if(weekly||a.tw&&enter<1){
+  const w=a.week,wr=w.rows,wn=wr.length-1,marks=a.caps.filter(c=>c.week).flatMap(c=>c.mark.map((m,j)=>({...m,v:wr.find(r=>r[0].endsWith(m.w))[FIELD[m.f]],i:wr.findIndex(r=>r[0].endsWith(m.w)),p:ease((t-c.t-.2-j*.4)/.4)}))),[lo,hi]=reach(wr)
+  chart(g,P,{top:TOP,height:TALL,margin:200,from:0,count:wr.length,lo,hi,rows:wr,tf:'1W',alpha:weekly?1:1-enter,ticker:card.symbol,name:planName(a).replace('1D','1W'),scale:w.scale,studies:w.studies,born:()=>1,
+   tags:[...marks.filter(m=>m.line).map(m=>({name:m.line,v:m.v,c:CHART.month,ink:'#0b1210',p:m.p})),{v:wr[wn][4],c:wr[wn][4]>=wr[wn][1]?CHART.up:CHART.down,last:true,p:1}],
+   over:q=>{for(const m of marks){if(m.line)level(q,m.v,CHART.month,q.x(m.i),AXIS,m.p,true);ring(q.x(m.i),q.y(m.v),m.p)}}})
+ }
+ if(!weekly)chart(g,P,{top:TOP,height:TALL,margin,...view,rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale,studies:a.studies,drawings:a.zone?{[a.zone]:zone}:null,boxes:lv('zone')*ten,
+  alpha:enter,
+  born:i=>i<n0?a.tw?1:(u-.1-(i-drawn)*.03)/.2:(t-a.times[i-n0])/.3,
   tags:[...TAG(a).map(([name,v,c,ink])=>({name,v,c,ink,p:tagAt(name)})),...marks,{v:last[4],c:last[4]>=last[1]?CHART.up:CHART.down,last:true,p:1}],
   under:q=>{
    // The position box starts where the plan was published.
    const X=Math.max(0,q.x(n0-.5));for(const [v,c,p] of [[card.target,CHART.up,lv('target')],[card.stop,CHART.down,lv('stop')]])if(p>0){g.save();g.globalAlpha*=CHART.box*p;P.box(X,Math.min(q.y(card.entry),q.y(v)),AXIS-X,Math.abs(q.y(card.entry)-q.y(v)),0,c);g.restore()}
   },
   over:q=>{
-   const level=(v,c,from,to,p,dash)=>{if(p<=0)return;g.save();g.globalAlpha*=clamp(p*2);g.strokeStyle=c;g.lineWidth=CHART.line;if(dash)g.setLineDash([12,9]);g.beginPath();g.moveTo(from,q.y(v));g.lineTo(mix(from,to,p),q.y(v));g.stroke();g.restore()}
-   const m=a.month;if(m)level(m.v,CHART.month,q.x(m.i-.5),AXIS,monthAt,true)
+   const m=a.month;if(m)level(q,m.v,CHART.month,q.x(m.i-.5),AXIS,monthAt,true)
    // The ten-day range and the month’s open are context. They leave when the plan's own levels arrive.
-   for(const [x,v] of [['ceil',a.ceil],['floor',a.floor]])if(a.on[x]!=null&&ten>0)level(v,C.dim,q.x(n0-11.5),AXIS,lv(x)*ten,false)
-   const X=Math.max(0,q.x(n0-.5));for(const [name,v,c] of TAG(a))level(v,c,X,AXIS,tagAt(name),name==='Trigger')
+   for(const [x,v] of [['ceil',a.ceil],['floor',a.floor]])if(a.on[x]!=null&&ten>0)level(q,v,C.dim,q.x(n0-11.5),AXIS,lv(x)*ten*(late?1-lv('month'):1),false)
+   const X=Math.max(0,q.x(n0-.5));for(const [name,v,c] of TAG(a))level(q,v,c,X,AXIS,tagAt(name),name==='Trigger')
    // One ring marks the candle being discussed.
-   const c=a.calls.findLast(c=>c.does!=='wait'&&t>=a.times[c.i]+.25);if(c){const b=a.bars[c.i],p=ease((t-a.times[c.i]-.25)/.35),at={close:a.status==='Missed'&&k*((k>0?b[2]:b[3])-card.target)>=0?card.target:b[4],turn:b[4],back:b[4],fill:card.entry,stop:card.stop,target:card.target,best:k>0?b[2]:b[3],worst:k>0?b[3]:b[2],both:card.stop}[c.does]
-    for(const v of c.does==='both'?[card.stop,card.target,card.entry].filter(v=>v>=b[3]&&v<=b[2]).slice(0,2):[at]){g.save();g.globalAlpha*=p;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(q.x(n0+c.i),q.y(c.does==='target'?v:clamp(v,b[3],b[2])),16*(1.5-.5*p),0,7);g.stroke();g.restore()}}
+   const c=a.calls.findLast(c=>c.does!=='wait'&&t>=c.t-.05);if(c&&!(capNow.end&&capNow.mark?.some(m=>m.d))){const b=a.bars[c.i],p=ease((t-c.t+.05)/.35),at={close:a.status==='Missed'&&!a.scripted&&k*((k>0?b[2]:b[3])-card.target)>=0?card.target:b[4],turn:b[4],back:b[4],fill:card.entry,stop:card.stop,target:card.target,best:k>0?b[2]:b[3],worst:k>0?b[3]:b[2],note:b[FIELD[c.at||'close']]}[c.does]
+    for(const v of c.does==='both'?[card.stop,card.target,card.entry].filter(v=>v>=b[3]&&v<=b[2]).slice(0,2):[at])ring(q.x(n0+c.i),q.y(c.does==='target'?v:clamp(v,b[3],b[2])),p)}
+   // A candle named in the context is ringed while its line is up.
+   if(capNow.mark&&!capNow.week)capNow.mark.forEach((m,j)=>{if(m.line)level(q,named(m),CHART.month,0,AXIS,ease((t-capNow.t-.1)/.4),true);if(!m.d)return;const i=rows.findIndex(r=>r[0].endsWith(m.d));ring(q.x(i),q.y(rows[i][FIELD[m.f]]),Math.min(ease((t-capNow.t-.2-j*.35)/.35),a.tw?1:ease((u-.2-(i-drawn)*.03)/.35)))})
   }})
  // Where we are in the idea, then the line itself. Both always sit in the same place.
- const cap=a.caps.findLast(c=>t>=c.t),since=t-cap.t;let x=56
- STAGES.forEach((s,i)=>{const on=i===cap.stage,label=on&&cap.end?s+': '+a.result:s;P.text(label,x,1386,28,on?(cap.end?tone:C.lime):'#5d6974',{w:800,track:1.5});P.font(28,800);x+=g.measureText(label).width+label.length*1.5+38})
+ const cap=capNow,since=t-cap.t;let x=56
+ STAGES.forEach((s,i)=>{const on=i===cap.stage,label=on&&cap.end?s+': '+a.result:on&&cap.ask?'YOUR CALL':s;P.text(label,x,1386,28,on?(cap.end?tone:C.lime):'#5d6974',{w:800,track:1.5});P.font(28,800);x+=g.measureText(label).width+label.length*1.5+38})
  P.wrap(cap.s,56,1462,54,P.balance(cap.s,54,W-112,750),C.ink,{w:750,alpha:cap.t?clamp(since/.22):1})
+ // The silence has a visible end.
+ if(cap.ask){const p=clamp((t-a.pause)/PAUSE),y=1585;if(p>0){P.box(56,y,W-112,6,3,C.line);P.box(56,y,(W-112)*(1-p),6,3,C.lime)}}
  P.text('Research only. Hypothetical plan on daily candles, no fees or slippage.',56,1634,26,C.dim,{w:500});P.text(a.n?'Through '+short(a.through)+'.':'Published '+short(a.published)+'.',56,1674,26,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1674,29,C.lime,{w:700,align:'right'})
 }
 function drawScore(g,a,t){
@@ -383,7 +433,7 @@ function drawScore(g,a,t){
  P.chrome('Through '+short(a.through),'Research only. Hypothetical plans, daily candles, no fees or slippage.')
  const scene=(from,to,draw)=>{if(from)from+=.2;if(t<from||t>to+.2)return;const p=ease((t-from)/.35),q=ease((t-to)/.2);g.save();g.globalAlpha=(from?p:1)*(1-q);draw(t-from);g.restore()}
  scene(0,A,u=>{
-  P.text(String(a.total),66,800,420,C.lime,{w:900});P.punch(['trade ideas.',a.wins+a.losses?a.wins+' won, '+a.losses+' lost.':'Zero finished trades.'],80,960,130,u+1)
+  P.text(String(a.total),66,800,420,C.lime,{w:900});P.punch(['trade ideas.',a.wins+a.losses?a.wins+' won, '+a.losses+' lost.':'No confirmed result.'],80,960,130,u+1)
   P.text('Published '+short(a.published)+'. Levels never changed.',80,1190,42,C.dim,{w:500,alpha:(u-1)*4})
  })
  scene(A,B,u=>{
@@ -407,7 +457,7 @@ function drawScore(g,a,t){
  scene(D,99,u=>{
   const done=a.wins+a.losses
   P.punch(done?['Finished trades:',a.wins+' won, '+a.losses+' lost']:[a.right+' of '+a.tracked+' moved','the right way.'],80,620,118,u,C.ink,C.gold)
-  P.wrap(done?'Measured from the published entry, stop and target. Levels never changed.':'None of them finished a trade. Direction is the easy part. The fill, the stop and the target decide what counts.',80,900,54,W-160,C.ink,{alpha:(u-.7)*3})
+  P.wrap(done?'Measured from the published entry, stop and target. Levels never changed.':(a.moves.reduce((m,x)=>Math.abs(x.v)>Math.abs(m.v)?x:m).v<0?'But the biggest move went the wrong way. ':'')+'None has a confirmed win or loss yet. The fill, the stop and the target decide what counts.',80,900,54,W-160,C.ink,{alpha:(u-.7)*3})
  })
 }
 // ---- Price action reads ------------------------------------------------

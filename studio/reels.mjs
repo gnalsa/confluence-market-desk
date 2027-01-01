@@ -14,7 +14,7 @@ fs.mkdirSync(out,{recursive:true})
 const code=fs.readFileSync(path.join(root,'public/reels.js'),'utf8'),feed=JSON.parse(fs.readFileSync(path.join(root,'public/ideas.json')))
 // --draft adds unapproved reads, for review copies only.
 const reads=draft?readAll().map(x=>x[0]):JSON.parse(fs.readFileSync(path.join(root,'public/reads.json')))
-const kit=Function(code+'\nreturn reelKit()')(),stories=kit.build(feed,reads,JSON.parse(fs.readFileSync(path.join(root,'public/depth.json'))))
+const kit=Function(code+'\nreturn reelKit()')(),stories=kit.build(feed,reads,JSON.parse(fs.readFileSync(path.join(root,'public/depth.json'))),JSON.parse(fs.readFileSync(path.join(root,'public/scripts.json'))))
 const unknown=ids.filter(id=>!stories.some(a=>a.id===id));if(unknown.length)throw Error('Unknown story: '+unknown.join(', '))
 const chrome=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>p&&fs.existsSync(p))
 if(!chrome)throw Error('Set CHROME to a Chrome or Chromium binary.')
@@ -33,7 +33,7 @@ try{
  const ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
  let n=0;const wait=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(!wait.has(m.id))return;const [ok,no]=wait.get(m.id);wait.delete(m.id);const bad=m.error||m.result.exceptionDetails;bad?no(Error(JSON.stringify(bad))):ok(m.result.result?.value)}
  const run=expression=>new Promise((ok,no)=>{wait.set(++n,[ok,no]);ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression,returnByValue:true}}))})
- await run(code+`;globalThis.K=reelKit();globalThis.S=K.build(${JSON.stringify(feed)},${JSON.stringify(reads)},${fs.readFileSync(path.join(root,'public/depth.json'),'utf8')});globalThis.cv=document.createElement('canvas');cv.width=K.W;cv.height=K.H;globalThis.g=cv.getContext('2d',{willReadFrequently:true});0`)
+ await run(code+`;globalThis.K=reelKit();globalThis.S=K.build(${JSON.stringify(feed)},${JSON.stringify(reads)},${fs.readFileSync(path.join(root,'public/depth.json'),'utf8')},${fs.readFileSync(path.join(root,'public/scripts.json'),'utf8')});globalThis.cv=document.createElement('canvas');cv.width=K.W;cv.height=K.H;globalThis.g=cv.getContext('2d',{willReadFrequently:true});0`)
  for(const a of stories.filter(a=>!ids.length||ids.includes(a.id))){
   const wav=path.join(profile,a.id+'.f32'),pcm=kit.sound(a,RATE,a.voice?recording(a.voice):null);fs.writeFileSync(wav,Buffer.from(pcm.buffer))
   const file=path.join(out,(a.type==='read'?a.id+(draft?'-DRAFT':''):a.id+'-'+a.through)+'.mp4')

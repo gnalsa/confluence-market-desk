@@ -678,5 +678,85 @@
     "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
    }
   }
+ },
+ {
+  "digest": "139d745866f9c6e0",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every opening is specific, true against the candles and keeps the ending back, such as 'Devon Energy is at the same low for the third time.' TSLA and BTC open on daily moves while the weekly chart is showing, so the picture does not yet show the claim."
+   },
+   "story": {
+    "score": 2,
+    "why": "Context, setup, what proves it wrong, question, outcome and takeaway run in date order in all 13 plans. GM now says what cancels it: 'Trade under it before we get that close, and it's off.'"
+   },
+   "trader": {
+    "score": 2,
+    "why": "Lines sound spoken and leave prices on the chart, for example 'It's just above the trigger now, but that isn't enough.' Two still miss: GOOGL's 'That doesn't mean ignore it' has no clear 'it', and TSLA's 'The whole move took one day' plays over a move that kept going."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Named levels are on screen when named (SPCX December open, BAC trigger, DVN November low), the ZEC ring is on the right week, and the daily appears complete. DVN is briefly crowded, with the November low line almost on top of the stop."
+   },
+   "pace": {
+    "score": 1,
+    "why": "The endings now move as the last candles play. But the chart is still unchanged from the stop and target until the outcome, about 12 seconds in GM and 8 to 9 in most others, and for the first 8 seconds of ANT."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Captions and tags are large, nothing is clipped, and close tags are pushed apart so each can be read."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Hooks, questions and takeaways differ, and the repeated pullback line is down to two videos. Layout, scene order, zoom and pause are still identical in all 13 plans."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Missed trades are told as plainly as wins, the two fills say 'on paper', every frame says hypothetical, and the pause no longer hints at the outcome. The scoreboard's 'Zero finished trades' is loose, because ZEC traded both its stop and target."
+   }
+  }
+ },
+ {
+  "digest": "cfe934c980d330f5",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every opening is specific, true and holds the ending back. TSLA now opens on a move its weekly chart is showing: 'Tesla just lost almost fifteen percent in a week. Is that the low?'"
+   },
+   "story": {
+    "score": 2,
+    "why": "All 13 plans run context, setup, what proves it wrong, question, outcome and takeaway in date order, and the chart builds in that order too: stop on 'wrong if', target with the question."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Lines sound spoken and leave prices on the chart, such as 'Right idea, no trade. It hit the target in one day.' GOOGL's last line, 'You still follow it', is the one that stumbles, because 'it' is not named."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Only the levels being discussed are shown, rings sit on the named candle, and the first outcome candle and its caption now arrive together in every video. The daily and weekly overlap for a fraction of a second at the switch."
+   },
+   "pace": {
+    "score": 2,
+    "why": "The frozen stretch before the outcome is down from about 12 seconds to about 5.5, including the timed pause, and endings keep moving. A few stretches still run 6 to 7 seconds with only the caption changing, longest in SPCX near the end."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Captions, tags and the new scoreboard text are large and fit, with nothing clipped. Tags cross only while one fades into the next."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Hooks, questions and takeaways differ, but the layout, scene order, zoom and pause are identical in all 13 plans, so five in a row still feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses are told as plainly as wins, the fills say 'on paper' and every frame says hypothetical. The scoreboard now says 'No confirmed result' and that the biggest move went the wrong way."
+   }
+  }
  }
 ]

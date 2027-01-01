@@ -102,12 +102,12 @@ execFileSync('node',['--check','public/social.js'])
   for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
   return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
  },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
- const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed,depth}=await import('./studio/stories.mjs')
+ const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed,depth,scripts}=await import('./studio/stories.mjs')
  const review=(f,reads=[])=>{
-  const stories=kit.build(f,reads,depth)
+  const stories=kit.build(f,reads,depth,scripts)
   assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
   for(const a of stories){
-   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:51)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
+   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:86)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
    for(let t=0;t<=a.seconds;t+=.4)kit.draw(ink(),a,t)
   }
   return stories
@@ -158,11 +158,14 @@ execFileSync('node',['--check','public/social.js'])
   find(c=>{c.caps[0].s='The stop is 123.88.'},/Number in a caption/)
   find(c=>{c.calls[0].does='target';c.calls[0].i=0;c.card.target=c.card.side*1e9},/candles say otherwise/)
   find(c=>{c.caps[1].s='Let’s dive in.'.replace('’',"'")},/Stock phrase/)
+  // A scripted line is only as good as the claim beside it, and a script whose outcome has changed gives way to the automatic wording.
+  const own=plans.find(a=>a.scripted);if(own){const c=structuredClone(own);c.caps.find(x=>x.is?.length).is=['trigger<0'];assert(inspect(c).some(x=>/candles say otherwise/.test(x)));const e=structuredClone(own);e.ask=null;assert(inspect(e).some(x=>/does not stop/.test(x)))
+   const old=structuredClone(scripts);old.scripts[own.card.symbol].status='Waiting';assert(!kit.build(d,[],depth,old).find(a=>a.id===own.id).scripted)}
   // No music and no effects: without a recording, a video is silent.
   assert(stories.every(a=>kit.sound(a,8000).every(v=>v===0)))
   assert(inspectFeed([a,a,a]).length>=2)
  }
- assert(passed().passed,'public/reels.js changed. Run the production review in studio/REVIEW-CYCLE.md')
+ assert(passed().passed,'public/reels.js or public/scripts.json changed. Run the production review in studio/REVIEW-CYCLE.md')
 }
 const episodes=JSON.parse(fs.readFileSync('public/episodes.json'))
 assert(episodes.some(x=>x.wide&&x.seconds>=240)&&episodes.some(x=>!x.wide&&x.seconds<60))

@@ -11,7 +11,9 @@ import {STALE,PROMISE,PERSONA} from './review.mjs'
 const root=path.resolve(import.meta.dirname,'..'),code=fs.readFileSync(path.join(root,'public/reels.js'),'utf8'),book=path.join(root,'studio/stories.review.json')
 export const depth=JSON.parse(fs.readFileSync(path.join(root,'public/depth.json')))
 export const kit=Function(code+'\nreturn reelKit()')()
-export const digest=createHash('sha256').update(code).digest('hex').slice(0,16)
+const written=fs.readFileSync(path.join(root,'public/scripts.json'),'utf8')
+export const scripts=JSON.parse(written)
+export const digest=createHash('sha256').update(code+written).digest('hex').slice(0,16)
 // Eight questions, 0 to 2 each. Any zero fails. So does a total under 13.
 export const CARD={
  hook:'With the sound off, do the first two seconds give one specific reason to keep watching?',
@@ -36,6 +38,20 @@ function recorder(){
  })[k]??(k==='globalAlpha'?m.a:k in o?o[k]:()=>{}),set:(o,k,v)=>{if(k==='globalAlpha')m={...m,a:v};else if(k==='font')m={...m,font:+/([\d.]+)px/.exec(v)[1]};else o[k]=v;return true}})
  return {g,take:()=>{const t=texts;texts=[];return t}}
 }
+// A claim beside a scripted line, worked out from the candles. "12-11.low" is a day, "w12-07.low" is the week starting that Monday.
+const FIELDS={open:1,high:2,low:3,close:4}
+export function holds(a,claim){
+ const sma=a.studies.sma200,daily=f=>(r,i)=>f==='sma200'?sma[i]:f==='range'?+(r[2]-r[3]>Math.abs(a.card.entry-a.card.stop)):r[FIELDS[f]],weekly=f=>r=>f==='body'?r[4]-r[1]:r[FIELDS[f]]
+ const find=(week,d)=>{const rows=week?a.week.rows:a.rows,i=rows.findIndex(r=>r[0].endsWith(d));if(i<0)throw Error(a.id+' has no candle on '+d);return [rows,i]}
+ const js=claim.replace(/\b(min|max|count)\((w\.)?(\w+)(?:,(\d\d-\d\d),(\d\d-\d\d))?\)/g,(_,fn,w,f,from,to)=>{
+  // Every candle of the plan's year counts here, including those left of the drawn chart.
+  const year=a.published.slice(0,5),rows=w?a.week.rows:[...a.older,...a.rows],skip=w?0:a.older.length,v=rows.map((r,i)=>[r[0],(w?weekly:daily)(f)(r,i-skip)]).filter(([d])=>!from||d>=year+from&&d<=year+to).map(x=>x[1]);if(!v.length)throw Error('No candles in '+claim);return '('+(fn==='count'?v.reduce((p,q)=>p+q,0):Math[fn](...v))+')'})
+  .replace(/days\((\d\d-\d\d),(\d\d-\d\d)\)/g,(_,x,y)=>(Date.parse(a.rows[find(0,y)[1]][0])-Date.parse(a.rows[find(0,x)[1]][0]))/864e5)
+  .replace(/\b(w)?(\d\d-\d\d)\.(\w+)/g,(_,w,d,f)=>{const [rows,i]=find(w,d);return '('+(w?weekly:daily)(f)(rows[i],i)+')'})
+  .replace(/\bdays200\b/g,a.studies.sma200.filter(v=>v!=null).length).replace(/\bbars\b/g,a.past.length).replace(/\bmonth\b/g,a.month?.v).replace(/\b(ceil|floor)\b/g,(_,f)=>a[f]).replace(/\b(trigger|entry|stop|target)\b/g,(_,f)=>a.card[f])
+ if(!/^[\d\s().+*\/<>=-]+$/.test(js)||!/[<>=]/.test(js))throw Error('Cannot read the claim '+claim+' as '+js)
+ return Function('return '+js)()===true
+}
 export function inspect(a){
  const bad=new Set(),{g,take}=recorder(),STEP=.1,seen=new Map();let last='',since=0
  for(let t=0;t<a.seconds;t+=STEP){
@@ -50,7 +66,9 @@ export function inspect(a){
   // A caption about the close needs the trigger on the chart.
   const now=a.type==='plan'&&a.caps.findLast(c=>t>=c.t);if(now&&t>now.t+.5){const need=now.call?.does==='wait'||now.call?.does==='close'&&t<now.t+1.5?'Trigger':now.call?.does==='close'&&t>now.t+2.4?'Entry':null;if(need&&!on.some(x=>x.s===need))bad.add(need+' is not on the chart: '+now.s)}
   const key=on.map(x=>x.s).join('|');if(key!==last){last=key;since=t}
-  if(t-since>5.5)bad.add('Nothing new for over 5 seconds after '+since.toFixed(0)+'s')
+  // The question before the outcome is meant to hold.
+  const ask=a.type==='plan'&&a.caps.findLast(c=>t>=c.t)?.ask
+  if(t-since>(ask?6.5:5.5))bad.add('Nothing new for over 5 seconds after '+since.toFixed(0)+'s')
   if(a.type==='plan')for(const c of a.caps)if(t>=c.t&&on.some(x=>x.y>1400&&c.s.startsWith(x.s)))seen.set(c,(seen.get(c)||0)+STEP)
   if(a.type==='plan'&&on.filter(x=>x.y>1415&&x.y+x.h<1625).length>2)bad.add('Caption runs past two lines: '+a.caps.findLast(c=>t>=c.t).s)
  }
@@ -62,14 +80,18 @@ export function inspect(a){
   // Each claim is worked out again from the candles.
   const {card,k,bars}=a,far=b=>k>0?b[2]:b[3],near=b=>k>0?b[3]:b[2],no=(ok,c)=>{if(!ok)bad.add('The candles say otherwise: '+c.s)}
   for(const c of a.calls){const b=bars[c.i],stop=k*(near(b)-card.stop)<=0,target=k*(far(b)-card.target)>=0
-   no({wait:()=>k*(b[4]-card.trigger)<=0||stop,close:()=>k*(b[4]-card.trigger)>0&&bars.slice(0,c.i).every(x=>k*(x[4]-card.trigger)<=0),fill:()=>b[3]<=card.entry&&b[2]>=card.entry,stop:()=>stop,target:()=>target,both:()=>target&&stop||b[3]<=card.entry&&b[2]>=card.entry&&(target||stop),back:()=>k*(b[4]-card.entry)>0,turn:()=>k*(b[4]-card.stop)>0,worst:()=>{const end=a.calls.find(x=>x.i>c.i&&['target','back'].includes(x.does))?.i??bars.length,from=a.calls.find(x=>x.does==='stop').i;return bars.slice(from,end).every(x=>k*(near(x)-near(b))>=0)},best:()=>bars.slice(a.into+1).every(x=>k*(far(x)-far(b))<=0)&&!target}[c.does]?.(),c)
+   no({wait:()=>k*(b[4]-card.trigger)<=0||stop,close:()=>k*(b[4]-card.trigger)>0&&bars.slice(0,c.i).every(x=>k*(x[4]-card.trigger)<=0),fill:()=>b[3]<=card.entry&&b[2]>=card.entry,stop:()=>stop,target:()=>target,both:()=>target&&stop||b[3]<=card.entry&&b[2]>=card.entry&&(target||stop),back:()=>k*(b[4]-card.entry)>0,turn:()=>k*(b[4]-card.stop)>0,worst:()=>{const end=a.calls.find(x=>x.i>c.i&&['target','back'].includes(x.does))?.i??bars.length,from=a.calls.find(x=>x.does==='stop').i;return bars.slice(from,end).every(x=>k*(near(x)-near(b))>=0)},note:()=>c.is?.length>0,best:()=>bars.slice(a.into+1).every(x=>k*(far(x)-far(b))<=0)&&!target}[c.does]?.(),c)
    if(/first candle|Day one/.test(c.s))no(c.i===0,c)
-   if(c.does==='close'&&(k*(far(b)-card.target)>=0)!==/already tagged the target/.test(c.s)&&a.status==='Missed')bad.add('That candle already reached the target: '+c.s)
+   if(c.does==='close'&&(k*(far(b)-card.target)>=0)!==/already tagged the target/.test(c.s)&&a.status==='Missed'&&!a.scripted)bad.add('That candle already reached the target: '+c.s)
    if(/opened through|opened straight/.test(c.s))no(k*(b[1]-card.stop)<=0,c)
    if(/gapped/.test(c.s))no(k*(near(b)-card.target)>0,c)
    if(/without a|[Nn]o (?:pullback|bounce)/.test(c.s))no(bars.slice(bars.findIndex(x=>x[0]===a.confirmed)+1,c.i).every(x=>k*(near(x)-card.entry)>0),c)
   }
-  const last=a.past.at(-1),line=a.caps.find(c=>/200-day/.test(c.s)),mo=a.month&&Math.sign(last[4]-a.month.v),sma=a.studies.sma200[a.past.length-1],slow=sma&&Math.sign(last[4]-sma)
+  if(a.scripted)for(const c of a.caps)for(const q of c.is||[])if(!holds(a,q))bad.add('The candles say otherwise: '+c.s+' ['+q+']')
+  if(a.n&&(!a.ask||a.t3-a.pause<2))bad.add('The chart does not stop before the outcome')
+  // The weekly line names a real extreme.
+  for(const c of a.scripted?[]:a.caps.filter(c=>c.week))for(const m of c.mark)no(a.week.rows.every(r=>m.f==='high'?r[2]<=a.week.rows.find(x=>x[0]===m.w)[2]:r[3]>=a.week.rows.find(x=>x[0]===m.w)[3]),c)
+  const last=a.past.at(-1),line=!a.scripted&&a.caps.find(c=>/200-day/.test(c.s)),mo=a.month&&Math.sign(last[4]-a.month.v),sma=a.studies.sma200[a.past.length-1],slow=sma&&Math.sign(last[4]-sma)
   const zone=a.zone&&a.drawings[a.zone],at=a.caps.find(c=>/\b(?:demand|supply)\b/.test(c.s))
   if(!!at!==!!zone)bad.add('A box is drawn without being mentioned, or the other way round')
   if(at)no(zone.i<a.past.length-3&&k*(near(last)-zone.near)<=0&&k*(last[4]-zone.far)>0&&a.past.slice(zone.i+1,-1).every(x=>k*(near(x)-zone.far)>=0),at)
@@ -84,7 +106,7 @@ export function inspect(a){
  const said=a.title+' '+a.text+' '+(a.caps||[]).map(c=>c.s).join(' ')
  for(const [name,re] of [['Stock phrase',STALE],['Promise or instruction',PROMISE],['Claims a credential or a position',PERSONA]]){const m=re.exec(said);if(m)bad.add(name+': '+m[0])}
  if(/[—–]/.test(said))bad.add('Dash in the text')
- if(a.seconds<6||a.seconds>50)bad.add('Runs '+a.seconds.toFixed(1)+' seconds')
+ if(a.seconds<6||a.seconds>85)bad.add('Runs '+a.seconds.toFixed(1)+' seconds')
  return [...bad]
 }
 export function inspectFeed(stories){
@@ -103,7 +125,7 @@ export function passed(){
  return {digest,total,passed:!!s&&total>=13&&Object.keys(CARD).every(k=>s.marks[k]?.score>=1)}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
- const [action,arg]=process.argv.slice(2),stories=kit.build(JSON.parse(fs.readFileSync(path.join(root,'public/ideas.json'))),[],depth)
+ const [action,arg]=process.argv.slice(2),stories=kit.build(JSON.parse(fs.readFileSync(path.join(root,'public/ideas.json'))),[],depth,scripts)
  if(action==='check'){
   const bad=[...inspectFeed(stories),...stories.flatMap(a=>inspect(a).map(x=>a.id+': '+x))]
   console.log(JSON.stringify({...passed(),videos:stories.length,problems:bad},null,1));if(bad.length)process.exit(2)

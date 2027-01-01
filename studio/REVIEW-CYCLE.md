@@ -28,12 +28,18 @@ Keep the raw take private. Compare a fresh transcription with the script, then s
 
 # Trade idea videos
 
-These stay automatic. No one approves each video.
+Each one tells a single idea in the same order: the weekly chart, the daily chart, the plan, what proves it wrong, a question with the chart stopped, then what happened and one thing to take from it. Nothing after the publication date is drawn until the question has been up in silence.
 
-Each one tells a single idea in the same order: context, setup, what proves it wrong, what happened. Captions are full sentences without prices, and always sit in the same place.
+**Written scripts.** `public/scripts.json` holds one script per idea for one edition. Every line about price carries its claims in `is`, such as `"12-14.close<trigger"` or `"w11-30.low==min(w.low)"`, and the checks work each one out from the candles. `12-14` is a day and `w11-30` is the week that starts that Monday. `mark` rings a candle, `on` shows a level, and `show` brings a level back when a later line names it. A script is used only while the edition and the idea's status match, and `through` ties it to one last day when its ending could change.
+
+**Automatic wording.** An edition or an idea without a matching script falls back to the wording in public/reels.js, in the same order. A new edition never waits for a script.
+
+Write them the way a trader talks to another trader. No figures of speech, no lists of prices, one name for each level, and no certainty about what comes next.
+
+ Captions are full sentences without prices, and always sit in the same place.
 
 1. **Every day, on every video.** node check.mjs runs `node studio/stories.mjs check`. It redraws each video and fails on text that is too small, off the safe area, colliding or gone too soon to read, on a price inside a caption, on any statement the candles do not support, on more than five seconds with nothing new, on stock phrases and promises, and on more than two videos with the same opening or closing line. It also draws all eight possible outcomes, including the ones not in today's feed.
-2. **After any change to public/reels.js.** The review is tied to that file. Run `node studio/stories.mjs sheet DIR` for review copies. Somebody who did not make the change scores the eight questions in studio/stories.mjs from 0 to 2 and checks the statements against the candles. It needs 13 of 16 and no zero. Record it with `node studio/stories.mjs score SCORES.json`. Until it passes, node check.mjs fails.
+2. **After any change to public/reels.js or public/scripts.json.** The review is tied to both files. Run `node studio/stories.mjs sheet DIR` for review copies. Somebody who did not make the change scores the eight questions in studio/stories.mjs from 0 to 2 and checks the statements against the candles. It needs 13 of 16 and no zero. Record it with `node studio/stories.mjs score SCORES.json`. Until it passes, node check.mjs fails.
 3. **Once a week, or after new outcomes appear.** Repeat step 2 on the current feed even when nothing changed, because new data can make old wording repetitive or wrong. Turn each fault into a check where that is possible.
 
 Failed reviews stay in studio/stories.review.json.
@@ -46,7 +52,7 @@ Reads and trade idea videos share one chart, `chart()` in public/reels.js. It fo
 - **Levels.** The ones the script names, the month's open, and the plan's trigger, entry, stop and target. Prices are read off the chart. They are not read out.
 - **Supply and demand.** From a fixed rule in `drawings()`: the nearest swing that no candle has closed through. A trade idea draws the box only when price is back at it, and the caption says so. It uses only candles from before the plan was published. A read shows boxes only where its script sets `boxes`.
 - **Volume** appears only in a scene that talks about it.
-- **Movement.** A trade idea keeps one chart in one place and moves in once, when the setup starts.
+- **Movement.** A trade idea changes from the weekly to the daily chart once, and moves in once, when the setup starts. Fewer than 20 finished weeks means no weekly chart.
 
 A study that lacks enough real candles is left out. It is never started early or filled. `node studio/depth.mjs` refreshes the year of daily candles in public/depth.json, and leaves out a symbol whose closes do not match the published feed. Run it with each new edition. If the file no longer overlaps the edition, the 200-day average disappears and the videos still work. A read carries its own earlier closes in `warm`, and every missing one is named in `warmGaps`.
 
