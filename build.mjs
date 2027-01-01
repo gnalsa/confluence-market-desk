@@ -12,8 +12,8 @@ for(let name of ['contracts.json','contracts.js','agents.html','brm-mac.zip','st
  const type={html:'text/html; charset=utf-8',css:'text/css',js:'application/javascript',zip:'application/zip',json:'application/json'}[name.split('.').pop()]
  files[name]=[type,fs.readFileSync('public/'+name,name.endsWith('.zip')?'base64':'utf8')]
 }
-files['board.js']=['application/javascript',read('public/board.js')]
 files['index.css']=['text/css',read('public/index.html').split('<style>')[1].split('</style>')[0]+read('public/market.css')]
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true})
 if(fs.existsSync('.openai/hosting.json'))fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
+files['board.js']=['application/javascript',read('public/board.js')]
 fs.writeFileSync('dist/server/index.js','const files='+JSON.stringify(files)+',ADMIN='+JSON.stringify(read('admin.html'))+';\n'+read('health.mjs')+'\n'+['local-client/catalog.mjs','public/intervals.js','public/structure.js','public/subnets.js','public/contracts.js','agents.mjs','quotes.mjs','worker.mjs'].map(f=>read(f).split("if(typeof window!=='undefined')")[0]).join('\n'))
