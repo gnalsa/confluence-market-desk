@@ -44,6 +44,11 @@ Run `sh studio/run draft my-first-episode --symbol NQ` from the source directory
 
 Open /#social or share /#social/lab/listen. The studio folder contains original scripts, dated data snapshots and an illustrated video renderer. The GitHub and ZIP source archives omit generated MP4 and JPEG binaries. Rebuild the media with the production procedure in studio/NEWSROOM.md. The renderer also generates chapters, captions and the catalog. Production keeps generated media with the site checkout. Verify source dates, price labels, transcript and timing before release. Keep lessons frozen when new daily data arrives. Audio mode plays the audio track of the same file. Starts are aggregate player events and may include mode changes.
 
+## Default dashboard
+public/board.js builds the first page from public/ideas.json. Winning and losing describe price direction since publication, in the direction each idea called. They are not results. The baseline is the last close on or before the publication date and the comparison is the latest reviewed close. Plan results come unchanged from followUp, and on-hold markets show no move. An open plan also shows its unrealized R.
+
+GET /api/quotes returns the latest closed hourly candle for BTC from Bitfinex and for ETH and ZEC from Binance, cached until the next hour closes. It is display only. Never copy it into the research files or use it to score a plan. If a source fails, the page falls back to the reviewed daily close. The TradingView ticker loads with the page and shows provider quotes that the page cannot read. Stocks advance only when a reviewed edition is published. Futures stay out until their contracts are verified.
+
 ## Chart intervals and replay media
 Every marketplace card identifies the candle interval and the first and last displayed source dates. Weekly context aggregates available daily candles into Monday weeks. Edge weeks may be incomplete. Daily plans do not change with the viewing interval. Subnet projections use the selected native interval in TAO. DEX projections use hourly USD bars. Token scenarios take ten previous bars and the latest closed candle, following the same range logic as the market board without exchange-specific tick rounding. A later close must confirm the break before a retest. They do not imply borrowing access, execution or audited outcomes.
 
