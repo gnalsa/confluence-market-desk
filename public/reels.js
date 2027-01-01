@@ -215,7 +215,7 @@ function painter(g){
 // All its colors and every weight used for markup live here, so the look can change in one place.
 const CHART={bg:'#131722',grid:'#191e29',edge:'#2f3542',text:'#b2b5be',ink:'#e6e8ee',up:'#26a69a',down:'#ef5350',on:'#2962ff',
  ema34:'#ffb74d',sma200:'#e8eaf0',bands:'#6f8fc4',supply:'#f06292',demand:'#4c9aff',month:'#8abfff',
- line:3,study:2.5,ring:4,label:29,axis:28,volume:.38,box:.08,zoneFill:.13,band:'#ffffff12',zone:'#ef53501c'}
+ line:3,study:2.5,ring:4,label:29,axis:28,volume:.38,box:.08,zoneFill:.3,band:'#ffffff12',zone:'#ef53501c'}
 const FRAMES=[['15m','15m'],['1H','1h'],['4H','4h'],['1D','D'],['1W','W']]
 const AXIS=896
 // ---- The studies ---------------------------------------------------------
@@ -348,12 +348,12 @@ function drawPlan(g,a,t){
  const near=Math.max(0,n0-CLOSE),wide={from:0,count:n0},tight={from:near,count:all-near}
  ;[wide.lo,wide.hi]=reach(rows.slice(0,n0));wide.lo-=(wide.hi-wide.lo)*.05;[tight.lo,tight.hi]=reach(rows.slice(near),card.stop,card.target)
  const z=clamp((t-a.t2)/1.4),e=z*z*(3-2*z),view=Object.fromEntries(Object.keys(wide).map(x=>[x,mix(wide[x],tight[x],e)])),margin=mix(250,150,e)
- const drawn=Math.max(1,n0-45),last=shown>=0?a.bars[shown]:a.past[clamp(Math.ceil((t-.1)/.05)-1+drawn,drawn-1,n0-1)],done=a.calls.find(c=>['close','stop','target','both'].includes(c.does)),ends=done?a.times[done.i]+(done.does==='close'?2:.6):Infinity,gone=1-ease((t-ends)/.4),wait=a.n&&(!done||done.does==='close'||done.i>0)?ease((t-a.times[0])/.3)*gone:0
+ const drawn=Math.max(1,n0-45),last=shown>=0?a.bars[shown]:a.past[clamp(Math.ceil((t-.1)/.05)-1+drawn,drawn-1,n0-1)],done=a.calls.find(c=>['close','stop','target','both'].includes(c.does)),ends=done?a.times[done.i]+2:Infinity,gone=1-ease((t-ends)/.4),wait=a.n&&(!done||done.does==='close'||done.i>0)?ease((t-a.times[0])/.3)*gone:0
  // While the plan waits for its close, the trigger is the level on the chart. A crowded entry line steps aside, then it is the level to come back to.
  // When the entry is the trigger, the one tag changes its name.
  const same=price(card.trigger)===price(card.entry),crowd=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:150,...tight});return Math.abs(s.y(v)-s.y(w))<48},crowd2=(v,w)=>{const s=geometry({top:TOP,height:TALL,margin:250,...wide});return Math.abs(s.y(v)-s.y(w))<48},tight2=crowd(card.trigger,card.entry),tagAt=x=>x==='Trigger'?Math.max(wait,gone*(same?(t>=a.on.entry?0:lv('trigger')):lv('trigger')*(tight2?1-lv('entry'):1))):x==='Entry'?(same?+(t>=a.on.entry):lv('entry'))*(same||tight2?1-wait:1):lv(x.toLowerCase())
  // Context levels are named on the price scale, beside their own price, like the plan's levels.
- const ten=1-setup,shares=a.month&&[['ceil',a.ceil],['floor',a.floor]].some(([x,v])=>a.on[x]!=null&&crowd2(a.month.v,v)),monthAt=a.month?lv('month')*(shares?1-lv(a.on.ceil!=null?'ceil':'floor')*ten:1)*(TAG(a).some(([,v])=>crowd(a.month.v,v))?ten:1):0,zone=a.zone&&a.drawings[a.zone],zoneInk=a.zone==='demand'?CHART.demand:CHART.supply,marks=[...(a.month?[{name:a.month.tag,v:a.month.v,c:CHART.month,ink:'#0b1210',p:monthAt}]:[]),...[['10-day high',a.ceil,'ceil'],['10-day low',a.floor,'floor']].map(([name,v,x])=>({name,v,c:'#c3ccd4',ink:'#0b1210',p:lv(x)*ten})),...(zone?[{name:a.zone==='demand'?'Demand':'Supply',v:zone.near,c:zoneInk,ink:'#0b1210',p:lv('zone')*ten}]:[])]
+ const ten=1-setup,shares=a.month&&[['ceil',a.ceil],['floor',a.floor]].some(([x,v])=>a.on[x]!=null&&crowd2(a.month.v,v)),monthAt=a.month?lv('month')*ten*(shares?1-lv(a.on.ceil!=null?'ceil':'floor'):1):0,zone=a.zone&&a.drawings[a.zone],zoneInk=a.zone==='demand'?CHART.demand:CHART.supply,marks=[...(a.month?[{name:a.month.tag,v:a.month.v,c:CHART.month,ink:'#0b1210',p:monthAt}]:[]),...[['10-day high',a.ceil,'ceil'],['10-day low',a.floor,'floor']].map(([name,v,x])=>({name,v,c:'#c3ccd4',ink:'#0b1210',p:lv(x)*ten})),...(zone?[{name:a.zone==='demand'?'Demand':'Supply',v:zone.near,c:zoneInk,ink:'#0b1210',p:lv('zone')*ten}]:[])]
  chart(g,P,{top:TOP,height:TALL,margin,...view,rows,tf:'1D',ticker:card.symbol,name:planName(a),scale:a.scale,studies:a.studies,drawings:a.zone?{[a.zone]:zone}:null,boxes:lv('zone')*ten,
   born:i=>i<n0?(t-.1-(i-drawn)*.05)/.2:(t-a.times[i-n0])/.3,
   tags:[...TAG(a).map(([name,v,c,ink])=>({name,v,c,ink,p:tagAt(name)})),...marks,{v:last[4],c:last[4]>=last[1]?CHART.up:CHART.down,last:true,p:1}],
@@ -364,12 +364,12 @@ function drawPlan(g,a,t){
   over:q=>{
    const level=(v,c,from,to,p,dash)=>{if(p<=0)return;g.save();g.globalAlpha*=clamp(p*2);g.strokeStyle=c;g.lineWidth=CHART.line;if(dash)g.setLineDash([12,9]);g.beginPath();g.moveTo(from,q.y(v));g.lineTo(mix(from,to,p),q.y(v));g.stroke();g.restore()}
    const m=a.month;if(m)level(m.v,CHART.month,q.x(m.i-.5),AXIS,monthAt,true)
-   // The ten-day range is context. It leaves when the plan's own levels arrive.
+   // The ten-day range and the month’s open are context. They leave when the plan's own levels arrive.
    for(const [x,v] of [['ceil',a.ceil],['floor',a.floor]])if(a.on[x]!=null&&ten>0)level(v,C.dim,q.x(n0-11.5),AXIS,lv(x)*ten,false)
    const X=Math.max(0,q.x(n0-.5));for(const [name,v,c] of TAG(a))level(v,c,X,AXIS,tagAt(name),name==='Trigger')
    // One ring marks the candle being discussed.
    const c=a.calls.findLast(c=>c.does!=='wait'&&t>=a.times[c.i]+.25);if(c){const b=a.bars[c.i],p=ease((t-a.times[c.i]-.25)/.35),at={close:a.status==='Missed'&&k*((k>0?b[2]:b[3])-card.target)>=0?card.target:b[4],turn:b[4],back:b[4],fill:card.entry,stop:card.stop,target:card.target,best:k>0?b[2]:b[3],worst:k>0?b[3]:b[2],both:card.stop}[c.does]
-    for(const v of c.does==='both'?[card.stop,card.target,card.entry].filter(v=>v>=b[3]&&v<=b[2]).slice(0,2):[at]){g.save();g.globalAlpha*=p;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(q.x(n0+c.i),q.y(clamp(v,b[3],b[2])),16*(1.5-.5*p),0,7);g.stroke();g.restore()}}
+    for(const v of c.does==='both'?[card.stop,card.target,card.entry].filter(v=>v>=b[3]&&v<=b[2]).slice(0,2):[at]){g.save();g.globalAlpha*=p;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(q.x(n0+c.i),q.y(c.does==='target'?v:clamp(v,b[3],b[2])),16*(1.5-.5*p),0,7);g.stroke();g.restore()}}
   }})
  // Where we are in the idea, then the line itself. Both always sit in the same place.
  const cap=a.caps.findLast(c=>t>=c.t),since=t-cap.t;let x=56
@@ -437,7 +437,9 @@ function readStory(r){
   const marked=b.boxes?drawings(rows,Math.max(20,k-1)):null
   return {...b,start,end:t,cues,rows,born,cue,scale:timeScale(rows,b.tf),studies:Object.fromEntries(Object.entries(all).map(([k,v])=>[k,v.slice(skip,skip+rows.length).map(x=>k==='sma200'&&SPAN[b.tf]<SPAN['4H']?null:x)])),drawings:marked}
  })
- return {...r,type:'read',seconds:t+1.2,beats,at,through:r.asOf.slice(0,10),lesson:r.thesis,text:beats.flatMap(b=>b.say).join(' '),stamp:day(r.asOf.slice(0,10),{month:'short',day:'numeric'})+', '+nyTime(r.asOf)+' ET'}
+ // The date in New York, which is not always the date in London.
+ const ny=new Date(r.asOf).toLocaleDateString('en-CA',{timeZone:'America/New_York'})
+ return {...r,type:'read',seconds:t+1.2,beats,at,through:ny,lesson:r.thesis,text:beats.flatMap(b=>b.say).join(' '),stamp:day(ny,{month:'short',day:'numeric'})+', '+nyTime(r.asOf)+' ET'}
 }
 function drawRead(g,a,t){
  const P=painter(g),TOP=212,TALL=1130,INK={gold:C.gold,dim:'#aab6bf',blue:'#8abfff',up:C.up,down:C.down}

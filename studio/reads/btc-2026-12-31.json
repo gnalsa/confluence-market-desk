@@ -7,7 +7,7 @@
  "thesis": "Buyers took last week’s high overnight and New York took it back. Sellers have the edge while it stays under that level.",
  "venue": "Coinbase Exchange BTC-USD",
  "url": "https://exchange.coinbase.com/trade/BTC-USD",
- "asOf": "2026-12-31T23:15:00.000Z",
+ "asOf": "2027-01-01T00:00:00.000Z",
  "bars": {
   "15m": [
    [1798642800000,49071.85,49131.56,48884,48887.68,156.94608628],
@@ -138,7 +138,10 @@
    [1798755300000,49536.86,49656.21,49500,49512,96.17219366],
    [1798756200000,49512,49621.93,49467.18,49578.98,171.8123622],
    [1798757100000,49578.99,49620.19,49500.02,49524.99,112.3605768],
-   [1798758000000,49525,49525,49181.99,49255.84,284.70118412]
+   [1798758000000,49525,49525,49181.99,49255.84,284.70118412],
+   [1798758900000,49254.38,49323.48,49145.92,49174.53,102.60564072],
+   [1798759800000,49174.14,49244.2,49139.29,49244.2,92.84239255],
+   [1798760700000,49244.2,49397.82,49204.65,49314.54,110.47313467]
   ],
   "1H": [
    [1798416000000,49249.08,49269.37,48990.4,49180.17,277.69719998],
@@ -235,7 +238,8 @@
    [1798743600000,49057.27,49340.1,49048.88,49267.03,648.56095157],
    [1798747200000,49266.96,49290.64,49088.75,49208.23,638.57241555],
    [1798750800000,49208.22,49408.46,49096.68,49351.3,617.93306001],
-   [1798754400000,49351.31,49656.21,49331.78,49524.99,576.11063317]
+   [1798754400000,49351.31,49656.21,49331.78,49524.99,576.11063317],
+   [1798758000000,49525,49525,49139.29,49315.76,598.36695709]
   ],
   "1D": [
    [1790812800000,83556.14,85244,83107.03,84848.73,6608.91869362],
@@ -328,7 +332,8 @@
    [1798329600000,49303.85,50352.34,48890,49249.08,7417.29679356],
    [1798416000000,49249.08,49403.66,47646.46,48964.52,11193.36212324],
    [1798502400000,48964.52,49240,47676,48029.25,7462.40957871],
-   [1798588800000,48029.25,50128,47640.41,49949.03,12610.19440189]
+   [1798588800000,48029.25,50128,47640.41,49949.03,12610.19440189],
+   [1798675200000,49950.12,51656.6,48800,49315.76,16961.76612976]
   ]
  },
  "levels": {
@@ -438,11 +443,11 @@
     "That went on for fourteen hours.",
     "Then New York opened.",
     "One push up, and it couldn’t reach the overnight high.",
+    "Buyers had defended that level all night,",
+    "and they lost it half an hour after the open.",
     "By eleven, the whole breakout was gone.",
-    "Buyers defended that level all night,",
-    "and lost it half an hour after the open.",
     "Sellers pushed it under the weekly open.",
-    "It bounced, and now it’s back down on it."
+    "It bounced, and the day closed right on top of it."
    ],
    "levels": {
     "lastWeekHigh": 0,
@@ -513,10 +518,19 @@
      "kind": "ring",
      "ref": [
       "15m",
+      "2026-12-31T14:45:00.000Z",
+      "close"
+     ],
+     "on": 6
+    },
+    {
+     "kind": "ring",
+     "ref": [
+      "15m",
       "2026-12-31T15:45:00.000Z",
       "close"
      ],
-     "on": 5
+     "on": 7
     }
    ],
    "reveal": {
@@ -526,7 +540,8 @@
      [1,34],
      [2,16],
      [4,1],
-     [5,5],
+     [6,1],
+     [7,4],
      [8,8],
      [9,40]
     ]
@@ -595,17 +610,27 @@
   },
   {
    "tf": "1D",
-   "from": "2026-10-01T00:00:00.000Z",
+   "from": "2026-12-07T00:00:00.000Z",
    "role": "time",
    "say": [
+    "On the daily, all that’s left of that breakout is a wick.",
     "So there’s your answer. In a bounce,",
     "a breakout that can’t last a day is a warning."
    ],
    "levels": {
-    "lastWeekHigh": 0,
-    "decOpen": 0
+    "lastWeekHigh": 0
    },
-   "marks": []
+   "marks": [
+    {
+     "kind": "ring",
+     "ref": [
+      "1D",
+      "2026-12-31T00:00:00.000Z",
+      "high"
+     ],
+     "on": 0
+    }
+   ]
   }
  ],
  "facts": [],
@@ -636,7 +661,7 @@
    "says": "still well under the December open",
    "test": "closeBelow",
    "tf": "15m",
-   "at": "2026-12-31T23:00:00.000Z",
+   "at": "2026-12-31T23:45:00.000Z",
    "price": "decOpen"
   },
   {
@@ -750,16 +775,34 @@
    "price": "weekOpen"
   },
   {
-   "says": "back down on it",
+   "says": "the day closed right on top of it",
    "test": "apart",
    "a": [
     "15m",
-    "2026-12-31T23:00:00.000Z",
+    "2026-12-31T23:45:00.000Z",
     "close"
    ],
    "b": "weekOpen",
-   "min": -60,
-   "max": 60
+   "min": 0,
+   "max": 80
+  },
+  {
+   "says": "all that’s left of that breakout is a wick",
+   "test": "highAbove",
+   "tf": "1D",
+   "at": "2026-12-31T00:00:00.000Z",
+   "price": "lastWeekHigh"
+  },
+  {
+   "says": "all that’s left of that breakout is a wick",
+   "test": "closeBelow",
+   "tf": "1D",
+   "at": "2026-12-31T00:00:00.000Z",
+   "price": [
+    "1D",
+    "2026-12-31T00:00:00.000Z",
+    "open"
+   ]
   },
   {
    "says": "three times this week",
@@ -778,7 +821,7 @@
    "a": "lastWeekHigh",
    "b": [
     "15m",
-    "2026-12-31T23:00:00.000Z",
+    "2026-12-31T23:45:00.000Z",
     "close"
    ],
    "min": 1200,

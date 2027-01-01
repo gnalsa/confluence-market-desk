@@ -479,6 +479,86 @@
      "why": "The fourteen hours above last week's high, the loss half an hour after the New York open and three visits to this week's low belong to this market and day. Another ticker would break the script."
     }
    }
+  },
+  {
+   "digest": "a3f668eb385c1d57",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 2,
+     "why": "It reads aloud like a trader talking, and the new line 'all that's left of that breakout is a wick' is the most natural one in the script. Levels are named and no prices are spoken."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily chart sets this up as a bounce under the December open before the 15 minute detail. The ending returns to the daily and uses both the closed candle and the bounce to explain what the failure means."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "One question about a breakout that can't last a day opens the video and is answered in the last line. The closed daily candle now completes that story."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at last week's high: accepted above, dips bought, a failed push at the open, lost, then a daily close back below. My own check of the source candles supports each step."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open, the loss on the 10:00 close, the breakout erased by 11:00 and the 7 PM daily close all match the candles. Each one changes the read."
+    },
+    "risk": {
+     "score": 2,
+     "why": "A daily close back over last week's high is a specific, testable invalidation. It says not to chase and shows why, with a bracket that now measures the real distance from the close."
+    },
+    "picture": {
+     "score": 1,
+     "why": "Price now agrees across all scenes, but the closing proof is hard to see on a phone: the daily wick above the level is a few pixels tall, with the average and the band running through its ring. Unmentioned bands also cut through level labels, and the 10:00 loss is not marked when it is named at 33s."
+    },
+    "specific": {
+     "score": 2,
+     "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
+    }
+   }
+  },
+  {
+   "digest": "6905394f909c96b3",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 2,
+     "why": "It reads aloud like a trader explaining a chart, and 'Buyers had defended that level all night, and they lost it half an hour after the open' flows well. Levels are named and no prices are spoken."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily chart sets this up as a bounce under the December open before the 15 minute detail. The ending returns to the daily and uses the closed candle and the bounce to explain what the failure means."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "One question about a breakout that can't last a day opens the video and is answered in the last line. The morning now runs forward in time, so nothing pulls away from that idea."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at last week's high: accepted above, dips bought, a failed push at the open, lost, then a daily close back below. My own check of the source candles supports each step."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open, the loss on the 10:00 close, the breakout gone by the 11:00 close and the 7 PM daily close all match the candles. Each candle now appears as its caption is spoken."
+    },
+    "risk": {
+     "score": 2,
+     "why": "A daily close back over last week's high is a specific, testable invalidation. It says not to chase and shows why, with a bracket that measures the real distance from the close."
+    },
+    "picture": {
+     "score": 2,
+     "why": "The closing daily chart now shows the failed wick clearly above the line, and the candle that lost the level is ringed as it is named. Bands still cross a few level labels and one label moves, but neither stops a phone viewer from following."
+    },
+    "specific": {
+     "score": 2,
+     "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
+    }
+   }
   }
  ],
  "approvals": []

@@ -638,5 +638,45 @@
     "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
    }
   }
+ },
+ {
+  "digest": "c4e32e09af43b24d",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2026-12-31",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every video opens on its own result for its own market, such as 'Tesla went the right way without a fill', and it reads with the sound off. ETH and BAC still share one opening."
+   },
+   "story": {
+    "score": 2,
+    "why": "All of them run context, setup, what proves it wrong, outcome, in date order with no jumping back. In ZEC the close, the bounce to the entry and the fill now follow each other on the chart."
+   },
+   "trader": {
+    "score": 2,
+    "why": "The lines sound spoken and prices stay on the chart, for example 'There's the close. Now let it come back.' Every caption agrees with the candles."
+   },
+   "chart": {
+    "score": 2,
+    "why": "The December open, 10-day lines and demand box leave as the setup starts, so the outcome shows only entry or trigger, stop and target, and the words arrive with the deciding candle. NVDA's demand box is visible now but still a thin strip, crowded by three tags."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Every line is up long enough to read and no picture stays still for more than about four seconds. The longest single caption is 7.0 seconds, in ETH, with new candles drawing during it."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Text is large and nothing is clipped. Tags cross only while one fades into another, for about half a second."
+   },
+   "variety": {
+    "score": 1,
+    "why": "No caption is in more than four videos and no two videos share more than three. The layout, scene order and chart moves are still identical, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Misses and stop-outs are the headline as plainly as wins are, and the end tag says NO TRADE, STILL OPEN or NOT SCORED. Every frame says the plan is hypothetical."
+   }
+  }
  }
 ]
