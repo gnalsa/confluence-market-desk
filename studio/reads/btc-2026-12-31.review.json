@@ -559,6 +559,126 @@
      "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
     }
    }
+  },
+  {
+   "digest": "e1f3aefe066797cb",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 2,
+     "why": "The transcript matches the script word for word, and the lines still read like a trader explaining a chart with levels named and no prices spoken. Overall pace is about 197 words a minute with pauses. This mark covers the words and measured pacing, because the reviewer cannot hear tone or accent."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily chart sets this up as a bounce under the December open before the 15 minute detail. The ending returns to the daily and uses the closed candle to explain what the failure means."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "One question about a breakout that can't last a day opens the video and is answered in the last line. The added pauses separate the steps without adding a second idea."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at last week's high: accepted above, dips bought, a failed push at the open, lost, then a daily close back below. The words and candles are unchanged from the edit already checked against source data."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open, the 10:00 loss, the 11:00 close and the daily close carry the story. The candle that lost the level lands as the voice says 'lost', and the 11:00 close lands just before 'gone'."
+    },
+    "risk": {
+     "score": 2,
+     "why": "A daily close back over last week's high is a specific, testable invalidation, and the level lights up as it is spoken. It says not to chase and shows the distance while giving the reason."
+    },
+    "picture": {
+     "score": 1,
+     "why": "Captions track the voice closely, but two chart moments do not. The high of the bounce appears about 1.2 seconds after 'bounced' is spoken, and three of the four marked dips appear after the line about dips being bought has reached its last word. Bands also cross level labels."
+    },
+    "specific": {
+     "score": 2,
+     "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
+    }
+   }
+  },
+  {
+   "digest": "8fa83018babafea1",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 2,
+     "why": "The transcript matches the script word for word, and the lines read like a trader explaining a chart with levels named and no prices spoken. The repaired take measures clean. This mark covers words and measured pacing only, because the reviewer cannot hear tone or accent."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily chart sets this up as a bounce under the December open before the 15 minute detail. The ending returns to the daily and uses the closed candle to explain what the failure means."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "One question about a breakout that can't last a day opens the video and is answered in the last line. Each step in between belongs to that one breakout."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at last week's high: accepted above, dips bought, a failed push at the open, lost, then a daily close back below. All candles are shown and the claims match the source data checked earlier."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open, the 10:00 loss, the 11:00 close and the daily close carry the story. The candles for the push, the loss and the 11:00 close arrive with the words that name them."
+    },
+    "risk": {
+     "score": 2,
+     "why": "A daily close back over last week's high is a specific, testable invalidation, and the level lights up as it is spoken. It says not to chase and shows the distance while giving the reason."
+    },
+    "picture": {
+     "score": 1,
+     "why": "The dips and the bounce now arrive with their lines, but the breakout itself does not. Price crosses last week's high in a fraction of a second at 12.8s, right after the scene change, and is already hours past it when the voice says 'got through' at 13.7s."
+    },
+    "specific": {
+     "score": 2,
+     "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
+    }
+   }
+  },
+  {
+   "digest": "f0fb3ce29b7db1f6",
+   "reviewer": "Independent AI reviewer",
+   "wrote": false,
+   "date": "2026-12-31",
+   "marks": {
+    "voice": {
+     "score": 2,
+     "why": "The transcript matches the script word for word, and the lines read like a trader explaining a chart with levels named and no prices spoken. The added pauses cut no words. This mark covers words and measured pacing only, because the reviewer cannot hear tone or accent."
+    },
+    "topdown": {
+     "score": 2,
+     "why": "The daily chart sets this up as a bounce under the December open before the 15 minute detail. The ending returns to the daily and uses the closed candle to explain what the failure means."
+    },
+    "thesis": {
+     "score": 2,
+     "why": "One question about a breakout that can't last a day opens the video and is answered in the last line. Each step in between belongs to that one breakout."
+    },
+    "tape": {
+     "score": 2,
+     "why": "It reads behavior at last week's high: accepted above, dips bought, a failed push at the open, lost, then a daily close back below. All candles are shown and the claims match the source data checked earlier."
+    },
+    "timing": {
+     "score": 2,
+     "why": "The 9:30 open, the 10:00 loss, the 11:00 close and the daily close carry the story. The candles for the push, the loss and the 11:00 close arrive with the words that name them."
+    },
+    "risk": {
+     "score": 2,
+     "why": "A daily close back over last week's high is a specific, testable invalidation, and the level lights up as it is spoken. It says not to chase and shows the distance while giving the reason."
+    },
+    "picture": {
+     "score": 2,
+     "why": "The first close above last week's high now arrives at 13.57s, on 'got through', and the dips, the bounce and the daily close arrive with their lines. The chart is clean and prices stay on it. Small faults remain: the overnight candles and the bounce run fast, and indicator lines cross a few level labels."
+    },
+    "specific": {
+     "score": 2,
+     "why": "Fourteen hours above last week's high, the loss half an hour after the New York open and a close back on the weekly open belong to this market and day. Another ticker would break the script."
+    }
+   }
   }
  ],
  "approvals": []
