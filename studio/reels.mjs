@@ -6,6 +6,7 @@ import path from 'node:path'
 import {spawn,execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readAll} from './review.mjs'
+import {allStudies} from './studies.mjs'
 const args=process.argv.slice(2),draft=args.includes('--draft'),voices=args.find(a=>a.startsWith('--voice='))?.slice(8),[dir,...ids]=args.filter(a=>!a.startsWith('--')),FPS=args.includes('--fast')?6:30,RATE=44100
 if(!dir)throw Error('Usage: node studio/reels.mjs OUTPUT_DIR [story-id ...]')
 const root=path.resolve(import.meta.dirname,'..'),out=path.resolve(dir)
@@ -15,6 +16,8 @@ const code=fs.readFileSync(path.join(root,'public/reels.js'),'utf8'),feed=JSON.p
 // --draft adds unapproved reads, for review copies only.
 const reads=draft?readAll().map(x=>x[0]):JSON.parse(fs.readFileSync(path.join(root,'public/reads.json')))
 const kit=Function(code+'\nreturn reelKit()')(),stories=kit.build(feed,reads,JSON.parse(fs.readFileSync(path.join(root,'public/depth.json'))),JSON.parse(fs.readFileSync(path.join(root,'public/scripts.json'))))
+// Lower timeframe studies are a trial. They are drawn for review copies only and are not in the feed.
+const trial=draft?allStudies():[];for(const r of trial)stories.push(kit.readStudy(r))
 const unknown=ids.filter(id=>!stories.some(a=>a.id===id));if(unknown.length)throw Error('Unknown story: '+unknown.join(', '))
 const chrome=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>p&&fs.existsSync(p))
 if(!chrome)throw Error('Set CHROME to a Chrome or Chromium binary.')
@@ -33,10 +36,10 @@ try{
  const ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
  let n=0;const wait=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(!wait.has(m.id))return;const [ok,no]=wait.get(m.id);wait.delete(m.id);const bad=m.error||m.result.exceptionDetails;bad?no(Error(JSON.stringify(bad))):ok(m.result.result?.value)}
  const run=expression=>new Promise((ok,no)=>{wait.set(++n,[ok,no]);ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression,returnByValue:true}}))})
- await run(code+`;globalThis.K=reelKit();globalThis.S=K.build(${JSON.stringify(feed)},${JSON.stringify(reads)},${fs.readFileSync(path.join(root,'public/depth.json'),'utf8')},${fs.readFileSync(path.join(root,'public/scripts.json'),'utf8')});globalThis.cv=document.createElement('canvas');cv.width=K.W;cv.height=K.H;globalThis.g=cv.getContext('2d',{willReadFrequently:true});0`)
+ await run(code+`;globalThis.K=reelKit();globalThis.S=K.build(${JSON.stringify(feed)},${JSON.stringify(reads)},${fs.readFileSync(path.join(root,'public/depth.json'),'utf8')},${fs.readFileSync(path.join(root,'public/scripts.json'),'utf8')}).concat(${JSON.stringify(trial)}.map(K.readStudy));globalThis.cv=document.createElement('canvas');cv.width=K.W;cv.height=K.H;globalThis.g=cv.getContext('2d',{willReadFrequently:true});0`)
  for(const a of stories.filter(a=>!ids.length||ids.includes(a.id))){
   const wav=path.join(profile,a.id+'.f32'),pcm=kit.sound(a,RATE,a.voice?recording(a.voice):null);fs.writeFileSync(wav,Buffer.from(pcm.buffer))
-  const file=path.join(out,(a.type==='read'?a.id+(draft?'-DRAFT':''):a.id+'-'+a.through)+'.mp4')
+  const file=path.join(out,(a.type!=='plan'&&a.type!=='score'?a.id+(draft?'-DRAFT':''):a.id+'-'+a.through)+'.mp4')
   const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-f','f32le','-ar',RATE,'-ac','1','-i',wav,'-vf','scale=in_range=pc:out_range=tv,format=yuv420p','-c:v','libx264','-preset',FPS<30?'veryfast':'medium','-crf','18','-af','loudnorm=I=-16:LRA=8:TP=-1.5','-ar','48000','-c:a','aac','-b:a','160k','-movflags','+faststart','-t',a.seconds.toFixed(3),file],{stdio:['pipe','inherit','inherit']})
   const done=new Promise((ok,no)=>ff.on('close',c=>c?no(Error('ffmpeg '+c)):ok()))
   for(let f=0;f<Math.round(a.seconds*FPS);f++){

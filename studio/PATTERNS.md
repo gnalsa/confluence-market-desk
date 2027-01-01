@@ -1,6 +1,6 @@
 # Pattern rules
 
-A video may name one of these patterns only when `studio/patterns.mjs` finds it on closed candles from one venue. The rules were written and committed before any December chart was searched, and they are not adjusted to make a chart fit. If nothing qualifies, the video says so or leaves the pattern out.
+A video may name one of these patterns only when `studio/patterns.mjs` finds it on closed candles from one venue. The rules were written and committed before any December chart was searched, and they are not adjusted to make a chart fit. One fault was fixed later: the breaker code skipped a case these written rules include, when the close came before the swing was three candles old. The words did not change, and the December Bitcoin count went from eleven of twenty to twelve of twenty-one. If nothing qualifies, the video says so or leaves the pattern out.
 
 Each rule is given for the long side. The short side is the same thing upside down. "Average candle" means the average high to low range of the last 14 candles on that timeframe.
 

@@ -67,7 +67,7 @@ export function inspect(a){
   const now=a.type==='plan'&&a.caps.findLast(c=>t>=c.t);if(now&&t>now.t+.5){const need=now.call?.does==='wait'||now.call?.does==='close'&&t<now.t+1.5?'Trigger':now.call?.does==='close'&&t>now.t+2.4?'Entry':null;if(need&&!on.some(x=>x.s===need))bad.add(need+' is not on the chart: '+now.s)}
   const key=on.map(x=>x.s).join('|');if(key!==last){last=key;since=t}
   // The question before the outcome is meant to hold.
-  const ask=a.type==='plan'&&a.caps.findLast(c=>t>=c.t)?.ask
+  const ask=a.type!=='score'&&a.caps?.findLast(c=>t>=c.t)?.ask
   if(t-since>(ask?6.5:5.5))bad.add('Nothing new for over 5 seconds after '+since.toFixed(0)+'s')
   if(a.type==='plan')for(const c of a.caps)if(t>=c.t&&on.some(x=>x.y>1400&&c.s.startsWith(x.s)))seen.set(c,(seen.get(c)||0)+STEP)
   if(a.type==='plan'&&on.filter(x=>x.y>1415&&x.y+x.h<1625).length>2)bad.add('Caption runs past two lines: '+a.caps.findLast(c=>t>=c.t).s)

@@ -37,8 +37,9 @@ export const breakers=(rows,step)=>both(r=>{
   const b=s.filter(x=>x.side==='high'&&x.i<c.i).at(-1),a=b&&s.filter(x=>x.side==='low'&&x.i<b.i).at(-1)
   if(!a||c.price>=a.price)continue
   const j=r.findIndex((x,i)=>i>=c.i+RULES.swing&&i<=c.i+RULES.life&&x[4]>b.price),early=r.slice(c.i+1,c.i+RULES.swing).findIndex(x=>x[4]>b.price)
-  if(j<0||r.slice(c.i+1,j).some(x=>x[3]<c.price))continue
-  const at=early>=0?c.i+RULES.swing:j;let u=b.i;while(u>a.i&&r[u][4]<=r[u][1])u--
+  // A close through before the low is three candles old counts from the moment the low is confirmed.
+  const at=early>=0?c.i+RULES.swing:j;if(at<0||at>=r.length||r.slice(c.i+1,at).some(x=>x[3]<c.price))continue
+  let u=b.i;while(u>a.i&&r[u][4]<=r[u][1])u--
   if(r[u][4]<=r[u][1])continue
   out.push({kind:'breaker',from:r[u][0],time:r[u][0],swept:a.price,sweptAt:r[a.i][0],broke:b.price,brokeFrom:b.time,low:c.price,lowAt:c.time,known:r[at][0]+step,bottom:r[u][3],top:r[u][2],...after(r,at,r[u][2],r[u][3])})
  }
