@@ -91,7 +91,7 @@ function board(feed,quotes){
  <h2 class=section>All published plans</h2><p class=dim>${s.pending.length?many(s.pending.length,'plan')+' still waiting for an entry: '+s.pending.map(r=>r.symbol).join(', ')+'.':'No plan is waiting for an entry.'}${s.held.length?' '+s.held.map(r=>r.symbol).join(', ')+(s.held.length===1?' is':' are')+' on hold while contract prices are verified, so no move is shown.':''}</p>${planTable(rows)}`
 }
 function boardDates(feed,quotes){
- const live=trackIdeas(feed,quotes).filter(r=>r.last?.source),follow=feed.sources.followUp
+ const live=trackIdeas(feed,quotes).filter((r,i,all)=>r.last?.source&&all.findIndex(x=>x.symbol===r.symbol&&x.last?.source)===i),follow=feed.sources.followUp
  if(!follow)return 'Setups from the '+shortDate(feed.asOf)+' close'
  return 'Stocks: '+shortDate(follow.through)+' close · Crypto reviewed: '+shortDate(follow.cryptoThrough||follow.through)+' close'+(live.length?' · Hourly updates: '+live.map(r=>r.symbol+' '+candle(r.last)).join('; '):'')
 }

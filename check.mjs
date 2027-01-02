@@ -369,6 +369,8 @@ if(follow?.edition===d.asOf){
  // Thirty days later only running ideas remain from the first edition.
  const later=trackIdeas({...series,daily:[idea('C','Waiting',101,{publishedAt:'2027-01-20T00:30:00.000Z',latest:{date:'2027-01-20',close:101,prior:100}})]})
  assert.deepEqual(later.map(r=>r.symbol),['C','UP','SHORT','COIN'])
+ const twice={...fixture,daily:[{...idea('COIN','Waiting',190,{latest:{date:'2026-12-14',close:190,prior:200}}),group:'Crypto'}]}
+ assert.equal(boardDates(twice,late).split('COIN').length,2,'A market with two ideas has one clock')
  const real=scoreIdeas(trackIdeas(d))
  for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
 }
