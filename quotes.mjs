@@ -1,7 +1,7 @@
 // Latest closed hourly candle for each crypto market, in USD. Display only.
 // Never written to the research record, and never used to score or change a plan.
 const quoteHour=3600000
-// One venue that answers the hosted Worker. Binance refused it in production.
+// One venue that answers the hosted Worker. Binance returned nothing usable there in production.
 const quoteSources=Object.fromEntries(['BTC','ETH','ZEC'].map(s=>[s,['Bitfinex '+s+'/USD','https://api-pub.bitfinex.com/v2/candles/trade:1h:t'+s+'USD/hist?limit=3',([t,,c,h,l])=>[t,h,l,c]]]))
 export function closedCandle(rows,read,now){
  const bars=rows.map(r=>read(r).map(Number)).filter(([t,h,l,c])=>[t,h,l,c].every(Number.isFinite)&&l>0&&l<=c&&c<=h&&t+quoteHour<=now)
