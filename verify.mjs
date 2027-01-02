@@ -18,6 +18,12 @@ assert.equal((await go('/api/count',h,'{"kind":"page","subject":"other"}')).stat
 for(let i=0;i<2;i++)assert.equal((await go('/api/count',h,event)).status,204)
 assert.equal((await (await go('/api/usage',auth)).json()).results[0].total,2)
 for(const path of ['/','/ideas.json','/source.zip','/dex.js'])assert.equal((await go(path)).status,200)
+{
+ const tested=await go('/tested')
+ assert.equal(tested.status,200)
+ assert((await tested.text()).includes('What we tested'))
+ assert((await (await go('/')).text()).includes('href="/tested"'))
+}
 console.log('Authorization, database counting, and public routes passed')
 const healthReport=await (await go('/api/health')).json()
 assert.equal(healthReport.markets,JSON.parse(fs.readFileSync('public/ideas.json')).cards.length)

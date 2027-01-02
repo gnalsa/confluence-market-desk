@@ -39,3 +39,4 @@ html{color-scheme:dark}header>div{gap:3.5vw}nav{gap:23px;white-space:nowrap;over
 .queue .thumb{height:92px}
 .queue .thumb img{height:92px;object-fit:contain}
 .queue .thumb span{font-size:11px}
+.versus{border-top:1px solid var(--line);padding:16px 0 2px;max-width:85ch}.versus table{margin-top:8px;white-space:normal;font-size:15px}.versus th,.versus td{padding:9px 0 9px 14px;text-align:right;position:static;background:none}.versus th:first-child{text-align:left;padding-left:0}.versus td:nth-child(2),.versus th:nth-child(2){text-align:right}.versus tbody th{color:#eff3f7;font-weight:600}.versus tr:hover{background:none}.versus p{font-size:14px;margin:12px 0 14px}

@@ -326,8 +326,8 @@ if(follow?.edition===d.asOf){
 // The dashboard describes price direction. It must not turn direction into results.
 {
  execFileSync('node',['--check','public/board.js'])
- const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board,boardDates}')
- const {trackIdeas,scoreIdeas,board,boardDates}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
+ const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,againstLong,board,boardDates}')
+ const {trackIdeas,scoreIdeas,againstLong,board,boardDates}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
  const plan=(symbol,group,side,more={})=>({symbol,name:symbol,group,side,close:100,entry:100,stop:100-10*side,target:100+20*side,...more})
  const fixture={asOf:'2026-12-11',published:'2026-12-13',
   cards:[plan('UP','Stocks',1),plan('DOWN','Stocks',1),plan('SHORT','Stocks',-1),plan('COIN','Crypto',1),plan('HELD','Indices',1)],
@@ -342,6 +342,17 @@ if(follow?.edition===d.asOf){
  assert.equal(by.DOWN.r,null,'An idea that never entered has no R')
  const score=scoreIdeas(rows)
  assert.deepEqual([score.winning.length,score.losing.length,score.held.length],[1,3,1])
+ // Being long uses the same markets and dates. Held markets count on neither side.
+ const fair=againstLong(score.priced)
+ assert.deepEqual([fair.n,fair.calls.right,fair.long.right],[4,1,2])
+ near(fair.calls.average,-5);near(fair.long.average,0)
+ assert.equal(againstLong([]),null)
+ const longOnly=againstLong(score.priced.filter(r=>r.side>0))
+ assert.deepEqual(longOnly.calls,longOnly.long,'Without shorts the two sides are identical')
+ const verdict=sides=>board({...fixture,cards:fixture.cards.map(a=>({...a,side:sides[a.symbol]??a.side}))},{})
+ assert(verdict({}).includes('Simply being long did better'))
+ assert(verdict({DOWN:-1,SHORT:1}).includes('Our calls are ahead'))
+ assert(verdict({SHORT:1}).includes('about even'))
  const late={COIN:{close:220,closed:'2026-12-15T05:00:00.000Z',interval:'1H',source:'Test'},UP:{close:1,closed:'2026-12-15T05:00:00.000Z',interval:'1H',source:'Test'}}
  const live=trackIdeas(fixture,late)
  near(live[3].move,10);near(live[0].move,5) // only crypto takes an hourly candle
@@ -360,6 +371,13 @@ if(follow?.edition===d.asOf){
  assert.deepEqual(trackIdeas(d,overlay).map(r=>r.status),trackIdeas(d).map(r=>r.status))
  const real=scoreIdeas(trackIdeas(d))
  for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
+}
+// The public test count must match its own breakdown.
+{
+ const page=fs.readFileSync('public/tested.html','utf8')
+ const total=Number(page.match(/data-total>(\d+)</)[1]),parts=[...page.matchAll(/data-versions>(\d+)</g)].map(m=>Number(m[1]))
+ assert(parts.length>1)
+ assert.equal(parts.reduce((a,b)=>a+b,0),total)
 }
 // Current candles must be closed, recent and valid, or reported as unavailable.
 {
