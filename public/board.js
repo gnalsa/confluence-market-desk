@@ -48,7 +48,8 @@ function scoreIdeas(rows){
   entered:rows.filter(r=>r.state.entered),stoppedFirst:is('Invalidated'),missed:is('Missed'),targets:is('Target'),stopped:is('Stopped'),unscored:is('Ambiguous')}
 }
 const shortDate=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
-const candle=l=>l.level?l.level+' hit '+shortDate(l.at):l.interval==='1D'?shortDate(l.at)+' close':l.interval+' close '+l.at.slice(11,16)+' UTC'
+const quoteLabel=s=>['Bitfinex BTC/USD','Bitfinex ETH/USD','Bitfinex ZEC/USD'].includes(s)?s:'Source not identified'
+const candle=l=>l.level?l.level+' hit '+shortDate(l.at):l.interval==='1D'?shortDate(l.at)+' close':l.interval+' close '+shortDate(l.at)+' '+l.at.slice(11,16)+' UTC · '+quoteLabel(l.source)
 const many=(n,word)=>n+' '+word+(n===1?'':'s')
 const sideTag=r=>`<span class="mini ${r.side>0?'long':'short'}">${r.side>0?'Long':'Short'}</span>`
 function moveRow(r,scale){
@@ -81,7 +82,7 @@ function board(feed,quotes){
  const tally=[[s.open,'In trade'],[s.pending,'Waiting for entry'],[s.targets,'Target hit'],[s.stopped,'Stopped out'],[s.stoppedFirst,'Stop hit before entry'],[s.missed,'Target hit before entry'],[s.unscored,'Unscored'],[s.held,'On hold']]
  return `<section class="panel pad score"><div class=bar><div class=count><b class=up>${s.winning.length}</b><span>winning</span></div><div class="count end"><span>losing</span><b class=down>${s.losing.length}</b></div></div>
  <div class=split role=img aria-label="${s.winning.length} winning ideas, ${s.losing.length} losing ideas">${s.winning.length?`<i style="flex:${share}"></i>`:''}${s.losing.length?`<i class=against style="flex:${100-share}"></i>`:''}</div>
- <p>Winning means price has moved the way the idea called since it was published${feed.daily?', or the trade hit its target':' '+shortDate(feed.published)}. It does not mean every idea made money: ${s.entered.length} of ${n} reached the planned entry, ${s.stoppedFirst.length} hit the stop first and ${s.missed.length} hit the target without an entry.</p>
+ <p>Winning means price has moved the way the idea called since it was published${feed.daily?', or the trade hit its target':' '+shortDate(feed.published)}. It does not mean every idea made money: ${s.entered.length} of ${n} reached the planned entry, ${s.stoppedFirst.length} hit the stop first and ${s.missed.length} hit the target without an entry. Hourly crypto prices come from Bitfinex and can differ from the reviewed closes, so their comparisons are indicative only.</p>
  <dl class=tally>${tally.map(([list,label])=>`<div><dt>${label}</dt><dd>${list.length}</dd></div>`).join('')}</dl></section>
  <h2 class=section>Current trades</h2>${s.open.length?`<div class=trades>${s.open.map(openTrade).join('')}</div>`:'<p class=dim>No plan is in a trade right now.</p>'}
  <div class=sides><section><h2 class=section>Top winning ideas</h2><div class=panel>${s.winning.slice(0,5).map(r=>moveRow(r,scale)).join('')||'<p class="pad dim">None right now.</p>'}</div></section>
@@ -92,7 +93,7 @@ function board(feed,quotes){
 function boardDates(feed,quotes){
  const live=trackIdeas(feed,quotes).filter(r=>r.last?.source),follow=feed.sources.followUp
  if(!follow)return 'Setups from the '+shortDate(feed.asOf)+' close'
- return 'Stocks: '+shortDate(follow.through)+' close · Crypto: '+(live.length?live.map(r=>r.symbol).join(', ')+' hourly close '+live[0].last.at.slice(11,16)+' UTC':shortDate(follow.cryptoThrough||follow.through)+' close')
+ return 'Stocks: '+shortDate(follow.through)+' close · Crypto reviewed: '+shortDate(follow.cryptoThrough||follow.through)+' close'+(live.length?' · Hourly updates: '+live.map(r=>r.symbol+' '+candle(r.last)).join('; '):'')
 }
 if(typeof window!=='undefined'){
  window.openDaily=id=>{

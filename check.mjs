@@ -326,8 +326,8 @@ if(follow?.edition===d.asOf){
 // The dashboard describes price direction. It must not turn direction into results.
 {
  execFileSync('node',['--check','public/board.js'])
- const load=Function('color','pct','num','fmt','icon','chart','book',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board}')
- const {trackIdeas,scoreIdeas,board}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'',()=>'',()=>'')
+ const load=Function('color','pct','num','fmt','icon','chart','book',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board,boardDates}')
+ const {trackIdeas,scoreIdeas,board,boardDates}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'',()=>'',()=>'')
  const plan=(symbol,group,side,more={})=>({symbol,name:symbol,group,side,close:100,entry:100,stop:100-10*side,target:100+20*side,...more})
  const fixture={asOf:'2026-12-11',published:'2026-12-13',
   cards:[plan('UP','Stocks',1),plan('DOWN','Stocks',1),plan('SHORT','Stocks',-1),plan('COIN','Crypto',1),plan('HELD','Indices',1)],
@@ -351,6 +351,13 @@ if(follow?.edition===d.asOf){
   const html=board(data,quotes)
   assert(!/NaN|undefined|Infinity/.test(html))
  }
+ // A mixed-clock display must retain each pair and date rather than borrowing the first clock.
+ const recent=Date.parse(d.sources.followUp.cryptoThrough||d.sources.followUp.through)+86400000
+ const overlay={BTC:{close:47000,closed:new Date(recent+3600000).toISOString(),interval:'1H',source:'Bitfinex BTC/USD'},ETH:{close:1550,closed:new Date(recent+7200000).toISOString(),interval:'1H',source:'Bitfinex ETH/USD'}}
+ const labels=boardDates(d,overlay),markup=board(d,overlay)
+ assert(labels.includes('Crypto reviewed:')&&labels.includes('01:00 UTC · Bitfinex BTC/USD')&&labels.includes('02:00 UTC · Bitfinex ETH/USD'))
+ assert(markup.includes('Bitfinex ETH/USD')&&markup.includes('Bitfinex BTC/USD')&&markup.includes('indicative only'))
+ assert.deepEqual(trackIdeas(d,overlay).map(r=>r.status),trackIdeas(d).map(r=>r.status))
  // A finished trade keeps its result, and both kinds stay visible.
  const idea=(symbol,status,close,more={})=>({...plan(symbol,'Stocks',1),id:symbol+'-2026-12-14',date:'2026-12-14',publishedAt:'2026-12-15T00:30:00.000Z',setup:'Range breakout',rr:2,status,latest:{date:'2026-12-18',close,prior:close},...more})
  const series={...fixture,daily:[idea('A','Stopped',130,{entered:'2026-12-16',resolved:'2026-12-17'}),idea('B','Target',80,{entered:'2026-12-16',resolved:'2026-12-17'}),idea('C','Waiting',101,{bars:[]})]}
@@ -373,10 +380,16 @@ if(follow?.edition===d.asOf){
  assert.equal(closedCandle([[open-5*hour,6,4,5]],same,now),null)
  assert.equal(closedCandle([[open,4,6,5]],same,now),null)
  let calls=0
- const load=async url=>{calls++;if(url.includes('ZEC'))throw Error('offline');return {ok:true,json:async()=>url.includes('bitfinex')?[[open,10,12,13,9,1]]:[[open,'10','13','9','12','1']]}}
+ const load=async url=>{calls++;if(url.includes('ZEC'))throw Error('offline');return {ok:true,json:async()=>[[open,10,12,13,9,1]]}}
  const out=await latestQuotes(load,now)
  assert.equal(out.quotes.BTC.close,12);assert.equal(out.quotes.ETH.close,12)
  assert.deepEqual(out.unavailable,['ZEC'])
+ assert.deepEqual(out.reasons,{ZEC:'Request failed'})
+ const refused=await latestQuotes(async()=>({ok:false,status:451}),now)
+ assert.deepEqual([refused.quotes,refused.reasons.ETH],[{},'HTTP 451'])
+ // The page names a source only if it knows it, so the two lists must agree.
+ const labels=fs.readFileSync('public/board.js','utf8').split('const quoteLabel=')[1].split('\n')[0]
+ for(const q of Object.values((await latestQuotes(async()=>({ok:true,json:async()=>[[open,10,12,13,9,1]]}),now)).quotes))assert(labels.includes("'"+q.source+"'"),q.source)
  calls=0
  await cachedQuotes(now,load);await cachedQuotes(now+30000,load)
  assert.equal(calls,3,'Visitors share one upstream read')
