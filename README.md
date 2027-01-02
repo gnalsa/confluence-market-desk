@@ -49,6 +49,11 @@ public/board.js builds the first page from public/ideas.json. Winning and losing
 
 GET /api/quotes returns the latest closed hourly candle for BTC, ETH and ZEC in USD from Bitfinex, cached until the next hour closes. It is display only. Never copy it into the research files or use it to score a plan. If a market fails, reasons gives the cause and the page falls back to the reviewed daily close. The TradingView ticker loads with the page and shows provider quotes that the page cannot read. Stocks advance only when a reviewed edition is published. Futures stay out until their contracts are verified.
 
+## Daily trade ideas
+After the reviewed bars in research/sources.json are updated, run node daily.mjs once, then node engine.mjs and the usual checks. It applies the unchanged range-v1 rule to every market whose newest reviewed close is current and freezes the ideas in research/daily under the real publication time. A market gets a new idea only when it has no running idea, original or daily. Markets on hold are skipped and reported.
+
+Daily ideas are a forward series of their own. They never change the December 11 edition and are never merged with the replay. Only sessions that begin after publication count: later UTC days for crypto and later New York dates for everything else. engine.mjs rebuilds each idea from its bars and stops if a frozen level no longer matches. Never edit, backdate or delete a published file. If a release fails before it is live, delete that unreleased file and run daily.mjs again at the next attempt so that its time stays true.
+
 ## Chart intervals and replay media
 Every marketplace card identifies the candle interval and the first and last displayed source dates. Weekly context aggregates available daily candles into Monday weeks. Edge weeks may be incomplete. Daily plans do not change with the viewing interval. Subnet projections use the selected native interval in TAO. DEX projections use hourly USD bars. Token scenarios take ten previous bars and the latest closed candle, following the same range logic as the market board without exchange-specific tick rounding. A later close must confirm the break before a retest. They do not imply borrowing access, execution or audited outcomes.
 

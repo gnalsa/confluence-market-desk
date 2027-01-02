@@ -18,6 +18,7 @@ html{color-scheme:dark}header>div{gap:3.5vw}nav{gap:23px;white-space:nowrap;over
 .plans{margin-top:12px;max-height:none}.plans td{padding:10px 14px}.plans small{font-size:12px}.plans td:nth-child(3),.plans th:nth-child(3){text-align:left}.held td{color:var(--dim)}
 @media(max-width:1100px){.sides{grid-template-columns:1fr;gap:0}.tally{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:600px){.tally{grid-template-columns:repeat(2,1fr)}.mover{grid-template-columns:1fr auto;padding:12px 14px}.movebar{display:none}.count b{font-size:38px}}
+#board .market{margin-top:12px}
 .pilot{margin:0 0 24px;background:linear-gradient(120deg,#18242b,#101519);padding:clamp(16px,3vw,36px)}
 .pilot>small:first-child{color:#bbf58c;letter-spacing:.1em}
 .pilot h2{font-size:clamp(27px,4vw,52px);letter-spacing:-.04em;margin:15px 0 0}
