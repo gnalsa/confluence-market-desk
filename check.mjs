@@ -53,6 +53,128 @@ assert.equal(partial.map.size,1)
 assert(partial.path)
 console.log(health(d))
 execFileSync('node',['--check','public/social.js'])
+// Only a read that passed its checks, an independent review and the owner's approval can be on the site.
+{
+ const {check,status,published,readAll,digest,CARD}=await import('./studio/review.mjs')
+ const all=readAll(),live=JSON.parse(fs.readFileSync('public/reads.json'))
+ assert.deepEqual(live,all.filter(([r,l])=>status(r,l).release).map(([r,l])=>published(r,l)),'Run node studio/review.mjs release')
+ for(const [r] of all)assert.deepEqual(check(r),[],r.id)
+ const base=all[0]?.[0]
+ if(base){
+  const marks=n=>Object.fromEntries(Object.keys(CARD).map(k=>[k,{score:n,why:'x'}])),d=digest(base),yes=[{digest:d}]
+  assert.equal(status(base,{}).release,false)
+  assert.equal(status(base,{scores:[{digest:d,marks:marks(2)}]}).release,false,'Needs the owner')
+  assert.equal(status(base,{approvals:yes}).release,false,'Needs a review')
+  assert.equal(status(base,{scores:[{digest:d,marks:marks(1)}],approvals:yes}).release,false,'Eight ones is not a pass')
+  assert.equal(status(base,{scores:[{digest:d,marks:{...marks(2),voice:{score:0}}}],approvals:yes}).release,false,'A zero fails')
+  const good={scores:[{digest:d,marks:marks(2)}],approvals:yes};assert.equal(status(base,good).release,true)
+  const edit=f=>{const c=structuredClone(base);f(c);return c}
+  assert.equal(status(edit(c=>{c.title+=' '}),good).release,false,'An edit voids both')
+  const broken=(f,re)=>assert(check(edit(f)).some(x=>re.test(x)),String(re))
+  const first=c=>c.beats[0].say
+  broken(c=>{first(c)[0]='It is sitting at 12,345 now.'},/Untraced number/)
+  broken(c=>{c.facts.push(['12,345',Object.values(c.levels)[0].ref])},/does not match its candle/)
+  broken(c=>{first(c)[0]='From 50,000 to 51,000 to 52,000.'},/More than two prices/)
+  broken(c=>{c.beats.push(c.beats[0],c.beats[0],c.beats[0])},/More than five scenes/)
+  broken(c=>{const x=c.claims.find(x=>x.test==='closeBelow');x.test='closeAbove'},/Claim fails/)
+  broken(c=>{first(c)[0]='Let’s dive in.'},/Stock phrase/)
+  broken(c=>{first(c)[0]='As a CMT, I like it.'},/credential/)
+  broken(c=>{first(c)[0]='This is risk free.'},/Promise/)
+  broken(c=>{c.beats.reverse()},/Order must be/)
+  broken(c=>{delete c.invalidation},/No invalidation/)
+  broken(c=>{c.bars['15m'].splice(20,1)},/Gap in 15m/)
+  broken(c=>{c.asOf=new Date(Date.parse(c.asOf)-1).toISOString()},/unfinished candle/)
+ }
+ const {swings,events,roll}=await import('./studio/tape.mjs')
+ const row=(t,o,h,l,c)=>[t,o,h,l,c,1]
+ assert.deepEqual(swings([1,2,5,2,1].map((h,i)=>row(i,1,h,1-i/9,1)),2).map(x=>[x.side,x.time]),[['high',2]])
+ const lv=[{name:'x',price:10,known:0}]
+ assert.equal(events([row(0,11,12,10.5,11),row(1,11,11,9,10.5)],lv)[0].kind,'raid below, closed back above')
+ assert.equal(events([row(0,9,9.5,8,9),row(1,9,12,9,11)],lv)[0].kind,'close above')
+ assert.equal(roll([0,1,2].map(i=>row(i,1,2,1,2)),1,4).length,0,'Never roll up an incomplete candle')
+}
+// Stories restate the engine. They cannot invent a status, a level or a number.
+{
+ execFileSync('node',['--check','public/reels.js']);execFileSync('node',['--check','studio/reels.mjs']);execFileSync('node',['--check','studio/depth.mjs'])
+ const kit=Function(fs.readFileSync('public/reels.js','utf8')+'\nreturn reelKit()')()
+ // Drawing a missing value would put NaN or undefined on screen.
+ const ink=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>{
+  for(const v of args)assert(typeof v==='number'?Number.isFinite(v):!/NaN|undefined|null|Infinity/.test(String(v)),String(k)+' '+args)
+  return k==='measureText'?{width:String(args[0]).length*20}:k==='createRadialGradient'?{addColorStop(){}}:undefined
+ },set:(o,k,v)=>{assert(!/NaN|undefined/.test(String(v)),String(k)+' '+v);o[k]=v;return true}})
+ const {readAll}=await import('./studio/review.mjs'),{inspect,inspectFeed,passed,depth,scripts}=await import('./studio/stories.mjs')
+ const review=(f,reads=[])=>{
+  const stories=kit.build(f,reads,depth,scripts)
+  assert.equal(new Set(stories.map(a=>a.id)).size,stories.length)
+  for(const a of stories){
+   assert(a.seconds>5&&a.seconds<(a.type==='read'?100:86)&&!/NaN|undefined|null/.test(a.title+a.text),a.id)
+   for(let t=0;t<=a.seconds;t+=.4)kit.draw(ink(),a,t)
+  }
+  return stories
+ }
+ review(d,readAll().map(x=>x[0]))
+ const stories=review(d),plans=stories.filter(a=>a.type==='plan')
+ assert.equal(plans.length,d.cards.length-(d.followUp?.filter(x=>x.status==='On hold').length??0))
+ for(const a of plans){
+  const card=d.cards.find(x=>x.symbol===a.card.symbol),state=d.followUp?.find(x=>x.symbol===a.card.symbol)
+  assert.equal(a.card,card);assert.equal(a.status,state?.status??'Waiting')
+  if(state?.resolved)assert.equal(a.bars[a.at][0],state.resolved)
+  if(state?.entered)assert.equal(a.bars[a.into][0],state.entered)
+  assert(a.bars.every(b=>b[0]>d.published))
+  if(a.n)assert.equal(a.close,d.sources.followUp.bars[card.symbol].find(b=>b[0]===a.through)[4])
+ }
+ const score=stories.find(a=>a.type==='score')
+ if(score)assert.equal(score.groups.reduce((n,g)=>n+g.names.length,0),d.cards.length)
+ // A new edition has no later candles yet.
+ const fresh=review({...d,followUp:undefined,sources:{...d.sources,followUp:undefined}})
+ assert(fresh.length===d.cards.length&&fresh.every(a=>a.type==='plan'&&a.n===0))
+ // Every engine outcome has a story, including those absent from today's feed.
+ const plan={...d.cards[0],symbol:'TEST',group:'Stocks',side:1,entry:10,trigger:11,target:14,stop:8,floor:9,ceil:11,close:10.5,bars:[[d.asOf,10,11,9,10.5,1]]}
+ const next=i=>new Date(Date.parse(d.published)+i*86400000).toISOString().slice(0,10)
+ for(const [outcome,rows] of Object.entries({Waiting:[[10,10.8,9,10.5]],Confirmed:[[10.5,13,10.4,12]],Open:[[10.5,13,10.4,12],[12,12,9,11]],Target:[[10.5,13,10.4,12],[12,12,9,11],[11,15,9,14]],Stopped:[[10.5,13,10.4,12],[12,12,9,11],[11,12,7,8]],Missed:[[10.5,13,10.4,12],[13,15,11,14]],Ambiguous:[[10.5,13,10.4,12],[12,12,7,8]],Invalidated:[[9,10,7,9]]})){
+  const bars=rows.map((r,i)=>[next(i+1),...r,1]),state=replay(plan,bars)
+  assert.equal(state.status,outcome)
+  const followUp={edition:d.asOf,published:d.published,through:bars.at(-1)[0],bars:{TEST:bars}}
+  const [a]=review({...d,cards:[plan],followUp:[{symbol:'TEST',...state}],sources:{...d.sources,followUp}})
+  assert.equal(a.status,outcome)
+  assert.deepEqual(inspect(a),[],outcome)
+ }
+ // The studies are arithmetic on closes, and nothing drawn before a plan uses a later candle.
+ {
+  const rows=Array.from({length:260},(_,i)=>{const c=100+20*Math.sin(i/9)+i*.1;return ['d'+i,c-1,c+2,c-3,c,1]}),s=kit.studies(rows),c=rows.map(r=>r[4]),mean=(n,i)=>c.slice(i-n+1,i+1).reduce((p,q)=>p+q)/n,near=(p,q)=>assert(Math.abs(p-q)<1e-6)
+  near(s.sma200[199],mean(200,199));assert(s.sma200[198]===null&&s.ema34[32]===null)
+  near(s.ema34[90],s.ema34[89]+(c[90]-s.ema34[89])*2/35);near((s.up[70]+s.low[70])/2,mean(20,70));near(s.up[70]-mean(20,70),2*Math.sqrt(c.slice(51,71).reduce((p,v)=>p+(v-mean(20,70))**2,0)/20))
+  for(const n of [40,90,160]){const other=[...rows.slice(0,n+1),...rows.slice(n+1).map(r=>[r[0],500,900,1,500,1])],strip=x=>JSON.stringify(x);assert.equal(strip(kit.drawings(rows,n)),strip(kit.drawings(other,n)));assert.deepEqual(kit.studies(rows.slice(0,n)).ema34,kit.studies(rows).ema34.slice(0,n))}
+  for(const a of plans)if(a.n)assert(a.studies.ema34.length===a.rows.length&&['supply','demand'].every(z=>!a.drawings[z]||a.drawings[z].i+3<a.past.length))
+  for(const [symbol,x] of Object.entries(depth.series)){const card=d.cards.find(c=>c.symbol===symbol);if(!card)continue;for(const b of card.bars){const r=x.rows.find(r=>r[0]===b[0]);assert(!r||Math.abs(b[4]/r[4]-1)<.003,symbol+' depth disagrees on '+b[0])}}
+ }
+ // The production review covers timing, layout, wording and variety. A change to the drawing code needs a new review.
+ assert.deepEqual([...inspectFeed(stories),...stories.flatMap(inspect),...fresh.flatMap(inspect)],[])
+ {
+  const a=plans.find(a=>a.calls.length>1),find=(f,re)=>{const c=structuredClone(a);f(c);assert(inspect(c).some(x=>re.test(x)),String(re)+' '+inspect(c))}
+  find(c=>{c.caps[0].s='This line runs on far past the space it was given. '.repeat(4)},/past two lines/)
+  find(c=>{c.caps=c.caps.map((x,i)=>({...x,t:i*.4}))},/too short to read/)
+  find(c=>{c.seconds+=12},/Nothing new/)
+  find(c=>{c.caps[0].s='The stop is 123.88.'},/Number in a caption/)
+  find(c=>{c.calls[0].does='target';c.calls[0].i=0;c.card.target=c.card.side*1e9},/candles say otherwise/)
+  find(c=>{c.caps[1].s='Let’s dive in.'.replace('’',"'")},/Stock phrase/)
+  // A scripted line is only as good as the claim beside it, and a script whose outcome has changed gives way to the automatic wording.
+  const own=plans.find(a=>a.scripted);if(own){const c=structuredClone(own);c.caps.find(x=>x.is?.length).is=['trigger<0'];assert(inspect(c).some(x=>/candles say otherwise/.test(x)));const e=structuredClone(own);e.ask=null;assert(inspect(e).some(x=>/does not stop/.test(x)))
+   const old=structuredClone(scripts);old.scripts[own.card.symbol].status='Waiting';assert(!kit.build(d,[],depth,old).find(a=>a.id===own.id).scripted)}
+  // No music and no effects: without a recording, a video is silent.
+  assert(stories.every(a=>kit.sound(a,8000).every(v=>v===0)))
+  assert(inspectFeed([a,a,a]).length>=2)
+ }
+ // Lower timeframe studies and their tools are private. They are checked where they are installed. The site must not carry one, and each pattern has to be findable with nothing after the close that made it one.
+ if(fs.existsSync('studio/studies.mjs')){
+ const {allStudies,check:study,findings}=await import('./studio/studies.mjs')
+ for(const r of allStudies()){
+  assert.deepEqual([...study(r,kit,d),...inspect(kit.readStudy(r))],[],r.id);assert(!stories.some(a=>a.id===r.id))
+  for(const [id,x] of Object.entries(findings(r))){const early=findings({...r,bars:{...r.bars,'1H':r.bars['1H'].filter(b=>b[0]+36e5<=x.known)}})[id];assert.deepEqual([early.bottom,early.top,early.known],[x.bottom,x.top,x.known],r.id+' is only visible later')}
+ }
+ }
+ assert(passed().passed,'public/reels.js or public/scripts.json changed. Run the production review in studio/REVIEW-CYCLE.md')
+}
 const episodes=JSON.parse(fs.readFileSync('public/episodes.json'))
 assert(episodes.some(x=>x.wide&&x.seconds>=240)&&episodes.some(x=>!x.wide&&x.seconds<60))
 for(const e of episodes){

@@ -7,3 +7,10 @@ __pycache__/
 
 .studio-runs/
 .venv/
+
+# Private pattern tools. Never commit these.
+studio/studies/
+studio/studies.mjs
+studio/studies.review.json
+studio/patterns.mjs
+studio/PATTERNS.md
