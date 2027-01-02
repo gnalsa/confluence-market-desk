@@ -17,9 +17,20 @@ function trackIdeas(feed,quotes={}){
   const q=card.group==='Crypto'&&quotes[card.symbol]
   if(q&&Date.parse(q.closed)>Date.parse(bar[0])+86400000)last={close:q.close,at:q.closed,interval:q.interval,source:q.source}
   const prior=bars.at(-2)?.[4]??card.close
-  return {...row,base,last,move:card.side*(last.close/base.close-1)*100,day:(bar[4]/prior-1)*100,dayDate:bar[0],
+  const long=(last.close/base.close-1)*100
+  return {...row,base,last,long,move:card.side*long,day:(bar[4]/prior-1)*100,dayDate:bar[0],
    r:state.status==='Open'?card.side*(last.close-card.entry)/Math.abs(card.entry-card.stop):null}
  })
+}
+// The same markets, dates and equal weights with every idea held long. Direction only, no entries, stops or costs.
+function againstLong(priced){
+ const side=key=>({right:priced.filter(r=>r[key]>0).length,average:priced.reduce((sum,r)=>sum+r[key],0)/priced.length})
+ return priced.length?{n:priced.length,calls:side('move'),long:side('long')}:null
+}
+function versusTable(c){
+ const gap=c.calls.average-c.long.average,even=Math.abs(gap)<.05,pts=v=>(v>=.05?'+':'')+(Math.abs(v)<.05?0:v).toFixed(1)+'%'
+ const row=(label,x)=>`<tr><th scope=row>${label}</th><td>${x.right} of ${c.n}</td><td class="${color(x.average)}">${pts(x.average)}</td></tr>`
+ return `<div class=versus><h3>${even?'Our calls and simply being long are about even':gap>0?'Our calls are ahead of simply being long':'Simply being long did better than our calls'}</h3><table><thead><tr><th scope=col>Same ${many(c.n,'market')}</th><th scope=col>Moved the right way</th><th scope=col>Average move</th></tr></thead><tbody>${row('Our calls',c.calls)}${row('Long on every one',c.long)}</tbody></table><p>Both rows use the same dates and prices and count every market equally. This compares direction only, without entries, stops or costs. <a href="/tested">What we tested, and what failed</a></p></div>`
 }
 function scoreIdeas(rows){
  const priced=rows.filter(r=>r.move!==null),is=(...s)=>rows.filter(r=>s.includes(r.status))
@@ -55,6 +66,7 @@ function board(feed,quotes){
  return `<section class="panel pad score"><div class=bar><div class=count><b class=up>${s.winning.length}</b><span>winning</span></div><div class="count end"><span>losing</span><b class=down>${s.losing.length}</b></div></div>
  <div class=split role=img aria-label="${s.winning.length} winning ideas, ${s.losing.length} losing ideas">${s.winning.length?`<i style="flex:${share}"></i>`:''}${s.losing.length?`<i class=against style="flex:${100-share}"></i>`:''}</div>
  <p>Winning means price has moved the way the idea called since it was published ${shortDate(feed.published)}. It does not mean a trade made money: ${s.entered.length} of ${n} reached the planned entry, ${s.stoppedFirst.length} hit the stop first and ${s.missed.length} hit the target without an entry. Hourly crypto prices come from Bitfinex and can differ from the reviewed closes, so their comparisons are indicative only.</p>
+ ${versusTable(againstLong(s.priced))}
  <dl class=tally>${tally.map(([list,label])=>`<div><dt>${label}</dt><dd>${list.length}</dd></div>`).join('')}</dl></section>
  <h2 class=section>Current trades</h2>${s.open.length?`<div class=trades>${s.open.map(openTrade).join('')}</div>`:'<p class=dim>No plan is in a trade right now.</p>'}
  <div class=sides><section><h2 class=section>Top winning ideas</h2><div class=panel>${s.winning.slice(0,5).map(r=>moveRow(r,scale)).join('')||'<p class="pad dim">None right now.</p>'}</div></section>

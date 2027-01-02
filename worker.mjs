@@ -13,6 +13,7 @@ export default {async fetch(req,env){
  if(path==='/api/owner/wrap')return wrapPassword(req,u,env)
  if(path==='/mcp'||path.startsWith('/api/v1/'))return agents(req,u,env)
  if(path==='/agents')return send(files['agents.html'][1],200,html)
+ if(path==='/tested')return send(files['tested.html'][1],200,html)
  if(path==='/api/count'){
   if(req.method!=='POST'||req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')!=='application/json')return send('Denied',403)
   if(req.headers.get('DNT')==='1'||req.headers.get('Sec-GPC')==='1')return send(null,204)

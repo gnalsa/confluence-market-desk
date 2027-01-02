@@ -47,6 +47,10 @@ Open /#social or share /#social/lab/listen. The studio folder contains original 
 ## Default dashboard
 public/board.js builds the first page from public/ideas.json. Winning and losing describe price direction since publication, in the direction each idea called. They are not results. The baseline is the last close on or before the publication date and the comparison is the latest reviewed close. Plan results come unchanged from followUp, and on-hold markets show no move. An open plan also shows its unrealized R.
 
+The scoreboard always shows our calls beside being long on the same markets, from the same baseline and latest close, equally weighted. Keep the two together, and do not quote our count alone. It is a comparison of direction and changes no plan result.
+
+public/tested.html, served at /tested, is a dated summary of private rule tests. Update its total and its breakdown together from the private list of tests. Name no teachers and publish no pattern rules there.
+
 GET /api/quotes returns the latest closed hourly candle for BTC, ETH and ZEC in USD from Bitfinex, cached until the next hour closes. It is display only. Never copy it into the research files or use it to score a plan. If a market fails, reasons gives the cause and the page falls back to the reviewed daily close. The TradingView ticker loads with the page and shows provider quotes that the page cannot read. Stocks advance only when a reviewed edition is published. Futures stay out until their contracts are verified.
 
 ## Chart intervals and replay media
