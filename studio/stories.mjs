@@ -38,12 +38,13 @@ function recorder(){
  })[k]??(k==='globalAlpha'?m.a:k in o?o[k]:()=>{}),set:(o,k,v)=>{if(k==='globalAlpha')m={...m,a:v};else if(k==='font')m={...m,font:+/([\d.]+)px/.exec(v)[1]};else o[k]=v;return true}})
  return {g,take:()=>{const t=texts;texts=[];return t}}
 }
-// A claim beside a scripted line, worked out from the candles. "12-11.low" is a day, "w12-07.low" is the week starting that Monday.
+// A claim beside a scripted line, worked out from the candles. "12-11.low" is a day, "w12-07.low" is the week starting that Monday, "m2026-03.low" a month.
 const FIELDS={open:1,high:2,low:3,close:4}
 export function holds(a,claim){
  const sma=a.studies.sma200,daily=f=>(r,i)=>f==='sma200'?sma[i]:f==='range'?+(r[2]-r[3]>Math.abs(a.card.entry-a.card.stop)):r[FIELDS[f]],weekly=f=>r=>f==='body'?r[4]-r[1]:r[FIELDS[f]]
  const find=(week,d)=>{const rows=week?a.week.rows:a.rows,i=rows.findIndex(r=>r[0].endsWith(d));if(i<0)throw Error(a.id+' has no candle on '+d);return [rows,i]}
- const js=claim.replace(/\b(min|max|count)\((w\.)?(\w+)(?:,(\d\d-\d\d),(\d\d-\d\d))?\)/g,(_,fn,w,f,from,to)=>{
+ const month=(_,m,f)=>{const r=a.big?.rows.find(r=>r[0].startsWith(m));if(!r)throw Error(a.id+' has no month '+m);return '('+r[FIELDS[f]]+')'}
+ const js=claim.replace(/\bm(\d{4}-\d\d)\.(\w+)/g,month).replace(/\b(min|max|count)\((w\.)?(\w+)(?:,(\d\d-\d\d),(\d\d-\d\d))?\)/g,(_,fn,w,f,from,to)=>{
   // Every candle of the plan's year counts here, including those left of the drawn chart.
   const year=a.published.slice(0,5),rows=w?a.week.rows:[...a.older,...a.rows],skip=w?0:a.older.length,v=rows.map((r,i)=>[r[0],(w?weekly:daily)(f)(r,i-skip)]).filter(([d])=>!from||d>=year+from&&d<=year+to).map(x=>x[1]);if(!v.length)throw Error('No candles in '+claim);return '('+(fn==='count'?v.reduce((p,q)=>p+q,0):Math[fn](...v))+')'})
   .replace(/days\((\d\d-\d\d),(\d\d-\d\d)\)/g,(_,x,y)=>(Date.parse(a.rows[find(0,y)[1]][0])-Date.parse(a.rows[find(0,x)[1]][0]))/864e5)

@@ -9,6 +9,8 @@ const get=async url=>{const r=await fetch(url,{headers:{'User-Agent':'market-res
 const binance=pair=>async()=>({venue:'Binance '+pair,url:'https://www.binance.com/en/trade/'+pair,rows:(await get(`https://data-api.binance.vision/api/v3/klines?symbol=${pair}&interval=1d&limit=330`)).map(r=>[date(r[0]),+r[1],+r[2],+r[3],+r[4],+r[5]])})
 const CRYPTO={BTC:async()=>({venue:'Bitfinex BTCUSD',url:'https://trading.bitfinex.com/t/BTC:USD',rows:(await get('https://api-pub.bitfinex.com/v2/candles/trade:1D:tBTCUSD/hist?limit=330')).map(([t,o,c,h,l,v])=>[date(t),o,h,l,c,v])}),ETH:binance('ETHUSDT'),ZEC:binance('ZECUSDT')}
 const stock=s=>async()=>({venue:'stockanalysis.com',url:`https://stockanalysis.com/stocks/${s.toLowerCase()}/history/`,rows:(await get(`https://stockanalysis.com/api/symbol/s/${s}/history?range=1Y&period=Daily`)).data.map(r=>[r.t,r.o,r.h,r.l,r.c,r.v])})
+// Finished calendar months for the monthly chart, from five years of daily candles. Stocks only for now.
+const monthly=async s=>{const by=new Map(),now=date(Date.now()).slice(0,7);for(const r of (await get(`https://stockanalysis.com/api/symbol/s/${s}/history?range=5Y&period=Daily`)).data.sort((a,b)=>a.t<b.t?-1:1)){const k=r.t.slice(0,7),x=by.get(k);if(k===now)continue;if(x){x[2]=Math.max(x[2],r.h);x[3]=Math.min(x[3],r.l);x[4]=r.c}else by.set(k,[k+'-01',r.o,r.h,r.l,r.c])}return [...by.values()].slice(1)}
 const out={through,series:{}},left=[]
 for(const state of feed.followUp){
  if(state.status==='On hold')continue
@@ -23,7 +25,7 @@ for(const state of feed.followUp){
   const lost=shared.filter(([b,r])=>!r).map(([b])=>b[0]);if(lost.length)throw Error('No candle for '+lost.join(', '))
   // Crypto closes differ slightly between venues. Stocks have one official close.
   const off=shared.filter(([b,r])=>Math.abs(b[4]/r[4]-1)>(crypto?.003:.0002)).map(([b,r])=>b[0]+' '+b[4]+' vs '+r[4]);if(off.length)throw Error('Closes disagree: '+off.join('; '))
-  out.series[card.symbol]={venue:x.venue,url:x.url,rows:rows.slice(-300)}
+  out.series[card.symbol]={venue:x.venue,url:x.url,rows:rows.slice(-300),...(crypto?{}:{months:await monthly(card.symbol)})}
  }catch(e){left.push(card.symbol+': '+e.message)}
 }
 fs.writeFileSync(path.join(root,'public/depth.json'),JSON.stringify(out)+'\n')

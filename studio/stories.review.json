@@ -838,5 +838,165 @@
     "why": "Mostly carried over. Misses are told as plainly as wins, every frame says hypothetical, and the scoreboard still says none has a confirmed win or loss and that the biggest move went the wrong way. The ACGL and SPCX stock lines match the candles through Dec 31."
    }
   }
+ },
+ {
+  "digest": "594a201897fc09b8",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "Every opening is specific and holds the ending back, and the ACGL and SPCX written openings are back. NVIDIA and Tesla ask a real question the chart raises. Alphabet's words are strong, but the chart under them does not show the second half yet."
+   },
+   "story": {
+    "score": 2,
+    "why": "NVIDIA, Alphabet and Tesla now run month, week, day, plan, what proves it wrong, outcome, in that order with no jumping back. Tesla's July low is the one piece that never matters again after it is pointed out."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Mostly spoken and plain: 'One good close doesn't fix that monthly chart' and 'A long here is against the weekly, so make it prove itself.' Alphabet uses 'ran its March low' without ever saying what a run is."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Alphabet opens with 'Now it's back under it' while the chart shows the last price at 295, above the March low line at 272. The fall back under it only appears about 11 seconds in. Otherwise only the levels being discussed are shown, and no month or week after the plan appears before it."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Measured on all 13 plans this time, which I had not done properly before. Seven open on a chart that barely moves for 8 to 13 seconds apart from rings (BAC, ANT, SPCX, BTC, AMD, ACGL and ZEC), and Alphabet sits still from 42 to 50 seconds. Tesla shows the fix works, with nothing over 6.5 seconds."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Every caption in all 13 plans fits on two lines and clears the small print. Tags, rings and the new month button are readable, with nothing clipped in the frames I viewed."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Three plans now open on the monthly and ten on the weekly, which helps. After that the layout, scene order, zoom and pause are still the same in all 13, so five in a row feel like one template."
+   },
+   "honest": {
+    "score": 1,
+    "why": "Misses are still as plain as wins and no trade is clear. But NVIDIA says price 'runs' the stops under November's low, as if they were known to be there and hit. Alphabet calls its monthly mixed with a higher low, without saying October had already closed under that July low."
+   }
+  }
+ },
+ {
+  "digest": "3d24231f5960c5af",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 1,
+    "why": "The words are still strong, but the chart now opens in September or earlier, so several first seconds argue with them. Zcash says it lost more than half while sitting near its high. Bitcoin's bounce and sell-off arrive after its opening line has gone."
+   },
+   "story": {
+    "score": 2,
+    "why": "All 13 run context, plan, what proves it wrong, question, outcome, in that order. NVIDIA, Alphabet and Tesla still go month, week, day with no jumping back."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Plain and spoken. NVIDIA now explains where stops tend to sit, shows the trade below and the close above, then gives the trader's name for it."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Header, last price and newest candle agree everywhere, but captions now run ahead of the candles. Alphabet says price is back under March's low while the tag reads 285 above it, and SpaceX shows a 10-day high from Dec 10 while the chart is at Dec 2."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Much better: the longest still stretch fell from about 13 seconds to 7.5, and seven plans have none. Six still have one of 6.5 to 7.5 seconds: BAC, SPCX, DVN, BTC (two), NVDA (two) and GM."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Every caption in all 13 plans fits on two lines and clears the small print. Tags and rings are readable with nothing clipped in the frames viewed."
+   },
+   "variety": {
+    "score": 1,
+    "why": "The arriving candles are one more thing every plan does the same way. Layout, scene order, zoom and pause are still shared by all 13."
+   },
+   "honest": {
+    "score": 2,
+    "why": "All the wording faults from last round are fixed and every changed line checks out against the candles. Nothing after publication shows before the question, and misses are as plain as wins."
+   }
+  }
+ },
+ {
+  "digest": "0cb8eb58828e0ce2",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "The newest week or month is on screen within about a second, or 1.6 seconds on the monthlies, so each opening line now has its evidence under it. Bitcoin, Zcash and Bank of America, the worst last round, all match."
+   },
+   "story": {
+    "score": 2,
+    "why": "All 13 run context, plan, what proves it wrong, question, outcome, in that order. Nothing in the wording changed."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Plain and spoken, and the terms are explained where they are used. Nothing in the wording changed."
+   },
+   "chart": {
+    "score": 1,
+    "why": "Rings, level lines, header and last price stay right while the chart moves in. But on Devon the move crops out the June and July lows at 39.99 and 40.05, just under the 40.60 low it calls the same low for the third time."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Better again, and the openings are fixed. Six plans still have one stretch of 6.5 to 7.3 seconds with only small changes: BAC, GM, ACGL, ETH, BTC and NVDA. Three of those are new, on the daily chart after Friday lands."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Every caption in all 13 plans fits on two lines. Moving in makes the weekly and monthly candles easier to read on a phone, and no ring leaves the chart."
+   },
+   "variety": {
+    "score": 1,
+    "why": "The same move at the same point in every plan is one more shared habit. Layout, scene order, zoom and pause are still the same in all 13."
+   },
+   "honest": {
+    "score": 2,
+    "why": "No caption is false against the candles, nothing after publication shows before the outcome, and misses are as plain as wins. Devon should show its older low, which is marked down under the chart."
+   }
+  }
+ },
+ {
+  "digest": "dd78cd0e3880091f",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 2,
+    "why": "The newest week or month is on screen within about a second, or 1.6 seconds on the monthlies, so each opening line now has its evidence under it. Bitcoin, Zcash and Bank of America, the worst last round, all match."
+   },
+   "story": {
+    "score": 2,
+    "why": "All 13 run context, plan, what proves it wrong, question, outcome, in that order. Nothing in the wording changed."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Plain and spoken, and the terms are explained where they are used. Nothing in the wording changed."
+   },
+   "chart": {
+    "score": 2,
+    "why": "Devon's older lows at 39.99 and 40.05 now stay on screen beside the November low. Every ring stays in view while the charts move in, no cropped high or low undercuts a caption, and header and last price match the newest candle in all 13."
+   },
+   "pace": {
+    "score": 1,
+    "why": "Better again, and the openings are fixed. Six plans still have one stretch of 6.5 to 7.3 seconds with only small changes: BAC, GM, ACGL, ETH, BTC and NVDA. Three of those are new, on the daily chart after Friday lands."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Every caption in all 13 plans fits on two lines. Moving in makes the weekly and monthly candles easier to read on a phone, and no ring leaves the chart."
+   },
+   "variety": {
+    "score": 1,
+    "why": "The same kind of move at the same point in almost every plan is one more shared habit. Layout, scene order, zoom and pause are still the same in all 13."
+   },
+   "honest": {
+    "score": 2,
+    "why": "No caption is false against the candles, nothing after publication shows before the outcome, and misses are as plain as wins. Devon's older low is now left on the chart for the viewer to judge."
+   }
+  }
  }
 ]

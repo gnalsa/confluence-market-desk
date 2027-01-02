@@ -1,12 +1,30 @@
 {"asOf":"2026-12-11","published":"2026-12-13","scripts":{
-"NVDA":{"status":"Invalidated","hook":"NVIDIA is back at its November low. Would you buy it?",
- "week":[["Start with the weekly. It’s been falling since the October high.",{"mark":[{"w":"10-05","f":"high"}],"is":["w10-05.high==max(w.high)"]}],["Late November is the last time buyers stepped in down here.",{"mark":[{"w":"11-16","f":"low","line":"Nov low"}],"is":["w11-16.low<min(w.low,02-01,11-09)","w11-23.close>w11-16.close"]}]],
- "day":[["On the daily, it’s under the 200-day and the December open.",{"on":["month"],"is":["12-11.close<12-11.sma200","12-11.close<month"]}],["Friday trades just under that low, then closes back above it.",{"mark":[{"w":"11-16","f":"low","line":"Nov low"},{"d":"11-20","f":"low"},{"d":"12-11","f":"low"}],"is":["12-11.low<11-20.low","12-11.close>11-20.low"]}]],
- "plan":[["That’s interesting, but the trend is still down."],["So we want a daily close above the trigger,",{"on":["trigger"]}],["then a pullback to that same line to get in.",{"on":["entry"],"is":["trigger==entry"]}]],
- "wrong":[["If Friday’s low goes first, buyers didn’t hold it. No long.",{"on":["stop"],"is":["stop==12-11.low"]}]],
+"NVDA":{"status":"Invalidated",
+ "hook":"NVIDIA lost its March low in November. Would you buy it here?",
+ "hookMark":[{"m":"2026-03","f":"low","line":"Mar low"},{"m":"2026-11","f":"close"}],
+ "hookIs":["m2026-11.close<m2026-03.low"],
+ "big":[
+  ["Until then, the monthly made higher highs and higher lows.",{"mark":[{"m":"2025-04","f":"low"},{"m":"2025-10","f":"high"},{"m":"2026-03","f":"low"},{"m":"2026-05","f":"high"}],"is":["m2026-05.high>m2025-10.high","m2026-03.low>m2025-04.low"]}]],
+ "week":[
+  ["On the weekly, buyers step in at a new low in late November.",{"mark":[{"w":"11-16","f":"low","line":"Nov low"}],"is":["w11-16.low<min(w.low,02-01,11-09)","w11-23.close>w11-16.close"]}],
+  ["Stops tend to sit under it. This week trades below, then closes above.",{"mark":[{"w":"12-07","f":"low"},{"w":"12-07","f":"close"}],"is":["w12-07.low<w11-16.low","w12-07.close>w11-16.low"]}]],
+ "day":[
+  ["Traders call that a run on liquidity. But it’s still under the 200-day.",{"mark":[{"d":"12-11","f":"low"}],"is":["12-11.low<11-20.low","12-11.close>11-20.low","12-11.close<12-11.sma200"]}]],
+ "plan":[
+  ["One good close doesn’t fix that monthly chart."],
+  ["So we want a daily close above the trigger,",{"on":["trigger"]}],
+  ["then a pullback to that same line to get in.",{"on":["entry"],"is":["trigger==entry"]}]],
+ "wrong":[
+  ["If Friday’s low goes first, buyers didn’t hold it. No long.",{"on":["stop"],"is":["stop==12-11.low"]}]],
  "ask":"So what do you need to see on Monday?",
- "then":[["12-14","note","Monday trades above the trigger, but it can’t stay there.",{"at":"high","show":["trigger"],"is":["12-14.high>trigger","12-14.close<trigger"]}],["12-14","stop","It closes near the low, through Friday’s low. No trade.",{"is":["12-14.low<12-11.low","12-14.close-12-14.low<.1*(12-14.high-12-14.low)"]}],["12-16","worst","Two more days lower before buyers show up.",{"is":["12-15.low<12-14.low","12-16.low<12-15.low","12-16.close>12-16.open"]}],["12-17","target","Thursday it gaps up and runs right through the target.",{"is":["12-17.open>12-16.high"]}]],
- "end":[["Buy Monday’s push early, and you’re stopped the same day.",{"is":["12-14.open<trigger","12-14.high>trigger","12-14.close<stop"]}],"Waiting for the close is what kept this from being a loss."]},
+ "then":[
+  ["12-14","note","Monday trades above the trigger, but it can’t stay there.",{"at":"high","show":["trigger"],"is":["12-14.high>trigger","12-14.close<trigger"]}],
+  ["12-14","stop","It closes near the low, through Friday’s low. No trade.",{"is":["12-14.low<12-11.low","12-14.close-12-14.low<.1*(12-14.high-12-14.low)"]}],
+  ["12-16","worst","Two more days lower before buyers show up.",{"is":["12-15.low<12-14.low","12-16.low<12-15.low","12-16.close>12-16.open"]}],
+  ["12-17","target","Thursday it gaps up and runs right through the target.",{"is":["12-17.open>12-16.high"]}]],
+ "end":[
+  ["Buy Monday’s push early, and you’re stopped the same day.",{"is":["12-14.open<trigger","12-14.high>trigger","12-14.close<stop"]}],
+  "Waiting for the close is what kept this from being a loss."]},
 "BAC":{"status":"Invalidated","hook":"Bank of America just made a new low for the year.",
  "week":[["On the weekly, it’s been sliding since the August high.",{"mark":[{"w":"08-17","f":"high"}],"is":["w08-17.high==max(w.high)"]}],["And there’s no older low on this chart to lean on.",{"mark":[{"w":"12-07","f":"low"}],"is":["12-11.low==min(low,01-02,12-11)","w12-07.low==min(w.low)"]}]],
  "day":[["On the daily, sellers have the trend. It’s well under the 200-day.",{"is":["12-11.close<.9*12-11.sma200"]}],["Friday breaks Thursday’s low, then closes a little back above it.",{"mark":[{"d":"12-11","f":"low"}],"is":["12-11.low<12-10.low","12-11.close>12-10.low","12-11.close-12-10.low<.2"]}]],
@@ -15,14 +33,34 @@
  "ask":"Would you buy this early, or make it wait?",
  "then":[["12-14","stop","Monday never reaches the trigger. It breaks Friday’s low. No trade.",{"show":["trigger"],"is":["12-14.high<trigger","12-14.low<12-11.low"]}],["12-16","worst","Wednesday makes the low, and buyers finally close it higher.",{"is":["12-16.close>12-15.close","12-16.close>12-16.open"]}],["12-17","note","Thursday gets the close above the trigger, three days too late.",{"show":["trigger"],"is":["12-17.close>trigger","12-16.close<trigger"]}],["12-21","target","The Monday after that, it just reaches the target.",{"is":["12-21.high-target<.05"]}]],
  "end":["So the bounce was real. Friday was just too early to call it.",["Like it after Thursday? Then it’s a new plan, with a new stop."]]},
-"GOOGL":{"status":"Invalidated","hook":"Sellers pushed Alphabet to a new low, and it didn’t hold.",
- "week":[["Start with the bigger picture."],["Price broke down in October, and now it’s back at the lows",{"mark":[{"w":"11-23","f":"low","line":"Nov low"}],"is":["w10-26.close<min(w.low,06-01,10-19)","12-11.low==min(low,01-02,12-11)","12-11.low<=w11-23.low"]}],["buyers defended in late November.",{"is":["w11-23.close>w11-23.low*1.04"]}]],
- "day":[["On the daily, it’s under the 200-day and the December open,",{"on":["month"],"is":["12-11.close<12-11.sma200","12-11.close<month"]}],["so sellers have the trend."],["Friday it trades just under those lows and closes back above them.",{"mark":[{"w":"11-23","f":"low","line":"Nov low"},{"d":"12-11","f":"low"}],"is":["12-11.low<11-25.low","12-11.close>11-25.low"]}]],
- "plan":[["That’s worth a long idea, but it’s against the trend,"],["so make it prove itself. We want a daily close above the trigger,",{"on":["trigger"]}],["then a pullback to Friday’s high to get in.",{"on":["entry"],"is":["entry==12-11.high"]}]],
- "wrong":[["Lose Friday’s low first, and the idea is off.",{"on":["stop"],"is":["stop==12-11.low"]}]],
+"GOOGL":{"status":"Invalidated",
+ "hook":"Alphabet broke its March low in November, then closed back above it.",
+ "hookMark":[{"m":"2026-03","f":"low","line":"Mar low"},{"m":"2026-11","f":"low"}],
+ "hookIs":["m2026-11.low<m2026-03.low","m2026-11.close>m2026-03.low"],
+ "big":[
+  ["The monthly was mixed until October closed under July’s low.",{"mark":[{"m":"2026-05","f":"high"},{"m":"2026-08","f":"high"},{"m":"2026-07","f":"low"},{"m":"2026-10","f":"close"}],"is":["m2026-10.close<m2026-07.low","m2026-08.high<m2026-05.high","m2026-07.low>m2026-03.low"]}]],
+ "week":[
+  ["On the weekly, price is back under that March low.",{"mark":[{"w":"12-07","f":"close"},{"m":"2026-03","f":"low","line":"Mar low"}],"is":["12-11.close<m2026-03.low","w12-07.close<m2026-03.low"]}],
+  ["It’s been lower highs and lower lows since September.",{"mark":[{"w":"09-21","f":"high"},{"w":"10-12","f":"high"},{"w":"09-28","f":"low"},{"w":"10-26","f":"low"}],"is":["w10-12.high<w09-21.high","w10-26.low<w09-28.low"]}]],
+ "day":[
+  ["Friday goes under November’s low, then closes back above it.",{"mark":[{"w":"11-23","f":"low","line":"Nov low"},{"d":"12-11","f":"low"}],"is":["12-11.low<11-25.low","12-11.low<w11-23.low","12-11.close>w11-23.low"]}]],
+ "plan":[
+  ["A long here is against the weekly, so make it prove itself."],
+  ["We want a daily close above the trigger. That’s March’s low again.",{"on":["trigger"],"is":["trigger==m2026-03.low"]}],
+  ["Then a pullback to Friday’s high to get in.",{"on":["entry"],"is":["entry==12-11.high"]}]],
+ "wrong":[
+  ["Lose Friday’s low first, and the idea is off.",{"on":["stop"],"is":["stop==12-11.low"]}]],
  "ask":"So what would you need to see next?",
- "then":[["12-15","wait","Neither Monday nor Tuesday closes above the trigger.",{"is":["12-14.close<trigger","12-15.close<trigger"]}],["12-16","stop","Wednesday, it trades through Friday’s low.",{"is":["12-16.low<12-11.low"]}],["12-16","stop","That’s the stop, so there’s no trade."],["12-16","note","Now look at how Wednesday finished. Back above that low.",{"is":["12-16.close>12-11.low"]}],["12-16","note","Sellers got the break and couldn’t hold it.",{"is":["12-16.close>12-16.open"]}],["12-17","note","Thursday closes above the trigger.",{"show":["trigger"],"is":["12-17.close>trigger"]}],["12-21","target","The next Monday, it gaps right past the target.",{"is":["12-21.open>target","12-18.high<target"]}]],
- "end":["So the direction was right, but the stop sat","at the most obvious low on the chart.","You still follow it. The plan said it’s off, so it’s off."]},
+ "then":[
+  ["12-15","wait","Neither Monday nor Tuesday closes above the trigger.",{"is":["12-14.close<trigger","12-15.close<trigger"]}],
+  ["12-16","stop","Wednesday trades through Friday’s low. That’s the stop, no trade.",{"is":["12-16.low<12-11.low"]}],
+  ["12-16","note","Now look at how Wednesday finished. Back above that low.",{"is":["12-16.close>12-11.low"]}],
+  ["12-17","note","Thursday closes above the trigger.",{"show":["trigger"],"is":["12-17.close>trigger"]}],
+  ["12-21","target","The next Monday, it gaps right past the target.",{"is":["12-21.open>target","12-18.high<target"]}]],
+ "end":[
+  "So the direction was right, but the stop sat",
+  "at the most obvious low on the chart.",
+  "You still follow it. The plan said it’s off, so it’s off."]},
 "ETH":{"status":"Invalidated","hook":"Ethereum just spent a whole week inside the week before it.",
  "week":[["The big selloff came first. Since then, nobody has won.",{"mark":[{"w":"11-30","f":"high"},{"w":"11-30","f":"low"}],"is":["w12-07.high<w11-30.high","w12-07.low>w11-30.low","w11-30.close<w11-30.open"]}]],
  "day":[["On the daily, it’s under the 200-day. Sellers still have the trend.",{"is":["12-13.close<12-13.sma200"]}],["By Sunday, price is already sitting just above the trigger.",{"mark":[{"d":"12-13","f":"close"}],"is":["12-13.close>trigger","12-13.close-trigger<.1*(entry-stop)"]}]],
@@ -55,14 +93,14 @@
  "ask":"Third test. Does it hold, or does it break?",
  "then":[["12-14","stop","It breaks. Monday closes under all three lows. No trade.",{"mark":[{"w":"11-02","f":"low","line":"Nov low"}],"is":["12-14.close<w11-02.low"]}],["12-15","worst","Tuesday it gaps down again, and that turns out to be the low.",{"is":["12-15.open<12-14.low"]}],["12-18","note","By Friday, it’s closed back above all three.",{"mark":[{"w":"11-02","f":"low","line":"Nov low"}],"is":["12-18.close>w11-23.low","12-18.close>w12-07.low","max(close,12-14,12-17)<w11-02.low"]}],["12-24","target","Six days later, it gets to the target."]],
  "end":["The break looked bad, but sellers couldn’t keep it down there.","The close back above the lows mattered more than the break."]},
-"ACGL":{"status":"Invalidated","through":"2026-12-30","hook":"Arch Capital just gave back more than half its rally.",
+"ACGL":{"status":"Invalidated","through":"2026-12-31","hook":"Arch Capital just gave back more than half its rally.",
  "week":[["Here’s the rally on the weekly, October low to November high.",{"mark":[{"w":"09-28","f":"low"},{"w":"11-02","f":"high"}],"is":["w09-28.low==min(w.low,09-07,12-07)","w11-02.high==max(w.high)","10-01.low==w09-28.low"]}],["It’s faded ever since.",{"is":["w12-07.low<w11-02.high-.5*(w11-02.high-w09-28.low)"]}]],
  "day":[["On the daily, it’s still above the 200-day. That part is fine.",{"is":["12-11.close>12-11.sma200"]}],["But Friday is the lowest close of the whole pullback.",{"mark":[{"d":"12-11","f":"close"}],"is":["12-11.close==min(close,11-02,12-11)"]}]],
  "plan":[["So it hasn’t stopped falling. Let it show you first."],["We need a daily close above Friday’s high,",{"on":["trigger"],"is":["trigger==12-11.high"]}],["then a pullback to the entry.",{"on":["entry"]}]],
  "wrong":[["Under Friday’s low, the pullback isn’t done.",{"on":["stop"],"is":["stop==12-11.low"]}]],
  "ask":"Good dip, or still falling? How would you tell?",
  "then":[["12-14","wait","Monday goes nowhere. No close above the trigger."],["12-15","stop","Tuesday takes out Friday’s low. No trade.",{"is":["12-15.low<12-11.low"]}],["12-16","worst","Wednesday dips under the 200-day and closes back above it.",{"is":["12-16.low<12-16.sma200","12-16.close>12-16.sma200"]}],["12-24","note","It takes until Christmas Eve to close above the trigger.",{"show":["trigger"],"is":["12-24.close>trigger","max(close,12-14,12-23)<trigger"]}]],
- "end":[["It still hasn’t reached the target.",{"is":["max(high,12-14,12-30)<target"]}],"The bigger trend held up. The pullback just wasn’t finished.","When price is still making new lows, let it stop first."]},
+ "end":[["It still hasn’t reached the target.",{"is":["max(high,12-14,12-31)<target"]}],"The bigger trend held up. The pullback just wasn’t finished.","When price is still making new lows, let it stop first."]},
 "AMD":{"status":"Missed","hook":"AMD is trying to hold a higher low.",
  "week":[["From the October high, it lost more than forty percent.",{"mark":[{"w":"10-05","f":"high"}],"is":["w10-05.high==max(w.high)","w11-23.low<.6*w10-05.high"]}],["Buyers finally showed up in late November.",{"mark":[{"w":"11-23","f":"low"}],"is":["w11-23.close>w11-23.open*.85","w11-23.close>1.1*w11-23.low"]}]],
  "day":[["On the daily, Friday’s low is higher than that one. Good start.",{"mark":[{"d":"11-25","f":"low"},{"d":"12-11","f":"low"}],"is":["12-11.low>11-25.low","11-25.low==w11-23.low"]}],["But it’s still under the 200-day and the December open.",{"on":["month"],"is":["12-11.close<12-11.sma200","12-11.close<month"]}]],
@@ -71,14 +109,31 @@
  "ask":"Do you buy the low, or wait for the close?",
  "then":[["12-14","wait","Monday trades above the trigger and closes back under it.",{"is":["12-14.high>trigger","12-14.close<trigger"]}],["12-15","wait","Tuesday does it again. Friday’s low just holds.",{"is":["12-15.high>trigger","12-15.close<trigger","12-15.low>stop","12-15.low<stop+.1*(entry-stop)"]}],["12-16","close","Wednesday gaps up and closes above it. Now we want the pullback.",{"is":["12-16.open>12-15.high"]}],["12-17","target","Thursday it opens past the target. It never came back.",{"is":["12-17.open>target","12-17.low>entry"]}]],
  "end":["No fill, no trade. That happens when you ask for a pullback.",["Chase it up there, and your stop is a long way down.",{"is":["12-17.open-stop>3*(entry-stop)"]}]]},
-"TSLA":{"status":"Missed","hook":"Tesla just lost almost fifteen percent in a week. Is that the low?",
- "week":[["On the weekly, it’s been turned away up here since June.",{"mark":[{"w":"06-01","f":"high"},{"w":"06-29","f":"high"},{"w":"11-30","f":"high"}],"is":["w11-30.high>.99*w06-01.high","w06-29.high>.99*w06-01.high","max(w.high,06-01,12-07)==w06-01.high","w12-07.close<.86*w11-30.close","w12-07.close>.85*w11-30.close"]}],["And since November, buyers have held it down here.",{"mark":[{"w":"11-02","f":"low"},{"w":"11-16","f":"low"},{"w":"12-07","f":"low"}],"is":["min(w.low,11-02,12-07)==w11-02.low","w11-16.low<1.03*w11-02.low","w12-07.low<1.03*w11-02.low"]}]],
- "day":[["On the daily, Friday tests those lows and closes back up off them.",{"mark":[{"d":"12-11","f":"low"}],"is":["12-11.close>(12-11.high+12-11.low)/2","12-11.low<11-20.low"]}]],
- "plan":[["Those lows have held, so a long makes sense here."],["But we still want a daily close above Friday’s high,",{"on":["trigger"],"is":["trigger==12-11.high"]}],["then the pullback to the entry.",{"on":["entry"]}]],
- "wrong":[["Below Friday’s low, those lows aren’t holding anymore.",{"on":["stop"],"is":["stop==12-11.low"]}]],
+"TSLA":{"status":"Missed",
+ "hook":"Tesla’s monthly makes lower highs and lower lows. So why go long?",
+ "hookMark":[{"m":"2025-12","f":"high"},{"m":"2026-05","f":"high"},{"m":"2026-04","f":"low"},{"m":"2026-07","f":"low"}],
+ "hookIs":["m2026-05.high<m2025-12.high","m2026-07.low<m2026-04.low"],
+ "big":[
+  ["Stops tend to sit under July’s low. Traders call that liquidity.",{"mark":[{"m":"2026-07","f":"low","line":"Jul low"}],"is":["min(w.low,08-03,12-07)>m2026-07.low"]}]],
+ "week":[
+  ["On the weekly, it keeps getting turned away up here.",{"mark":[{"w":"06-01","f":"high"},{"w":"06-29","f":"high"},{"w":"11-30","f":"high"}],"is":["w11-30.high>.99*w06-01.high","w06-29.high>.99*w06-01.high","max(w.high,06-01,12-07)==w06-01.high","w12-07.close<.86*w11-30.close","w12-07.close>.85*w11-30.close"]}],
+  ["And since November, buyers hold it down here, well above July.",{"mark":[{"w":"11-02","f":"low"},{"w":"11-16","f":"low"},{"w":"12-07","f":"low"}],"is":["min(w.low,11-02,12-07)==w11-02.low","w11-16.low<1.03*w11-02.low","w12-07.low<1.03*w11-02.low"]}]],
+ "day":[
+  ["On the daily, Friday tests those lows and closes back up off them.",{"mark":[{"d":"12-11","f":"low"}],"is":["12-11.close>(12-11.high+12-11.low)/2","12-11.low<11-20.low"]}]],
+ "plan":[
+  ["Those lows have held, so a long makes sense here."],
+  ["But we still want a daily close above Friday’s high,",{"on":["trigger"],"is":["trigger==12-11.high"]}],
+  ["then the pullback to the entry.",{"on":["entry"]}]],
+ "wrong":[
+  ["Below Friday’s low, those lows aren’t holding anymore.",{"on":["stop"],"is":["stop==12-11.low"]}]],
  "ask":"Where would you get in, and where are you wrong?",
- "then":[["12-14","close","Monday opens above the trigger and closes above it. Good.",{"is":["12-14.open>trigger"]}],["12-14","target","But it’s already been to the target that same day."],["12-15","note","Tuesday opens even higher. No pullback to the entry.",{"at":"open","is":["12-15.open>12-14.high","12-15.low>entry"]}]],
- "end":["Right idea, no trade. It hit the target in one day.","After the close, check how far the target still is."]},
+ "then":[
+  ["12-14","close","Monday opens above the trigger and closes above it. Good.",{"is":["12-14.open>trigger"]}],
+  ["12-14","target","But it’s already been to the target that same day."],
+  ["12-15","note","Tuesday opens even higher. No pullback to the entry.",{"at":"open","is":["12-15.open>12-14.high","12-15.low>entry"]}]],
+ "end":[
+  "Right idea, no trade. It hit the target in one day.",
+  "After the close, check how far the target still is."]},
 "ANT":{"status":"Missed","hook":"Anthropic has only sixteen days of chart. What can you trust?",
  "day":[["It starts here. No 200-day yet, and too few weeks for a trend.",{"mark":[{"d":"11-19","f":"high"}],"is":["days200==0","bars==16"]}],["So keep it simple. Here’s the low, and here’s the high since.",{"mark":[{"d":"11-25","f":"low"},{"d":"12-04","f":"high"}],"is":["11-25.low==min(low,11-19,12-11)","12-04.high==max(high,11-19,12-11)"]}],["It’s closer to the high, and above the December open.",{"on":["month"],"is":["12-11.close>(11-25.low+12-04.high)/2","12-11.close>month"]}]],
  "plan":[["Buyers are in control so far. We want a close above the trigger,",{"on":["trigger"]}],["and then a pullback into the entry.",{"on":["entry"]}]],
@@ -94,12 +149,12 @@
  "ask":"Where would you sell it?",
  "then":[["12-14","close","Monday closes well below the trigger. Now wait for the bounce.",{"is":["trigger-12-14.close>50"]}],["12-20","fill","It takes until Sunday, but on paper the short fills."],["12-21","note","Monday it drops most of the way to the target.",{"at":"low","is":["entry-12-21.low>.75*(entry-target)","12-21.low>target"]}],["12-22","both","Then Tuesday trades through the target and the stop."]],
  "end":["A daily candle can’t tell you which one came first.","So we don’t call it a win or a loss. We can’t prove either.","On a day that wide, you need the smaller chart."]},
-"SPCX":{"status":"Open","through":"2026-12-30","hook":"SpaceX just closed above everything from the last two weeks.",
+"SPCX":{"status":"Open","through":"2026-12-31","hook":"SpaceX just closed above everything from the last two weeks.",
  "week":[["It’s been in a wide range since the summer.",{"mark":[{"w":"08-03","f":"low"},{"w":"10-05","f":"high"}],"is":["w08-03.low==min(w.low)","w10-05.high==max(w.high,07-06,12-07)","12-11.close>max(high,11-27,12-10)"]}],["Late November, buyers stepped in above the summer low.",{"mark":[{"w":"11-23","f":"low"}],"is":["w11-23.low>1.05*w08-03.low","w11-23.close>1.1*w11-23.low"]}]],
  "day":[["On the daily, Friday closes above the 10-day high,",{"on":["ceil"],"mark":[{"d":"12-11","f":"close"}],"is":["12-11.close>ceil"]}],["and it’s back above the December open.",{"on":["month"],"is":["12-11.close>month"]}]],
  "plan":[["Breakouts can fail, so ask for one more close.",{}],["The trigger is Friday’s high. We want a close above it,",{"on":["trigger"],"is":["trigger==12-11.high"]}],["then we’d buy the dip back to the entry.",{"on":["entry"]}]],
  "wrong":[["Back under Friday’s low, and the breakout failed.",{"on":["stop"],"is":["stop==12-11.low"]}]],
  "ask":"Do you chase it here, or let it come back?",
  "then":[["12-14","close","Monday closes above the trigger, but only just.",{"is":["12-14.close-trigger<.1"]}],["12-15","fill","Tuesday dips right to the entry. On paper, the long is on.",{"is":["entry-12-15.low<.1"]}],["12-23","best","The week after, it gets most of the way to the target.",{"is":["12-23.high-entry>.7*(target-entry)"]}],["12-30","note","Then it gives some of that back.",{"is":["12-30.close<12-23.high-5"]}]],
- "end":["It’s ahead, but it’s still open, so don’t count it yet.",["The stop is where it’s always been, and price hasn’t been near it.",{"mark":[{"d":"12-16","f":"low"}],"is":["min(low,12-15,12-30)-stop>.7*(entry-stop)","12-16.low==min(low,12-15,12-30)"]}]]}
+ "end":["It’s ahead, but it’s still open, so don’t count it yet.",["Price hasn’t been near the stop.",{"mark":[{"d":"12-16","f":"low"}],"is":["min(low,12-15,12-31)-stop>.7*(entry-stop)","12-16.low==min(low,12-15,12-31)"]}]]}
 }}
