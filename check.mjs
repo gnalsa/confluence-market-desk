@@ -326,8 +326,8 @@ if(follow?.edition===d.asOf){
 // The dashboard describes price direction. It must not turn direction into results.
 {
  execFileSync('node',['--check','public/board.js'])
- const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board}')
- const {trackIdeas,scoreIdeas,board}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
+ const load=Function('color','pct','num','fmt','icon',fs.readFileSync('public/board.js','utf8').split("if(typeof window!=='undefined')")[0]+'\nreturn {trackIdeas,scoreIdeas,board,boardDates}')
+ const {trackIdeas,scoreIdeas,board,boardDates}=load(n=>n>=0?'up':'down',n=>(n>0?'+':'')+n.toFixed(2)+'%',String,n=>n.toFixed(2),()=>'')
  const plan=(symbol,group,side,more={})=>({symbol,name:symbol,group,side,close:100,entry:100,stop:100-10*side,target:100+20*side,...more})
  const fixture={asOf:'2026-12-11',published:'2026-12-13',
   cards:[plan('UP','Stocks',1),plan('DOWN','Stocks',1),plan('SHORT','Stocks',-1),plan('COIN','Crypto',1),plan('HELD','Indices',1)],
@@ -351,6 +351,13 @@ if(follow?.edition===d.asOf){
   const html=board(data,quotes)
   assert(!/NaN|undefined|Infinity/.test(html))
  }
+ // A mixed-clock display must retain each pair and date rather than borrowing the first clock.
+ const recent=Date.parse(d.sources.followUp.cryptoThrough||d.sources.followUp.through)+86400000
+ const overlay={BTC:{close:47000,closed:new Date(recent+3600000).toISOString(),interval:'1H',source:'Bitfinex BTC/USD'},ETH:{close:1550,closed:new Date(recent+7200000).toISOString(),interval:'1H',source:'Binance ETH/USDT'}}
+ const labels=boardDates(d,overlay),markup=board(d,overlay)
+ assert(labels.includes('Crypto reviewed:')&&labels.includes('01:00 UTC · Bitfinex BTC/USD')&&labels.includes('02:00 UTC · Binance ETH/USDT'))
+ assert(markup.includes('Binance ETH/USDT')&&markup.includes('Bitfinex BTC/USD')&&markup.includes('indicative only'))
+ assert.deepEqual(trackIdeas(d,overlay).map(r=>r.status),trackIdeas(d).map(r=>r.status))
  const real=scoreIdeas(trackIdeas(d))
  for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
 }
