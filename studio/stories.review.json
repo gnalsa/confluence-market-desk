@@ -798,5 +798,45 @@
     "why": "Carried over, not re-watched. Misses are told as plainly as wins, the fills say 'on paper' and every frame says hypothetical. The scoreboard now says 'No confirmed result' and that the biggest move went the wrong way."
    }
   }
+ },
+ {
+  "digest": "c2acd730fdfbf070",
+  "reviewer": "Independent AI reviewer",
+  "wrote": false,
+  "date": "2027-01-01",
+  "marks": {
+   "hook": {
+    "score": 1,
+    "why": "Eleven of the 13 plan openings are as strong as before. But once the Dec 31 prices were loaded, the written ACGL and SPCX scripts expired and stock ones took over. Both now give away the ending in the first line: 'Arch Capital came back after the plan was dead' and 'This SpaceX long filled, and it's still open.'"
+   },
+   "story": {
+    "score": 2,
+    "why": "Mostly carried over. All 13 plans still run context, setup, what proves it wrong, question, outcome and takeaway in date order, including the two that fell back to stock scripts."
+   },
+   "trader": {
+    "score": 2,
+    "why": "Mostly carried over. Lines sound spoken and leave prices on the chart. The ACGL and SPCX stock scripts are plainer, and 'No close above it yet. Before that close came, it traded through the stop' is clumsy, but they still read as a person explaining a plan."
+   },
+   "chart": {
+    "score": 2,
+    "why": "The drawing code changed nothing: 623 frames across the automatic videos were identical between the old and newest code on the same data. The 12 Dec 31 frames I looked at last round show only the levels being discussed."
+   },
+   "pace": {
+    "score": 2,
+    "why": "Mostly carried over. Lengths are the same under old and new code. A few stretches still run 6 to 7 seconds with only the caption changing."
+   },
+   "phone": {
+    "score": 2,
+    "why": "Carried over. The 12 Dec 31 frames I looked at last round are large and fit, with nothing clipped."
+   },
+   "variety": {
+    "score": 1,
+    "why": "Carried over, nothing here was changed. Hooks, questions and takeaways differ, but the layout, scene order, zoom and pause are identical in all 13 plans, so five in a row still feel like one template."
+   },
+   "honest": {
+    "score": 2,
+    "why": "Mostly carried over. Misses are told as plainly as wins, every frame says hypothetical, and the scoreboard still says none has a confirmed win or loss and that the biggest move went the wrong way. The ACGL and SPCX stock lines match the candles through Dec 31."
+   }
+  }
  }
 ]

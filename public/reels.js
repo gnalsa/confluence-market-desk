@@ -252,7 +252,7 @@ const CHART={bg:'#131722',grid:'#191e29',edge:'#2f3542',text:'#b2b5be',ink:'#e6e
  ema34:'#ffb74d',sma200:'#e8eaf0',bands:'#6f8fc4',supply:'#f06292',demand:'#4c9aff',month:'#8abfff',
  line:3,study:2.5,ring:4,label:29,axis:28,volume:.38,box:.08,zoneFill:.3,band:'#ffffff12',zone:'#ef53501c'}
 const FRAMES=[['15m','15m'],['1H','1h'],['4H','4h'],['1D','D'],['1W','W']]
-const AXIS=896
+const AXIS=896,MONTH=['1M','M']
 // ---- The studies ---------------------------------------------------------
 // EMA 34, SMA 200 and Bollinger Bands (20,2), from closes alone.
 // A study that lacks the candles it needs stays null and is not drawn. `warm` holds the closes before the first drawn candle.
@@ -281,11 +281,12 @@ function drawings(rows,last){
 }
 // Bigger calendar steps win a label first, the way a desktop chart does it.
 function timeScale(rows,tf){
- const daily=tf==='1D'||tf==='1W',part=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:daily?'UTC':'America/New_York',...o})
+ const daily=/^1[DWM]$/.test(tf),part=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:daily?'UTC':'America/New_York',...o})
  let last=null
  return rows.map((r,i)=>{
   const T=typeof r[0]==='number'?r[0]:Date.parse(r[0]+'T00:00:00Z'),m=part(T,{month:'short'}),d=part(T,{day:'numeric'}),h=daily?0:+part(T,{hour:'numeric',hourCycle:'h23'}),q=daily?0:+part(T,{minute:'numeric'})
   const p=last;last={m,d};if(!p)return null
+  if(tf==='1M')return m==='Jan'?{i,s:part(T,{year:'numeric'}),w:4}:{i,s:m,w:2}
   if(m!==p.m&&daily)return {i,s:m,w:4}
   if(d!==p.d)return {i,s:daily?d:m+' '+d,w:daily?1:3}
   return q?null:{i,s:part(T,{hour:'numeric'}),w:h%6===0?2:h%3===0?1:0}
@@ -354,10 +355,10 @@ function chart(g,P,o){
   P.text(price(k.v),AXIS+20,ty+11,30,k.last?k.c:k.ink||'#0b1210',{w:800,max:135});g.restore()
  })
  // A small chart beside another one has room for its timeframe and its name only.
- if(o.slim){g.save();g.globalAlpha*=.97;P.box(2,head+2,AXIS-4,74,0,CHART.bg);g.restore();P.box(40,head+14,90,50,8,CHART.on);P.text((FRAMES.find(f=>f[0]===tf)||[])[1]||tf,85,head+50,32,'#ffffff',{w:800,align:'center'});P.text(name,150,head+49,29,CHART.ink,{w:600,max:AXIS-180});g.restore();return q}
+ if(o.slim){g.save();g.globalAlpha*=.97;P.box(2,head+2,AXIS-4,74,0,CHART.bg);g.restore();P.box(40,head+14,90,50,8,CHART.on);P.text(([...FRAMES,MONTH].find(f=>f[0]===tf)||[])[1]||tf,85,head+50,32,'#ffffff',{w:800,align:'center'});P.text(name,150,head+49,29,CHART.ink,{w:600,max:AXIS-180});g.restore();return q}
  // Timeframe row
  P.text(ticker,40,o.top+54,40,CHART.ink,{w:800});P.font(40,800);let bx=40+Math.max(190,g.measureText(ticker).width+50);rule(bx-24,o.top+18,bx-24,o.top+62)
- for(const [id,label] of FRAMES){const on=id===tf;if(on)P.box(bx,o.top+14,90,52,8,CHART.on);P.text(label,bx+45,o.top+52,33,on?'#ffffff':'#787b86',{w:on?800:600,align:'center'});bx+=98}
+ for(const [id,label] of o.frames||FRAMES){const on=id===tf;if(on)P.box(bx,o.top+14,90,52,8,CHART.on);P.text(label,bx+45,o.top+52,33,on?'#ffffff':'#787b86',{w:on?800:600,align:'center'});bx+=98}
  // Symbol line, then the newest closed candle. Lines pass behind them.
  g.save();g.globalAlpha*=.97;P.box(2,head+2,AXIS-4,130,0,CHART.bg);g.restore()
  const r=rows[last],when=r&&tf==='1D'?' · '+short(typeof r[0]==='number'?new Date(r[0]).toISOString().slice(0,10):r[0]):'';P.text(name+when,40,head+42,29,CHART.ink,{w:600,max:AXIS-70})
@@ -550,7 +551,8 @@ function drawRead(g,a,t){
 // A study is a list of scenes. Each scene has one or two charts and the lines said over them.
 const STUDY={box:{dim:'#9aa7b2',blue:CHART.demand,pink:CHART.supply},lens:C.lime}
 function readStudy(r){
- const at=(tf,s)=>tf==='1D'||tf==='1W'?r.published.slice(0,5)+s:Date.parse(r.published.slice(0,5)+s+(s.includes(':')?'Z':':00Z'))
+ // Dates are in the plan's year unless they carry their own.
+ const at=(tf,s)=>/^1[DWM]$/.test(tf)?(/^\d{4}-/.test(s)?'':r.published.slice(0,5))+s:Date.parse(r.published.slice(0,5)+s+(s.includes(':')?'Z':':00Z'))
  const four=new Map();for(const x of r.bars['1H']||[]){const k=Math.floor(x[0]/SPAN['4H'])*SPAN['4H'];(four.get(k)||four.set(k,[]).get(k)).push(x)}
  const bars={...r.bars,'4H':[...four].filter(([,x])=>x.length===4).map(([k,x])=>[k,x[0][1],Math.max(...x.map(b=>b[2])),Math.min(...x.map(b=>b[3])),x[3][4]])}
  const value=([tf,s,f])=>{const b=bars[tf].find(x=>x[0]===at(tf,s));if(!b)throw Error(r.id+' has no '+tf+' candle at '+s);return b[FIELD[f]]}
@@ -569,7 +571,7 @@ function readStudy(r){
    for(const m of o.marks||[]){const own=panes.find(p=>p.tf===m.at[0]),b=own?.born[own.rows.findIndex(x=>x[0]===at(...m.at))];if(m.line)held.names.push({...m,id:m.line,v:value(m.at),t:Math.max(from+.2,b>0?b+.25:0)});if(m.n)held.badges.push({...m,v:value(m.at),t:from+.2})}
    for(const b of [].concat(o.box||[])){const x={...r.boxes[b.id],...b},p=panes.find(p=>p.tf===(b.tf||panes.at(-1).tf)),full=x.to?p.born[p.rows.findIndex(y=>y[0]===x.to)]:0;held.boxes.push({...x,t:Math.max(from+.2,full>0?full+.2:0)})}
    t+=dur;if(o.ask){c.pause=t;t+=PAUSE}c.end=t;caps.push(c)
-   for(const [pi,p] of panes.entries()){const seen=p.rows.slice(0,p.shown+1),vs=[...held.on.filter(x=>x.gone==null&&(p.levels??true)).map(x=>r.levels[x.id]),...held.names.filter(x=>x.gone==null&&x.at[0]===p.tf).map(x=>x.v),...held.boxes.filter(b=>b.gone==null&&(b.tf||panes.at(-1).tf)===p.tf).flatMap(b=>[b.bottom,b.top])],tall=Math.max(...vs,...seen.map(b=>b[2]))-Math.min(...vs,...seen.map(b=>b[3]));
+   for(const [pi,p] of panes.entries()){const seen=p.rows.slice(0,p.shown+1),vs=[...held.on.filter(x=>x.gone==null&&(p.levels??true)).map(x=>r.levels[x.id]),...held.names.filter(x=>x.gone==null&&(x.pane||x.at[0])===p.tf).map(x=>x.v),...held.boxes.filter(b=>b.gone==null&&(b.tf||panes.at(-1).tf)===p.tf).flatMap(b=>[b.bottom,b.top])],tall=Math.max(...vs,...seen.map(b=>b[2]))-Math.min(...vs,...seen.map(b=>b[3]));
     // The chart holds what has happened so far and a little room, so neither scale gives away what comes next.
     p.ranges.push({t:from,n:Math.min(p.rows.length,Math.ceil((p.shown+1)*1.16)+2),r:reach(seen,...vs,...held.badges.filter(m=>m.at[0]===p.tf).map(m=>m.v+(m.at[2]==='low'?-1:1)*tall*.1))})}
    return c})
@@ -585,20 +587,20 @@ function drawStudy(g,a,t){
  const scene=(sc,alpha)=>{
   const tall=sc.split?[440,656]:[TALL]
   sc.panes.forEach((p,pi)=>{
-   const top=TOP+(pi?tall[0]+14:0),{rows}=p,i=Math.max(0,p.ranges.findLastIndex(x=>t>=x.t)),r=p.ranges[i],z=p.ranges[i-1]||r,e=ease((t-r.t)/.7),main=pi===sc.panes.length-1,grown=j=>p.born[j]<0?1:ease((t-p.born[j])/.25),newest=rows.findLastIndex((_,j)=>grown(j)>0),last=rows[newest],small=p.tf!=='1D',index=s=>rows.findIndex(b=>b[0]===a.at(p.tf,s))
-   const mine=x=>x.at[0]===p.tf,boxes=sc.held.boxes.filter(b=>(b.tf||sc.panes.at(-1).tf)===p.tf),levels=p.levels===false?[]:sc.held.on,names=sc.held.names.filter(mine)
+   const top=TOP+(pi?tall[0]+14:0),{rows}=p,i=Math.max(0,p.ranges.findLastIndex(x=>t>=x.t)),r=p.ranges[i],z=p.ranges[i-1]||r,e=ease((t-r.t)/.7),main=pi===sc.panes.length-1,grown=j=>p.born[j]<0?1:ease((t-p.born[j])/.25),newest=rows.findLastIndex((_,j)=>grown(j)>0),last=rows[newest],small=p.tf!=='1D',big=/^1[WM]$/.test(p.tf),index=s=>rows.findIndex(b=>b[0]===a.at(p.tf,s))
+   const mine=x=>(x.pane||x.at[0])===p.tf,boxes=sc.held.boxes.filter(b=>(b.tf||sc.panes.at(-1).tf)===p.tf),levels=p.levels===false?[]:sc.held.on,names=sc.held.names.filter(mine)
    const from=b=>Math.max(0,rows.findIndex(x=>x[0]>=b.from)),live=b=>!boxes.some(y=>y.id===b.id&&y.t>b.t&&t>=y.t)
-   chart(g,P,{top,height:tall[pi],slim:sc.split,margin:p.room??60,from:0,count:mix(z.n,r.n,e),lo:mix(z.r[0],r.r[0],e),hi:mix(z.r[1],r.r[1],e),rows,tf:p.tf,alpha,ticker:a.symbol,name:a.name+' · '+(small?FRAMES.find(f=>f[0]===p.tf)[1]+' · Coinbase':'Daily · '+a.venue),scale:p.scale,studies:p.studies,born:grown,
+   chart(g,P,{top,height:tall[pi],slim:sc.split,margin:p.room??60,from:0,count:mix(z.n,r.n,e),lo:mix(z.r[0],r.r[0],e),hi:mix(z.r[1],r.r[1],e),rows,tf:p.tf,frames:[...FRAMES,MONTH],alpha,ticker:a.symbol,name:a.name+' · '+(big?(p.tf==='1M'?'Monthly':'Weekly')+' · Coinbase':small?FRAMES.find(f=>f[0]===p.tf)[1]+' · Coinbase':'Daily · '+a.venue),scale:p.scale,studies:p.studies,born:grown,
     tags:[...levels.map(l=>({name:LEVEL[l.id][0],v:a.levels[l.id],c:LEVEL[l.id][1],ink:'#0b1210',p:fade(l)})),...names.map(m=>({name:m.line,v:m.v,c:CHART.month,ink:'#0b1210',p:fade(m)})),{v:last[4],c:last[4]>=last[1]?CHART.up:CHART.down,last:true,p:1}],
     under:q=>{for(const b of boxes){const k=fade(b);if(k<=0||!live(b))continue;const x0=q.x(from(b)-.5),x1=b.to?q.x(rows.findLastIndex(x=>x[0]<=b.to)+.5):AXIS,c=STUDY.box[b.c||'blue'],y0=q.y(b.top),h=q.y(b.bottom)-y0
      g.save();g.globalAlpha*=k*.26;P.box(x0,y0,(x1-x0),h,0,c);if(b.to&&b.reach){g.globalAlpha*=.5;P.box(x1,y0,AXIS-x1,h,0,c)}g.restore();g.save();g.globalAlpha*=k*.9;g.strokeStyle=c;g.lineWidth=2;for(const v of [b.top,b.bottom]){g.beginPath();g.moveTo(x0,q.y(v));g.lineTo(b.to&&!b.reach?x1:AXIS,q.y(v));g.stroke()}g.restore()}},
     over:q=>{
      const taken=q.taken
-     for(const l of [...levels.map(l=>({...l,v:a.levels[l.id],c:LEVEL[l.id][1],x:0})),...names.map(m=>({...m,c:CHART.month,x:q.x(index(m.at[1]))}))]){const k=fade(l);if(k<=0)continue;g.save();g.globalAlpha*=k;g.strokeStyle=l.c;g.lineWidth=CHART.line;g.setLineDash([12,9]);g.beginPath();g.moveTo(l.x,q.y(l.v));g.lineTo(mix(l.x,AXIS,k),q.y(l.v));g.stroke();g.restore()}
+     for(const l of [...levels.map(l=>({...l,v:a.levels[l.id],c:LEVEL[l.id][1],x:0})),...names.map(m=>({...m,c:CHART.month,x:m.pane?0:q.x(index(m.at[1]))}))]){const k=fade(l);if(k<=0)continue;g.save();g.globalAlpha*=k;g.strokeStyle=l.c;g.lineWidth=CHART.line;g.setLineDash([12,9]);g.beginPath();g.moveTo(l.x,q.y(l.v));g.lineTo(mix(l.x,AXIS,k),q.y(l.v));g.stroke();g.restore()}
      // The part of the chart the next one opens up.
      if(cap.lens&&cap.scene===sc.raw&&cap.lens.tf===p.tf){const k=ease((t-cap.t-.3)/.5),i0=index(cap.lens.from),i1=Math.min(newest,index(cap.lens.to)),part=rows.slice(i0,i1+1),y0=q.y(Math.max(...part.map(b=>b[2])))-16,y1=q.y(Math.min(...part.map(b=>b[3])))+16,x0=q.x(i0-.5)-6,x1=q.x(i1+.5)+6;if(k>0){g.save();g.globalAlpha*=k;g.strokeStyle=STUDY.lens;g.lineWidth=4;g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,10);g.stroke();g.globalAlpha*=.08;g.fillStyle=STUDY.lens;g.fill();g.restore()}}
      const spot=m=>{const j=index(m.at[1]);return [q.x(j),q.y(a.value(m.at)),j]}
-     if(cap.scene===sc.raw)(cap.marks||[]).filter(m=>mine(m)&&!m.n).forEach((m,j)=>{const [cx,cy,ix]=spot(m),k=Math.min(ease((t-cap.t-.2-j*.35)/.35),p.born[ix]<0?1:ease((t-p.born[ix]-.2)/.3));if(k<=0)return;g.save();g.globalAlpha*=k;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(cx,cy,16*(1.5-.5*k),0,7);g.stroke();g.restore();taken.push([cx-20,cy-20,40,40])})
+     if(cap.scene===sc.raw)(cap.marks||[]).filter(m=>mine(m)&&!m.n&&!m.pane).forEach((m,j)=>{const [cx,cy,ix]=spot(m),k=Math.min(ease((t-cap.t-.2-j*.35)/.35),p.born[ix]<0?1:ease((t-p.born[ix]-.2)/.3));if(k<=0)return;g.save();g.globalAlpha*=k;g.strokeStyle=C.lime;g.lineWidth=CHART.ring;g.beginPath();g.arc(cx,cy,16*(1.5-.5*k),0,7);g.stroke();g.restore();taken.push([cx-20,cy-20,40,40])})
      for(const m of sc.held.badges.filter(mine)){const [cx,cy,ix]=spot(m),k=Math.min(fade(m),p.born[ix]<0?1:ease((t-p.born[ix]-.1)/.3)),y=m.side?cy:cy+(m.at[2]==='low'?44:-44);if(k<=0)continue;g.save();g.globalAlpha*=k;g.fillStyle=C.lime;g.beginPath();g.arc(cx-(m.side?40:0),y,25,0,7);g.fill();P.text(String(m.n),cx-(m.side?40:0),y+11,32,'#0b1210',{w:850,align:'center'});g.restore();taken.push([cx-27,y-27,54,54])}
      for(const b of boxes){const k=fade(b);if(k<=0||!b.label||!live(b))continue;P.font(CHART.label,750);const w=g.measureText(b.label).width,x0=q.x(from(b)-.5),c=STUDY.box[b.c||'blue'],[lx,ly]=quiet([q.y(b.top)-40,q.y(b.bottom)+8].flatMap(y=>[0,.25,.5,.75,1].map(f=>[mix(Math.max(48,x0+4),AXIS-w-16,f),y])).filter(([,y])=>y>q.Y-20&&y<q.B-36),w,32,rows.slice(0,newest+1),q,taken);g.save();g.globalAlpha*=k;P.box(lx-8,ly-2,w+16,38,6,CHART.bg);P.text(b.label,lx,ly+26,CHART.label,c,{w:750});g.restore()}
     }})
@@ -610,7 +612,7 @@ function drawStudy(g,a,t){
  const since=t-cap.t,tag=cap.ask?'YOUR CALL':cap.part||(cap.tag??(now.panes.at(-1).tf==='1D'?'PUBLISHED PLAN':'ADDED LATER'));P.text(tag,56,1386,28,cap.ask||cap.part?C.lime:tag==='PUBLISHED PLAN'?C.dim:C.gold,{w:800,track:1.5})
  P.wrap(cap.s,56,1462,54,P.balance(cap.s,54,W-112,750),C.ink,{w:750,alpha:cap.t?clamp(since/.22):1})
  if(cap.ask){const k=clamp((t-cap.pause)/PAUSE),y=1585;if(k>0){P.box(56,y,W-112,6,3,C.line);P.box(56,y,(W-112)*(1-k),6,3,C.lime)}}
- const extra=now.panes.some(p=>p.tf!=='1D');P.text(extra?'Hypothetical plan. Smaller charts added later, Coinbase prices, New York time.':'Research only. Hypothetical plan on daily candles, no fees or slippage.',56,1634,26,C.dim,{w:500});const noted=now.note&&now.panes.some(p=>p.rows.some((b,j)=>b[0]>=Date.parse(now.noteAt)&&t>=p.born[j]));P.text(noted?now.note:'Education, not advice.',56,1674,26,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1674,29,C.lime,{w:700,align:'right'})
+ const wide=now.panes.some(p=>/^1[WM]$/.test(p.tf)),extra=now.panes.some(p=>p.tf!=='1D');P.text(wide?'Published hypothetical plan. Month and week added later, Coinbase prices.':extra?'Hypothetical plan. Smaller charts added later, Coinbase prices, New York time.':'Research only. Hypothetical plan on daily candles, no fees or slippage.',56,1634,26,C.dim,{w:500});const noted=now.note&&now.panes.some(p=>p.rows.some((b,j)=>b[0]>=Date.parse(now.noteAt)&&t>=p.born[j]));P.text(noted?now.note:'Education, not advice.',56,1674,26,C.dim,{w:500});P.text('boilerroommarket.com',W-56,1674,29,C.lime,{w:700,align:'right'})
 }
 function draw(g,a,t){g.save();g.clearRect(0,0,W,H);(a.type==='study'?drawStudy:a.type==='read'?drawRead:a.type==='score'?drawScore:drawPlan)(g,a,clamp(t,0,a.seconds));g.restore()}
 
