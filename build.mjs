@@ -16,4 +16,5 @@ for(const {voice} of JSON.parse(read('public/reads.json')))if(voice)files[voice.
 files['index.css']=['text/css',read('public/index.html').split('<style>')[1].split('</style>')[0]+read('public/market.css')]
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true})
 if(fs.existsSync('.openai/hosting.json'))fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
-fs.writeFileSync('dist/server/index.js','const files='+JSON.stringify(files)+',ADMIN='+JSON.stringify(read('admin.html'))+';\n'+read('health.mjs')+'\n'+['local-client/catalog.mjs','public/intervals.js','public/structure.js','public/subnets.js','public/contracts.js','agents.mjs','worker.mjs'].map(f=>read(f).split("if(typeof window!=='undefined')")[0]).join('\n'))
+files['board.js']=['application/javascript',read('public/board.js')]
+fs.writeFileSync('dist/server/index.js','const files='+JSON.stringify(files)+',ADMIN='+JSON.stringify(read('admin.html'))+';\n'+read('health.mjs')+'\n'+['local-client/catalog.mjs','public/intervals.js','public/structure.js','public/subnets.js','public/contracts.js','agents.mjs','quotes.mjs','worker.mjs'].map(f=>read(f).split("if(typeof window!=='undefined')")[0]).join('\n'))
