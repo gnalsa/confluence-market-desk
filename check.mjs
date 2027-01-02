@@ -353,10 +353,10 @@ if(follow?.edition===d.asOf){
  }
  // A mixed-clock display must retain each pair and date rather than borrowing the first clock.
  const recent=Date.parse(d.sources.followUp.cryptoThrough||d.sources.followUp.through)+86400000
- const overlay={BTC:{close:47000,closed:new Date(recent+3600000).toISOString(),interval:'1H',source:'Bitfinex BTC/USD'},ETH:{close:1550,closed:new Date(recent+7200000).toISOString(),interval:'1H',source:'Binance ETH/USDT'}}
+ const overlay={BTC:{close:47000,closed:new Date(recent+3600000).toISOString(),interval:'1H',source:'Bitfinex BTC/USD'},ETH:{close:1550,closed:new Date(recent+7200000).toISOString(),interval:'1H',source:'Bitfinex ETH/USD'}}
  const labels=boardDates(d,overlay),markup=board(d,overlay)
- assert(labels.includes('Crypto reviewed:')&&labels.includes('01:00 UTC · Bitfinex BTC/USD')&&labels.includes('02:00 UTC · Binance ETH/USDT'))
- assert(markup.includes('Binance ETH/USDT')&&markup.includes('Bitfinex BTC/USD')&&markup.includes('indicative only'))
+ assert(labels.includes('Crypto reviewed:')&&labels.includes('01:00 UTC · Bitfinex BTC/USD')&&labels.includes('02:00 UTC · Bitfinex ETH/USD'))
+ assert(markup.includes('Bitfinex ETH/USD')&&markup.includes('Bitfinex BTC/USD')&&markup.includes('indicative only'))
  assert.deepEqual(trackIdeas(d,overlay).map(r=>r.status),trackIdeas(d).map(r=>r.status))
  const real=scoreIdeas(trackIdeas(d))
  for(const r of real.losing)assert(board(d,{}).split('All losing ideas')[1].split('All published plans')[0].includes("openIdea('"+r.symbol+"')"),'Every losing idea is listed')
@@ -369,10 +369,16 @@ if(follow?.edition===d.asOf){
  assert.equal(closedCandle([[open-5*hour,6,4,5]],same,now),null)
  assert.equal(closedCandle([[open,4,6,5]],same,now),null)
  let calls=0
- const load=async url=>{calls++;if(url.includes('ZEC'))throw Error('offline');return {ok:true,json:async()=>url.includes('bitfinex')?[[open,10,12,13,9,1]]:[[open,'10','13','9','12','1']]}}
+ const load=async url=>{calls++;if(url.includes('ZEC'))throw Error('offline');return {ok:true,json:async()=>[[open,10,12,13,9,1]]}}
  const out=await latestQuotes(load,now)
  assert.equal(out.quotes.BTC.close,12);assert.equal(out.quotes.ETH.close,12)
  assert.deepEqual(out.unavailable,['ZEC'])
+ assert.deepEqual(out.reasons,{ZEC:'Request failed'})
+ const refused=await latestQuotes(async()=>({ok:false,status:451}),now)
+ assert.deepEqual([refused.quotes,refused.reasons.ETH],[{},'HTTP 451'])
+ // The page names a source only if it knows it, so the two lists must agree.
+ const labels=fs.readFileSync('public/board.js','utf8').split('const quoteLabel=')[1].split('\n')[0]
+ for(const q of Object.values((await latestQuotes(async()=>({ok:true,json:async()=>[[open,10,12,13,9,1]]}),now)).quotes))assert(labels.includes("'"+q.source+"'"),q.source)
  calls=0
  await cachedQuotes(now,load);await cachedQuotes(now+30000,load)
  assert.equal(calls,3,'Visitors share one upstream read')

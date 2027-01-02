@@ -30,7 +30,7 @@ function scoreIdeas(rows){
   entered:rows.filter(r=>r.state.entered),stoppedFirst:is('Invalidated'),missed:is('Missed'),targets:is('Target'),stopped:is('Stopped'),unscored:is('Ambiguous')}
 }
 const shortDate=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
-const quoteLabel=s=>['Bitfinex BTC/USD','Binance ETH/USDT','Binance ZEC/USDT'].includes(s)?s:'Source not identified'
+const quoteLabel=s=>['Bitfinex BTC/USD','Bitfinex ETH/USD','Bitfinex ZEC/USD'].includes(s)?s:'Source not identified'
 const candle=l=>l.interval==='1D'?shortDate(l.at)+' close':l.interval+' close '+shortDate(l.at)+' '+l.at.slice(11,16)+' UTC · '+quoteLabel(l.source)
 const many=(n,word)=>n+' '+word+(n===1?'':'s')
 const sideTag=r=>`<span class="mini ${r.side>0?'long':'short'}">${r.side>0?'Long':'Short'}</span>`
@@ -54,7 +54,7 @@ function board(feed,quotes){
  const tally=[[s.open,'In trade'],[s.pending,'Waiting for entry'],[s.targets,'Target hit'],[s.stopped,'Stopped out'],[s.stoppedFirst,'Stop hit before entry'],[s.missed,'Target hit before entry'],[s.unscored,'Unscored'],[s.held,'On hold']]
  return `<section class="panel pad score"><div class=bar><div class=count><b class=up>${s.winning.length}</b><span>winning</span></div><div class="count end"><span>losing</span><b class=down>${s.losing.length}</b></div></div>
  <div class=split role=img aria-label="${s.winning.length} winning ideas, ${s.losing.length} losing ideas">${s.winning.length?`<i style="flex:${share}"></i>`:''}${s.losing.length?`<i class=against style="flex:${100-share}"></i>`:''}</div>
- <p>Winning means price has moved the way the idea called since it was published ${shortDate(feed.published)}. It does not mean a trade made money: ${s.entered.length} of ${n} reached the planned entry, ${s.stoppedFirst.length} hit the stop first and ${s.missed.length} hit the target without an entry. Hourly crypto prices identify their pair; USDT comparisons against the reviewed USD reference are indicative only.</p>
+ <p>Winning means price has moved the way the idea called since it was published ${shortDate(feed.published)}. It does not mean a trade made money: ${s.entered.length} of ${n} reached the planned entry, ${s.stoppedFirst.length} hit the stop first and ${s.missed.length} hit the target without an entry. Hourly crypto prices come from Bitfinex and can differ from the reviewed closes, so their comparisons are indicative only.</p>
  <dl class=tally>${tally.map(([list,label])=>`<div><dt>${label}</dt><dd>${list.length}</dd></div>`).join('')}</dl></section>
  <h2 class=section>Current trades</h2>${s.open.length?`<div class=trades>${s.open.map(openTrade).join('')}</div>`:'<p class=dim>No plan is in a trade right now.</p>'}
  <div class=sides><section><h2 class=section>Top winning ideas</h2><div class=panel>${s.winning.slice(0,5).map(r=>moveRow(r,scale)).join('')||'<p class="pad dim">None right now.</p>'}</div></section>
